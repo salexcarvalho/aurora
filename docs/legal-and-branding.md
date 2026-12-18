@@ -72,7 +72,7 @@ O material do INPI recomenda pesquisa por radical para encontrar semelhanças e 
 - zero referências legadas no artefato efetivamente distribuído, incluindo código-fonte quando ele fizer parte da distribuição;
 - nome definitivo pesquisado e aprovado;
 - cadeia de titularidade dos colaboradores documentada;
-- `LICENSE`, `NOTICE` e avisos de terceiros revisados por advogado;
+- `LICENSE` (MIT), `NOTICE` e avisos de terceiros revisados por advogado;
 - uso do serviço de voz online da Microsoft (edge-tts) aceito para o texto falado;
 - inventário/SBOM e licenças transitivas gerados para a versão exata;
 - política de privacidade e termos dos provedores avaliados conforme o modo de uso.
