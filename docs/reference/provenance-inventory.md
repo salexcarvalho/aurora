@@ -4,7 +4,7 @@ Revisão: 2026-07-13.
 
 | Origem | Uso no projeto | Situação |
 |---|---|---|
-| Código, testes, documentação e prompts deste repositório | Produto principal | Política privada em `LICENSE`; titularidade individual ainda deve ser confirmada por histórico e contratos. |
+| Código, testes, documentação e prompts deste repositório | Produto principal | Licença MIT em `LICENSE`; titularidade individual ainda deve ser confirmada por histórico e contratos. |
 | Dependências Python e npm | Runtime/build/teste | Licenças diretas registradas em `THIRD_PARTY_NOTICES.md`; versões/hashes nos locks. |
 | Lucide | Ícones genéricos da UI | ISC; não foram encontrados arquivos de imagem de personagens na implementação. |
 | Google Fonts | JetBrains Mono e Orbitron carregadas pela UI | OFL-1.1; links e condição de redistribuição documentados. |

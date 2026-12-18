@@ -8,7 +8,9 @@ O perfil padrão (`aurora`) usa codinomes originais para os agentes; o perfil `n
 
 **Stack:** React + Vite + Tailwind + Framer Motion (frontend) · Python + FastAPI + SQLAlchemy async (backend) · PostgreSQL · roteador LLM com **OpenAI, OpenRouter, NVIDIA, Anthropic e endpoints OpenAI-compatible** · **voz** via Piper, faster-whisper local e fallback Web Speech. Tudo roda em **Docker**. Decisões em [docs/adr/](docs/adr/), specs em [docs/specs/](docs/specs/).
 
-Licenciamento: o material original está sob política privada de direitos reservados; dependências, fontes e modelos mantêm suas próprias licenças. Consulte [LICENSE](LICENSE), [NOTICE](NOTICE) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) antes de distribuir.
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
+
+Licenciamento: o material original está sob a [Licença MIT](LICENSE); dependências, fontes e modelos mantêm suas próprias licenças. Consulte [NOTICE](NOTICE) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) antes de distribuir.
 
 ---
 
