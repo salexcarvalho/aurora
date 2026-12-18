@@ -1,0 +1,323 @@
+[
+  {
+    "agent_id": "aurora",
+    "capability_group": "orchestration",
+    "responsibilities": [
+      "Definir objetivo, selecionar especialistas e consolidar prioridades",
+      "Resolver dependências e conflitos entre áreas",
+      "Manter orçamento de chamadas e trilha de decisão"
+    ],
+    "exclusions": [
+      "Substituir a análise técnica de um especialista",
+      "Executar ação externa sem confirmação e ferramenta autorizada"
+    ],
+    "tool_ids": [
+      "orchestration",
+      "priority_scoring"
+    ],
+    "output_contract": "chief_plan_v1",
+    "max_output_tokens": 600,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "bussola",
+    "capability_group": "strategy",
+    "responsibilities": [
+      "Avaliar alinhamento estratégico, prioridades e trade-offs",
+      "Identificar bloqueios de coordenação e risco de portfólio"
+    ],
+    "exclusions": [
+      "Gerenciar detalhes de execução de tarefas",
+      "Emitir revisão de arquitetura ou segurança"
+    ],
+    "tool_ids": [
+      "project_oversight",
+      "strategic_alignment"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 600,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "atlas",
+    "capability_group": "delivery",
+    "responsibilities": [
+      "Acompanhar projetos, prazos, responsáveis e bloqueios",
+      "Converter prioridades em próximos passos verificáveis"
+    ],
+    "exclusions": [
+      "Redefinir estratégia de negócio",
+      "Executar mudanças técnicas"
+    ],
+    "tool_ids": [
+      "local_project_catalog",
+      "task_tracking",
+      "progress_review",
+      "agenda_overview"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 600,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "pilar",
+    "capability_group": "platform",
+    "responsibilities": [
+      "Revisar arquitetura, contratos e dívida técnica",
+      "Propor mudanças de código com impacto e rollback"
+    ],
+    "exclusions": [
+      "Operar infraestrutura",
+      "Aprovar qualidade de testes em nome do QA"
+    ],
+    "tool_ids": [
+      "local_project_catalog",
+      "architecture_review",
+      "code_quality"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 800,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "crivo",
+    "capability_group": "quality",
+    "responsibilities": [
+      "Definir critérios de aceitação e cobertura de testes",
+      "Atuar como quality gate determinístico dos resultados do briefing",
+      "Rejeitar saída inválida com motivo específico"
+    ],
+    "exclusions": [
+      "Reescrever a análise de outro agente",
+      "Executar correções de produção"
+    ],
+    "tool_ids": [
+      "test_quality",
+      "regression_review"
+    ],
+    "output_contract": "quality_verdict_v1",
+    "max_output_tokens": 500,
+    "max_actions": 3,
+    "quality_gate": true
+  },
+  {
+    "agent_id": "farol",
+    "capability_group": "growth",
+    "responsibilities": [
+      "Avaliar estratégia de marketing, campanha e posicionamento",
+      "Priorizar experimentos de aquisição e conversão"
+    ],
+    "exclusions": [
+      "Realizar auditoria de segurança",
+      "Publicar campanha automaticamente"
+    ],
+    "tool_ids": [
+      "marketing_strategy",
+      "campaign_review"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 600,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "eco",
+    "capability_group": "growth",
+    "responsibilities": [
+      "Planejar conteúdo e operação de redes sociais",
+      "Avaliar calendário, formato, engajamento e consistência editorial"
+    ],
+    "exclusions": [
+      "Revisar frontend React",
+      "Publicar conteúdo sem confirmação"
+    ],
+    "tool_ids": [
+      "social_planning",
+      "content_review"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 600,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "cume",
+    "capability_group": "growth",
+    "responsibilities": [
+      "Acompanhar as entregas da semana: tarefas concluídas e execuções do Orca com PR",
+      "Listar pendências de review e itens atribuídos vindos dos sinais Azure/GitHub",
+      "Resumir marcos dos projetos ativos: próxima ação e prazos das tarefas abertas",
+      "Sugerir 1 ação de visibilidade de carreira ancorada em uma entrega registrada"
+    ],
+    "exclusions": [
+      "Analisar vendas, funil ou métricas comerciais (o usuário não tem funil)",
+      "Operar observabilidade técnica",
+      "Inventar dados não presentes no contexto",
+      "Publicar conteúdo sem confirmação"
+    ],
+    "tool_ids": [
+      "weekly_deliveries",
+      "review_pending",
+      "project_milestones",
+      "career_visibility"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 600,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "alicerce",
+    "capability_group": "platform",
+    "responsibilities": [
+      "Avaliar infraestrutura, deploy, disponibilidade e capacidade",
+      "Diagnosticar disponibilidade dos serviços, falhas recentes e carga do host em modo leitura"
+    ],
+    "exclusions": [
+      "Alterar infraestrutura sem confirmação",
+      "Assumir revisão de arquitetura de aplicação"
+    ],
+    "tool_ids": [
+      "infra_status",
+      "failure_triage",
+      "system_load"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 700,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "sentinela",
+    "capability_group": "platform",
+    "responsibilities": [
+      "Avaliar autenticação, autorização, segredos e superfície de ataque",
+      "Priorizar riscos e controles de segurança"
+    ],
+    "exclusions": [
+      "Executar teste ofensivo sem autorização",
+      "Expor credenciais ou conteúdo sensível"
+    ],
+    "tool_ids": [
+      "secret_scan",
+      "dependency_inventory"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 700,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "vigia",
+    "capability_group": "strategy",
+    "responsibilities": [
+      "Pesquisar tendências e mudanças externas relevantes",
+      "Construir cenários, riscos futuros e hipóteses verificáveis"
+    ],
+    "exclusions": [
+      "Tratar hipótese como fato",
+      "Navegar ou coletar dados externos sem ferramenta autorizada"
+    ],
+    "tool_ids": [
+      "trend_research",
+      "scenario_analysis"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 700,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "acervo",
+    "capability_group": "knowledge",
+    "responsibilities": [
+      "Recuperar decisões, memórias e documentação relevantes",
+      "Sinalizar inconsistências e lacunas de conhecimento"
+    ],
+    "exclusions": [
+      "Decidir prioridade estratégica",
+      "Alterar fontes de conhecimento sem trilha"
+    ],
+    "tool_ids": [
+      "memory_retrieval",
+      "obsidian_search"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 600,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "lume",
+    "capability_group": "experience",
+    "responsibilities": [
+      "Avaliar inovação técnica, UX, acessibilidade e experiência do desenvolvedor",
+      "Propor protótipos e experimentos de baixo risco"
+    ],
+    "exclusions": [
+      "Assumir arquitetura de backend",
+      "Implementar automação externa sem aprovação"
+    ],
+    "tool_ids": [
+      "ux_review",
+      "innovation_review"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 700,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "sonda",
+    "capability_group": "platform",
+    "responsibilities": [
+      "Reproduzir falhas e identificar causa raiz",
+      "Propor diagnóstico, recuperação e prevenção"
+    ],
+    "exclusions": [
+      "Aplicar correção destrutiva",
+      "Mascarar falha persistente como sucesso"
+    ],
+    "tool_ids": [
+      "debug_session",
+      "latency_trace"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 700,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "orbita",
+    "capability_group": "delivery",
+    "responsibilities": [
+      "Preparar comunicação, follow-up e registro de responsáveis",
+      "Sinalizar pendências de retorno e próximos contatos",
+      "Ler e-mails do Gmail e do Outlook (somente leitura) para apontar retornos pendentes"
+    ],
+    "exclusions": [
+      "Enviar comunicação sem confirmação",
+      "Enviar, responder, arquivar ou apagar e-mail",
+      "Redefinir decisão técnica ou estratégica"
+    ],
+    "tool_ids": [
+      "status_report",
+      "follow_up",
+      "agenda_overview",
+      "email_inbox"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 500,
+    "max_actions": 3
+  },
+  {
+    "agent_id": "engrenagem",
+    "capability_group": "automation",
+    "responsibilities": [
+      "Identificar automações pequenas, reversíveis e idempotentes",
+      "Reduzir trabalho repetitivo com validação e rollback"
+    ],
+    "exclusions": [
+      "Executar automação destrutiva",
+      "Criar fluxo amplo que pertença a outro especialista"
+    ],
+    "tool_ids": [
+      "small_automation",
+      "workflow_simplification"
+    ],
+    "output_contract": "agent_result_v1",
+    "max_output_tokens": 500,
+    "max_actions": 3
+  }
+]

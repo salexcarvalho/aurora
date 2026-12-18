@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+*.vsix
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Env / segredos
+.env
+.env.bak-*
+.env.*.bak
+*.local
+
+# Relatórios gerados
+storage/reports/*.md
+
+# Agenda do Outlook (JSONs do coletor externo; dados pessoais)
+storage/agenda/
+
+# Alertas da Aurora (alerts.jsonl gravado pelo backend; dados pessoais)
+storage/alerts/
+
+# Bom dia da Aurora (resumos da manhã; dados pessoais)
+storage/briefings/
+
+# Sinais externos da Aurora (Hermes/Iara; dados pessoais)
+storage/signals/
+
+# Conhecimento local gerado/sincronizado
+storage/obsidian/
+
+# Modelos/cache local de STT baixados em runtime
+storage/whisper/
+storage/studio-skills/
+
+# Snapshots do banco + vault. Contêm dados pessoais; nunca versionar.
+storage/backups/
+
+# Artefatos de cadeia de suprimentos gerados pela CI/release
+results/sbom/*.cdx.json
+
+# OS / IDE
+.DS_Store
+*.zipZone.Identifier
+.idea/
+.vscode/
+
+# Backups temporários e saída de ferramentas locais
+*.bak-preproc-*
+graphify-out/
+
+# rtk (Rust Token Killer) - local, nao versionar
+.rtk/
+
+# CI local (scripts/ci-local.sh): venv e logs gerados
+.venv-ci/
+results/ci-local/
+*.graphify-bak
+
+# PoC do Estudio de Prompt (relatorios locais)
+.claude/tmp/

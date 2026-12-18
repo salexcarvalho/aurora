@@ -1,0 +1,56 @@
+# Catálogo de projetos da Aurora (fonte do seed de projetos). EXEMPLO genérico: ajuste para os seus repositórios.
+#
+# Cada entrada descreve um repositório local conhecido pela Aurora: caminho, remote,
+# provedor, branch padrão, comandos de teste/lint, nível de risco e o nome do repo no Orca.
+# test_cmd/lint_cmd são relativos à raiz do projeto e só informativos (a Aurora não os executa
+# sozinha); null = sem evidência. Remotes não carregam credenciais.
+#
+# Projetos do grupo "corp" (ex.: repositórios corporativos em Azure DevOps) são SEMPRE risk: restricted —
+# qualquer ação de escrita/execução neles exige confirmação explícita do usuário. Os "pessoal" são normal.
+# Worktrees (diretório cujo .git é arquivo) ficam de fora: pertencem ao repo principal.
+# Entradas sem remote (somente local) assumem provider: azure por pertencerem ao grupo corp.
+# `workspace` (opcional): arquivo .code-workspace que o Estúdio de Prompt abre no VS Code; vence a detecção
+# automática (que só olha a raiz do projeto). Caminho relativo à raiz do projeto (ex.: ../Produto.code-workspace)
+# ou absoluto/~ (vira relativo). O host agent exige que fique dentro da mesma raiz de DESKTOP_ALLOWED_ROOTS do projeto.
+version: 1
+projects:
+- id: example-app
+  name: Example App
+  aliases:
+  - exemplo
+  - app de exemplo
+  path: ~/projects/example-app
+  remote: git@github.com:example/example-app.git
+  provider: github
+  default_branch: main
+  test_cmd: make test
+  lint_cmd: make lint
+  risk: normal
+  orca_repo: example-app
+  group: pessoal
+- id: example-api
+  name: Example API
+  aliases:
+  - api de exemplo
+  path: ~/projects/example-api
+  remote: git@github.com:example/example-api.git
+  provider: github
+  default_branch: main
+  test_cmd: pytest
+  lint_cmd: ruff check .
+  risk: normal
+  orca_repo: example-api
+  group: pessoal
+- id: example-corp-portal
+  name: Example Corp Portal
+  aliases:
+  - portal corporativo
+  path: ~/projects/example-corp-portal
+  remote: git@ssh.dev.azure.com:v3/example-org/Corp/example-corp-portal
+  provider: azure
+  default_branch: main
+  test_cmd: npm test
+  lint_cmd: npm run lint
+  risk: restricted
+  orca_repo: example-corp-portal
+  group: corp

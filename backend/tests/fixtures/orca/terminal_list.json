@@ -1,0 +1,27 @@
+{
+ "id": "x",
+ "ok": true,
+ "result": {
+  "terminals": [
+   {
+    "handle": "term_shell-0001",
+    "worktreePath": "/home/user/orca/aurora/Aurora-Exemplo",
+    "lastOutputAt": 1
+   },
+   {
+    "handle": "term_agent-0002",
+    "worktreePath": "/home/user/orca/aurora/Aurora-Exemplo",
+    "agentIdentity": "claude",
+    "lastOutputAt": 5
+   },
+   {
+    "handle": "term_outro-0003",
+    "worktreePath": "/home/user/outro",
+    "agentIdentity": "claude",
+    "lastOutputAt": 9
+   }
+  ],
+  "totalCount": 3,
+  "truncated": false
+ }
+}

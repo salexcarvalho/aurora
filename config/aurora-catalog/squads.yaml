@@ -1,0 +1,750 @@
+# Squads da Aurora: grupos de capacidades roteaveis (NAO sao os squads temporarios do ADR 0012).
+# Contrato validado por scripts/validate_aurora_catalog.py. Ids de capacidades vivem em capabilities/*.yaml.
+# restricted_extensions so ativa em projeto Corp restrito (activation: corp_project_only).
+# routing (domains, keywords, capabilities, external_context) alimenta a selecao deterministica no runtime.
+version: 1
+squads:
+- id: architecture
+  name: Squad de Arquitetura
+  purpose: Descobrir o estado atual, propor e documentar arquitetura (AS-IS/TO-BE), registrar decisoes
+    (ADR) e revisar consistencia. Agrupa capacidades roteaveis pela Aurora; nao e um squad temporario
+    de agentes do ADR 0012.
+  when_to_trigger:
+  - pedido de arquitetura inicial, TO-BE, C4, ERD ou documento 42010
+  - revisao ou gap analysis de arquitetura
+  - registro, aprovacao ou substituicao de ADR
+  - avaliacao de infraestrutura, dados, API ou seguranca da arquitetura
+  contexts:
+  - generic
+  - project
+  lead: arch-skill-entrypoint
+  members:
+  - capability: arch-skill-entrypoint
+    role: decide a fase e roteia o fluxo de arquitetura
+  - capability: arch-skill-start
+    role: inicializa a memoria .architecture do projeto
+  - capability: arch-agent-discovery
+    role: discovery AS-IS somente leitura
+  - capability: arch-skill-discover
+    role: discovery guiado do repositorio
+  - capability: arch-skill-interview
+    role: rodadas de perguntas ao humano
+  - capability: arch-skill-context
+    role: contexto e escopo do sistema
+  - capability: arch-agent-application-architect
+    role: arquitetura de aplicacao, APIs e C4
+  - capability: arch-skill-api
+    role: contratos e integracoes de API
+  - capability: arch-agent-data-architect
+    role: modelo de dados, retencao e LGPD
+  - capability: arch-skill-data
+    role: arquitetura de dados
+  - capability: arch-agent-platform-architect
+    role: infraestrutura, CI/CD e ambientes
+  - capability: arch-skill-infrastructure
+    role: infraestrutura e ambientes
+  - capability: arch-skill-devops
+    role: pipeline, release e rollback
+  - capability: arch-agent-security-privacy-architect
+    role: seguranca, privacidade e threat model
+  - capability: arch-skill-security
+    role: revisao de seguranca da arquitetura
+  - capability: arch-skill-generate
+    role: orquestra a geracao do TO-BE
+  - capability: arch-skill-update
+    role: atualiza arquitetura existente
+  - capability: arch-skill-adr
+    role: cria e controla ADRs
+  - capability: arch-skill-gap-analysis
+    role: lacunas entre AS-IS e TO-BE
+  - capability: arch-skill-tech-evaluation
+    role: avaliacao comparativa de tecnologias
+  - capability: arch-agent-reviewer
+    role: revisor independente de arquitetura
+  - capability: arch-skill-review
+    role: revisao de consistencia da documentacao
+  - capability: arch-agent-documenter
+    role: documento 42010 e PDF
+  - capability: arch-skill-pdf
+    role: geracao do PDF de arquitetura
+  - capability: arch-skill-presentation
+    role: deck de arquitetura ao cliente
+  - capability: arch-skill-publish
+    role: publicacao da arquitetura (somente apos gate)
+  - capability: orion-cloud-architect
+    role: apoio em arquitetura cloud
+  - capability: orion-flow-architecture
+    role: fluxo Orion de arquitetura (referencia)
+  input_policy:
+    required:
+    - objetivo e escopo da arquitetura
+    - repositorio ou descricao do sistema (somente leitura)
+    - contexto de dados (generic|project)
+    validation:
+    - classificar o contexto antes de ler o repositorio
+    - recusar entrada que contenha dados de projeto Corp fora de contexto restrito
+    - 'AS-IS nunca se mistura com TO-BE: marcar status DRAFT/PROPOSAL'
+    forbidden_data:
+    - segredos e valores de variaveis de ambiente (so nomes)
+    - dados pessoais
+    - dados e nomes de projetos Corp
+  output_policy:
+    artifacts:
+    - documentos de arquitetura
+    - diagramas C4/fluxo
+    - ADRs
+    - relatorio de gaps
+    format: markdown com diagramas (mermaid/svg); PDF opcional
+    destination: docs/architecture/ e .architecture/ do repositorio alvo
+    human_review: 'obrigatoria: ADR so vira Aceito com aprovacao humana; publicacao exige gate'
+  routing:
+    domains: [architecture]
+    keywords: [arquitetura, arquitetural, adr, c4, erd, desenho, integracao, to-be, as-is, "42010"]
+    capabilities:
+    - id: adr
+      label: ADR
+      keywords: [adr, decisao, trade-off, tradeoff]
+    - id: design
+      label: Desenho
+      keywords: [c4, diagrama, modulo, escalabilidade, camadas, erd]
+    - id: gap-analysis
+      label: Gap analysis
+      keywords: [gap, lacunas, to-be, as-is]
+  human_gates:
+  - aprovacao de ADR (status Aceito)
+  - publicacao externa da arquitetura
+  - mudanca de decisao ja aceita
+  model_policy_ref: policies.model_policy
+- id: qa
+  name: Squad de QA
+  purpose: 'Auditar qualidade de sistema ou entrega: descobrir superficie, testar funcional/UX/API/seguranca/acessibilidade,
+    medir cobertura e reportar. Agrupa capacidades roteaveis pela Aurora.'
+  when_to_trigger:
+  - pedido de auditoria QA, teste exploratorio ou regressao
+  - validar criterios de aceite e cobertura de cenarios
+  - gerar testes E2E de fluxos criticos
+  - reteste de bugs e relatorio final de qualidade
+  contexts:
+  - generic
+  - project
+  lead: qa-agent-orchestrator
+  members:
+  - capability: qa-agent-orchestrator
+    role: orquestra auditoria, estado e fechamento
+  - capability: qa-skill-start
+    role: inicia auditoria QA
+  - capability: qa-skill-full-audit
+    role: auditoria completa guiada
+  - capability: qa-agent-system-discovery
+    role: descobre superficie testavel
+  - capability: qa-agent-scenario-tester
+    role: importa e executa cenarios
+  - capability: qa-agent-navigation-auditor
+    role: navegacao e rotas por perfil
+  - capability: qa-agent-functional-tester
+    role: CRUD, filtros e regras
+  - capability: qa-agent-form-tester
+    role: formularios e validacoes
+  - capability: qa-agent-workflow-tester
+    role: jornadas e transicoes
+  - capability: qa-agent-profile-permission-tester
+    role: RBAC no front e no back
+  - capability: qa-agent-api-tester
+    role: contratos e autorizacao de API
+  - capability: qa-agent-data-integrity-tester
+    role: consistencia de dados
+  - capability: qa-agent-error-resilience-tester
+    role: falhas de rede e recuperacao
+  - capability: qa-agent-ux-auditor
+    role: experiencia e arquitetura de informacao
+  - capability: qa-agent-ui-visual-auditor
+    role: consistencia visual
+  - capability: qa-agent-responsive-auditor
+    role: viewports
+  - capability: qa-agent-accessibility-auditor
+    role: acessibilidade pratica
+  - capability: qa-agent-performance-auditor
+    role: gargalos perceptiveis
+  - capability: qa-agent-security-authorization-tester
+    role: seguranca em escopo autorizado (gate)
+  - capability: qa-agent-e2e-generator
+    role: gera testes E2E de fluxos criticos
+  - capability: qa-agent-coverage-auditor
+    role: audita cobertura e lacunas
+  - capability: qa-skill-check-coverage
+    role: verifica cobertura
+  - capability: qa-skill-coverage-matrix
+    role: matriz de cobertura
+  - capability: qa-skill-record-finding
+    role: registra achados
+  - capability: qa-skill-bugs
+    role: gestao de bugs
+  - capability: qa-skill-retest
+    role: reteste de correcoes
+  - capability: qa-skill-status
+    role: status da auditoria
+  - capability: qa-skill-artifacts
+    role: artefatos da auditoria
+  - capability: qa-skill-final-report
+    role: relatorio final
+  - capability: qa-agent-report-writer
+    role: consolida relatorio rastreavel
+  - capability: qa-mcp-playwright
+    role: navegador real (alto risco; gate)
+  - capability: qa-hook-protect-secrets
+    role: protege segredos nos artefatos
+  - capability: qa-hook-validate-qa-coverage
+    role: valida cobertura minima
+  - capability: corp-test-scenario-mapper
+    role: matriz cenario x teste (generica)
+  - capability: corp-qa-scenario-writer
+    role: cenarios Gherkin pt-BR
+  - capability: corp-qa-handoff-writer
+    role: handoff para QA
+  - capability: orion-qa-engineer
+    role: apoio de QA do Orion (referencia)
+  input_policy:
+    required:
+    - alvo (URL/ambiente ou repositorio) e escopo autorizado
+    - ambiente declarado (dev|staging|prod)
+    - perfis/credenciais de teste fornecidos pelo humano
+    validation:
+    - testes ofensivos/seguranca so em ambiente autorizado e nunca em producao
+    - confirmar escopo autorizado antes de qa-agent-security-authorization-tester
+    - classificar contexto antes de coletar evidencias
+    forbidden_data:
+    - credenciais reais de producao
+    - dados pessoais reais nas evidencias (mascarar)
+    - dados de projeto Corp fora de contexto restrito
+  output_policy:
+    artifacts:
+    - achados com evidencia
+    - matriz de cobertura
+    - testes E2E
+    - relatorio final
+    format: markdown + JSON/CSV de cobertura; testes Playwright
+    destination: 'diretorio de artefatos do alvo (ex.: qa-artifacts/), nunca em memoria compartilhada
+      entre contextos'
+    human_review: obrigatoria antes de abrir bug externo ou publicar relatorio
+  routing:
+    domains: [qa]
+    keywords: [teste, testes, qa, bug, bugs, qualidade, auditoria, reteste, regressao]
+    capabilities:
+    - id: test-plan
+      label: Plano de testes
+      keywords: [cenario, plano de testes, regressao, criterios de aceite]
+    - id: coverage
+      label: Cobertura
+      keywords: [cobertura, e2e, pytest, vitest, playwright]
+    - id: accessibility
+      label: Acessibilidade
+      keywords: [acessibilidade, a11y]
+  human_gates:
+  - teste de seguranca/ofensivo
+  - uso de navegador real em ambiente com dados
+  - abertura de bug em sistema externo
+  - publicacao do relatorio
+  model_policy_ref: policies.model_policy
+- id: engineering
+  name: Squad de Engenharia
+  purpose: Planejar, implementar, revisar e verificar mudancas de codigo (spec-driven), com quality gate
+    e revisores de PR. Corp genericas e dev skills PostCraft entram como metodos/checklists.
+  when_to_trigger:
+  - implementar feature, correcao ou refatoracao a partir de spec
+  - revisar PR/diff (qualidade, seguranca, padroes)
+  - rodar quality gate, Sonar e cobertura
+  - planejar tarefas tecnicas a partir de especificacao
+  contexts:
+  - generic
+  - project
+  lead: orion-technical-planner
+  members:
+  - capability: orion-technical-planner
+    role: quebra spec em plano e tarefas
+  - capability: orion-sdd-specialist
+    role: fluxo spec-driven
+  - capability: orion-spec-analyst
+    role: analisa especificacao
+  - capability: orion-senior-developer
+    role: implementacao (risco alto; gate de escrita)
+  - capability: orion-debugger
+    role: diagnostico de falhas
+  - capability: orion-code-reviewer
+    role: revisao de codigo
+  - capability: orion-pr-reviewer
+    role: revisao de PR
+  - capability: orion-security-engineer
+    role: seguranca de codigo
+  - capability: orion-database-engineer
+    role: banco e migracoes
+  - capability: orion-documentation-engineer
+    role: documentacao tecnica
+  - capability: orion-git-github-engineer
+    role: git/GitHub (escrita externa; gate)
+  - capability: orion-ai-engineer
+    role: funcionalidades de IA
+  - capability: corp-repo-profile-reader
+    role: perfil do repositorio por evidencia
+  - capability: corp-spec-from-work-item
+    role: converte historia em spec (entrada generica)
+  - capability: corp-task-planner
+    role: plano tecnico e acoes atomicas
+  - capability: corp-sdd-execution
+    role: executa o plano apos confirmacao
+  - capability: corp-independent-verifier
+    role: verificador independente (autor diferente)
+  - capability: corp-human-validator-gate
+    role: gate humano soberano
+  - capability: corp-quality-gate-runner
+    role: quality gate com execucao de testes
+  - capability: corp-criteria-checker
+    role: confronta criterios de aceite
+  - capability: corp-pr-quality-reviewer
+    role: revisor de qualidade de PR
+  - capability: corp-pr-security-reviewer
+    role: revisor de seguranca de PR
+  - capability: corp-pr-standards-reviewer
+    role: revisor de padroes de PR
+  - capability: corp-sonar-gate
+    role: gate Sonar sobre linhas novas
+  - capability: corp-diff-coverage-rbac-checks
+    role: cobertura de diff e RBAC
+  - capability: corp-pr-title-guard
+    role: valida titulo de PR
+  - capability: corp-write-guard-hooks
+    role: hooks de guarda de escrita
+  - capability: corp-lessons-learned
+    role: licoes aprendidas (promocao so com humano)
+  - capability: corp-quality-ledger-dossier
+    role: dossie de qualidade
+  - capability: corp-evidence-manager
+    role: evidencias mascaradas
+  - capability: corp-local-bug-writer
+    role: rascunho de bug local
+  - capability: corp-api-collection-writer
+    role: testes de API em colecao
+  - capability: corp-repo-onboarding-setup
+    role: onboarding de repositorio
+  - capability: pc-skill-feature-generation
+    role: checklist de geracao de feature
+  - capability: pc-skill-refactor
+    role: checklist de refatoracao
+  - capability: pc-skill-test-generation
+    role: checklist de geracao de testes
+  - capability: pc-skill-api-review
+    role: checklist de revisao de API
+  - capability: pc-skill-sql-migration
+    role: checklist de migracao SQL
+  - capability: pc-skill-performance-review
+    role: checklist de performance
+  - capability: pc-skill-deployment-review
+    role: checklist de deploy
+  - capability: pc-skill-final-quality-gate
+    role: checklist de gate final
+  - capability: pc-backend-specialist
+    role: especialista de backend (metodo)
+  - capability: pc-frontend-specialist
+    role: especialista de frontend (metodo)
+  - capability: pc-api-specialist
+    role: especialista de API (metodo)
+  - capability: pc-ux-ui-specialist
+    role: especialista de UX/UI (metodo)
+  - capability: pc-security-specialist
+    role: especialista de seguranca (metodo)
+  - capability: pc-product-specialist
+    role: visao de produto (metodo)
+  restricted_extensions:
+    activation: corp_project_only
+    note: Somente quando a Aurora estiver em projeto classificado como Corp restrito; nunca em contexto
+      generic/project.
+    members:
+    - capability: corp-azure-work-item-reader
+      role: leitura de work item no Azure DevOps
+    - capability: corp-azure-task-creator
+      role: criacao de tasks (escrita externa; gate)
+    - capability: corp-azure-board-mover
+      role: movimentacao de card (escrita externa; gate)
+    - capability: corp-azure-updater-pr
+      role: atualizacao de Azure e PR (escrita externa; gate)
+    - capability: corp-devops-pr-policy-review
+      role: revisao de PR por politicas internas
+    - capability: corp-corp-orchestrator
+      role: orquestrador da esteira Corp
+  input_policy:
+    required:
+    - spec, historia ou descricao da mudanca com criterios de aceite
+    - repositorio alvo e branch
+    - contexto declarado (generic|project|corp_restricted)
+    validation:
+    - sem spec/criterio de aceite, devolver ao humano em vez de implementar
+    - autor e verificador devem ser diferentes
+    - ler perfil do repositorio antes de planejar
+    forbidden_data:
+    - segredos e .env
+    - dados pessoais
+    - dados de cliente em prompts de contexto generico
+  output_policy:
+    artifacts:
+    - plano e tarefas
+    - diff/PR
+    - testes
+    - relatorio de quality gate e Sonar
+    - validacao com evidencia
+    format: codigo + markdown; relatorios em markdown/JUnit
+    destination: branch de trabalho do repositorio alvo (nunca main direto)
+    human_review: 'obrigatoria: aprovacao humana antes de merge, push e escrita externa'
+  routing:
+    domains: [code_review]
+    keywords: [revisar, revisao, codigo, commit, implementar, spec, refatorar, sonar]
+    capabilities:
+    - id: pr-review
+      label: Revisao de PR
+      keywords: [pull request, pr, diff, merge request]
+    - id: implementation
+      label: Implementacao
+      keywords: [implementar, feature, tarefas, spec]
+    - id: code-quality
+      label: Qualidade de codigo
+      keywords: [lint, sonar, refactor, refatorar, quality gate]
+  human_gates:
+  - commit/push/merge
+  - escrita em Azure DevOps/GitHub
+  - migracao de banco
+  - aprovacao final apos verificador independente
+  - promocao de licao aprendida
+  model_policy_ref: policies.model_policy
+- id: content
+  name: Squad de Conteudo
+  purpose: Planejar, produzir e revisar conteudo (carrosseis, posts, blog, ebook, video, criativos de
+    anuncio) com identidade de marca; publicacao so apos gate humano.
+  when_to_trigger:
+  - criar post, carrossel, roteiro, blog, ebook ou video
+  - criar criativos e estrategia de anuncios (Meta/Google)
+  - revisar copy e consistencia de marca
+  - analisar desempenho social e propor pauta
+  contexts:
+  - generic
+  - project
+  lead: pc-rt-content-strategist
+  members:
+  - capability: pc-rt-content-strategist
+    role: estrategia e pauta de conteudo
+  - capability: pc-rt-instagram-editor
+    role: edicao de conteudo Instagram
+  - capability: pc-rt-art-director
+    role: direcao de arte
+  - capability: pc-rt-quality-reviewer
+    role: revisao de qualidade do conteudo
+  - capability: pc-workflow-carousel-v1
+    role: fluxo de carrossel
+  - capability: pc-mcp-carousel
+    role: ferramenta de carrossel
+  - capability: pc-mod-structured-ai-slide-html
+    role: slides HTML estruturados
+  - capability: pc-mod-brand-profiles
+    role: perfis de marca
+  - capability: pc-mod-content-batches
+    role: lotes de conteudo
+  - capability: pc-worker-creative-studio
+    role: estudio criativo
+  - capability: pc-worker-asset
+    role: geracao e gestao de assets
+  - capability: pc-worker-insights
+    role: insights de desempenho
+  - capability: pc-mod-analytics-dashboard
+    role: analytics de conteudo
+  - capability: pc-worker-publish
+    role: publicacao (somente apos gate humano)
+  - capability: orion-content-strategist
+    role: estrategia de conteudo
+  - capability: orion-copywriter
+    role: copy
+  - capability: orion-brand-guardian
+    role: guarda de marca
+  - capability: orion-creative-agent
+    role: ideacao criativa
+  - capability: orion-marketing-strategist
+    role: estrategia de marketing
+  - capability: orion-social-media-manager
+    role: gestao de redes (gate p/ publicar)
+  - capability: orion-social-analyst
+    role: analise social
+  - capability: orion-flow-marketing
+    role: fluxo Orion de marketing (referencia)
+  - capability: orion-flow-social
+    role: fluxo Orion social (referencia)
+  - capability: sq-conteudo-ia
+    role: squad de conteudo com IA
+  - capability: sq-instagram-pessoal
+    role: squad de Instagram pessoal
+  - capability: sq-blog-ia
+    role: squad de blog (rascunho)
+  - capability: sq-ebook-ia
+    role: squad de ebook
+  - capability: sq-video-canal
+    role: squad de video para canal
+  - capability: sq-videos-animados
+    role: squad de videos animados
+  - capability: sq-dark-mystery-youtube
+    role: squad de videos de misterio
+  - capability: sq-webdesigner
+    role: squad de web design
+  - capability: sq-estrategia-ads
+    role: estrategia de anuncios
+  - capability: sq-skillset-ads-estrategia
+    role: conjunto de skills de ads
+  - capability: sq-meta-ads-analyst
+    role: analise de Meta Ads
+  - capability: sq-meta-criativos-massa
+    role: criativos em massa
+  - capability: sq-google-ads-manager
+    role: gestao de Google Ads (gate p/ escrita)
+  - capability: sq-espiao-meta-ads
+    role: pesquisa de anuncios concorrentes
+  - capability: sq-skill-image-creator
+    role: criacao de imagens
+  - capability: sq-skill-image-generator
+    role: geracao de imagens
+  - capability: sq-skill-image-fetcher
+    role: busca de imagens
+  - capability: sq-skill-canva
+    role: design no Canva
+  - capability: sq-skill-blotato
+    role: agendamento e publicacao (somente apos gate)
+  input_policy:
+    required:
+    - tema/objetivo e publico
+    - perfil de marca e tom de voz
+    - canal e formato alvo
+    validation:
+    - verificar direitos autorais e marca antes de usar ativos de terceiros
+    - conteudo derivado de concorrente exige fonte e revisao
+    - nao reusar dados de um perfil/cliente em outro
+    forbidden_data:
+    - segredos e tokens de redes sociais
+    - dados pessoais de seguidores/clientes
+    - dados de projeto Corp
+  output_policy:
+    artifacts:
+    - roteiros e copy
+    - carrosseis e slides
+    - imagens e criativos
+    - calendario/pauta
+    - relatorio de desempenho
+    format: markdown/HTML/imagens; rascunhos marcados como DRAFT
+    destination: diretorio de rascunhos do projeto; publicacao somente via gate
+    human_review: obrigatoria antes de publicar ou gastar verba de anuncio
+  routing:
+    domains: [content_creation, publication]
+    keywords: [conteudo, criar, rascunho, titulo, blog, carrossel, copy, anuncio, anuncios, marca]
+    external_context: true
+    capabilities:
+    - id: writing
+      label: Redacao
+      keywords: [redigir, escrever, texto, artigo, copy, roteiro]
+    - id: social
+      label: Social
+      keywords: [post, legenda, newsletter, instagram, carrossel]
+    - id: ads
+      label: Anuncios
+      keywords: [campanha, meta ads, google ads, anuncio, anuncios]
+  human_gates:
+  - publicacao em rede social
+  - alteracao de campanha ou verba de anuncio
+  - uso de imagem/marca de terceiros
+  - resposta automatica a mensagens
+  model_policy_ref: policies.model_policy
+- id: operations
+  name: Squad de Operacoes
+  purpose: 'Operar e observar o ambiente: SRE, DevOps, monitoramento de containers, memoria/contexto de
+    projeto, releases e notificacoes. Acoes de escrita em infraestrutura sempre com gate.'
+  when_to_trigger:
+  - diagnosticar container, servico ou pipeline com falha
+  - revisar deploy, release ou rollback
+  - consolidar status e memoria de projetos
+  - planejar sprint ou revisar PR por politicas (somente projeto Corp)
+  contexts:
+  - generic
+  - project
+  lead: orion-sre
+  members:
+  - capability: orion-sre
+    role: confiabilidade e incidentes
+  - capability: orion-devops-engineer
+    role: pipelines e deploy (risco alto; gate)
+  - capability: orion-docker-monitor
+    role: monitoramento de containers
+  - capability: orion-flow-docker-watch
+    role: fluxo de vigilancia Docker (referencia)
+  - capability: orion-watch
+    role: vigilancia continua do ambiente
+  - capability: orion-memory-manager
+    role: gestao de memoria de projeto
+  - capability: orion-project-intelligence
+    role: inteligencia e status de projetos
+  - capability: orion-azure-devops-specialist
+    role: Azure DevOps (escrita externa; gate)
+  - capability: orion-git-github-engineer
+    role: git/GitHub (escrita externa; gate)
+  - capability: orion-security-engineer
+    role: seguranca operacional
+  - capability: arch-agent-platform-architect
+    role: plataforma, ambientes e rollback
+  - capability: arch-skill-devops
+    role: pipeline e release
+  - capability: arch-skill-infrastructure
+    role: infraestrutura
+  - capability: pc-release-specialist
+    role: release (metodo)
+  - capability: pc-skill-deployment-review
+    role: checklist de deploy
+  - capability: pc-skill-performance-review
+    role: checklist de performance
+  - capability: corp-session-state-resume-status
+    role: estado e retomada de sessao
+  - capability: corp-pr-title-guard
+    role: convencao de titulo de PR
+  - capability: corp-write-guard-hooks
+    role: hooks de guarda de escrita
+  - capability: sq-skill-telegram-notify
+    role: notificacao (gate p/ envio externo)
+  restricted_extensions:
+    activation: corp_project_only
+    note: Somente em projeto classificado como Corp restrito.
+    members:
+    - capability: corp-devops-pr-policy-review
+      role: revisao de PR por politicas internas e promocao
+    - capability: corp-sprint-planner
+      role: planejamento de sprint (leitura no Azure)
+    - capability: corp-azure-board-mover
+      role: movimentacao de card (escrita externa; gate)
+    - capability: corp-azure-updater-pr
+      role: atualizacao de Azure e PR (escrita externa; gate)
+  input_policy:
+    required:
+    - ambiente alvo (dev|staging|prod)
+    - sintoma, alerta ou objetivo operacional
+    - contexto declarado
+    validation:
+    - 'producao: somente leitura por padrao; acao de escrita exige gate'
+    - nunca executar testes ofensivos em producao
+    - logs filtrados antes de entrar no contexto
+    forbidden_data:
+    - segredos, tokens e chaves
+    - IPs/hosts internos hardcoded em saidas
+    - dados pessoais em logs
+    - dados Corp fora de contexto restrito
+  output_policy:
+    artifacts:
+    - diagnostico
+    - runbook/checklist
+    - relatorio de release
+    - status consolidado
+    format: markdown com comandos propostos (nao executados)
+    destination: docs/ ou sessions/ do projeto; memoria separada por contexto
+    human_review: obrigatoria antes de executar mudanca em infraestrutura, deploy ou escrita externa
+  routing:
+    domains: [operations]
+    keywords: [operacao, incidente, monitoramento, backup, logs, rollback, sre]
+    capabilities:
+    - id: infra
+      label: Infra
+      keywords: [docker, container, infra, servidor]
+    - id: pipeline
+      label: Pipeline
+      keywords: [pipeline, ci/cd, deploy, release]
+  human_gates:
+  - deploy/promocao de ambiente
+  - mudanca em infraestrutura
+  - escrita em Azure DevOps/GitHub
+  - envio de notificacao externa
+  - migracao de banco
+  model_policy_ref: policies.model_policy
+- id: research-decision
+  name: Squad de Pesquisa e Decisao
+  purpose: Pesquisar, comparar alternativas, desafiar premissas e registrar decisoes com evidencia e lacunas
+    de cobertura explicitas.
+  when_to_trigger:
+  - comparar tecnologias ou abordagens antes de decidir
+  - analisar especificacao, lacunas e riscos
+  - desafiar um plano (red team de ideias)
+  - preparar ADR ou recomendacao com alternativas e impactos
+  contexts:
+  - generic
+  - project
+  lead: orion-research-engineer
+  members:
+  - capability: orion-research-engineer
+    role: pesquisa e sintese com fontes
+  - capability: orion-critic-challenger
+    role: critica e contra-argumentos
+  - capability: orion-spec-analyst
+    role: analise de especificacao
+  - capability: orion-sdd-specialist
+    role: estrutura spec-driven
+  - capability: orion-technical-planner
+    role: planejamento tecnico
+  - capability: orion-project-intelligence
+    role: contexto do projeto
+  - capability: orion-ai-engineer
+    role: avaliacao de abordagens de IA
+  - capability: arch-skill-tech-evaluation
+    role: avaliacao comparativa de tecnologias
+  - capability: arch-skill-adr
+    role: registro de decisao
+  - capability: arch-skill-gap-analysis
+    role: analise de lacunas
+  - capability: arch-skill-interview
+    role: perguntas ao humano para fechar premissas
+  - capability: arch-agent-reviewer
+    role: revisao independente
+  - capability: qa-agent-coverage-auditor
+    role: audita cobertura e evita falso 100%
+  - capability: qa-skill-check-coverage
+    role: verifica cobertura
+  - capability: qa-skill-coverage-matrix
+    role: matriz de cobertura
+  - capability: pc-product-specialist
+    role: visao de produto (metodo)
+  - capability: sq-skill-apify
+    role: coleta de dados publicos (gate; rede)
+  - capability: sq-skill-espionar-concorrente
+    role: pesquisa de concorrentes (somente fontes publicas)
+  input_policy:
+    required:
+    - pergunta ou decisao a tomar
+    - criterios de decisao e restricoes
+    - fontes permitidas
+    validation:
+    - toda afirmacao factual com fonte ou marcada como inferida
+    - registrar o que nao foi lido/verificado
+    - dados de pesquisa nao cruzam contextos
+    forbidden_data:
+    - dados pessoais
+    - segredos
+    - dados internos de cliente ou projeto Corp fora de contexto restrito
+    - coleta em fontes nao publicas
+  output_policy:
+    artifacts:
+    - comparativo com alternativas
+    - recomendacao e impactos
+    - ADR proposto
+    - lista de lacunas
+    format: markdown; ESCALATION_REQUIRED quando a decisao for arquitetural/estrategica
+    destination: docs/ do projeto ou rascunho de ADR (status Proposto)
+    human_review: 'obrigatoria: a decisao e do humano; ADR so Aceito com aprovacao'
+  routing:
+    domains: []
+    keywords: [pesquisar, pesquisa, comparar, comparativo, alternativas, tecnologia, recomendacao, premissas, lacunas]
+    capabilities:
+    - id: compare
+      label: Comparativo
+      keywords: [comparar, comparativo, alternativas]
+    - id: challenge
+      label: Desafiar plano
+      keywords: [desafiar, premissas, avaliar]
+  human_gates:
+  - aceitar ADR
+  - adotar tecnologia nova
+  - coleta externa com custo ou rede
+  model_policy_ref: policies.model_policy

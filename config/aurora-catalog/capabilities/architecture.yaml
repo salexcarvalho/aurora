@@ -1,0 +1,829 @@
+# Catalogo de capacidades da Aurora - grupo architecture. Gerado a partir de pesquisa; curado manualmente.
+# Contrato: ../schema/capability.schema.json | validar: python3 scripts/validate_aurora_catalog.py
+version: 1
+group: architecture
+capabilities:
+- id: arch-agent-application-architect
+  name: application-architect
+  kind: agent
+  source:
+    group: architecture
+    path: agents/application-architect.md
+    canonical: true
+  role: 'Decisoes de arquitetura: acoplamento, modularidade, escalabilidade (especifico do projeto de origem: Fastify/React/BullMQ)'
+  inputs:
+  - repo+.architecture/
+  - invocado por skill de arquitetura
+  - projeto identificado + pedido
+  - contexto do projeto
+  - tarefa de dev no repo projeto de origem
+  outputs:
+  - docs/architecture (app, C4, APIs)
+  - analise/proposta/relatorio em texto
+  - codigo/revisao/doc
+  risk:
+    level: medium
+    notes: 'Write/Edit/Bash amplos; pode ler arquivos com segredos no repo (regra: so nomes de variaveis)'
+  permissions:
+    tools:
+    - Read
+    - Grep
+    - Write
+    - Bash
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'Write/Edit/Bash amplos: restringir escrita a docs/architecture e .architecture/; definir diretorio de saida; nunca
+      ler valores de segredos (so nomes de variaveis); (inferido, confirmar) herdado de pc-architecture-specialist'
+  status: needs_adaptation
+  merged_from:
+  - id: orion-software-architect
+    source:
+      group: orion
+      path: references/agents/software-architect.md
+      canonical: false
+  - id: pc-architecture-specialist
+    source:
+      group: postcraft
+      path: agents/architecture-agent.md (+ .claude/agents/architecture-specialist.md)
+      canonical: false
+- id: arch-agent-discovery
+  name: architecture-discovery
+  kind: agent
+  source:
+    group: architecture
+    path: agents/architecture-discovery.md
+    canonical: true
+  role: Descoberta AS-IS read-only com evidencia por arquivo (var so nomes)
+  inputs: [repo+git log, invocado por skill de arquitetura]
+  outputs: [inventario AS-IS]
+  risk:
+    level: medium
+    notes: 'Write/Edit/Bash amplos; pode ler arquivos com segredos no repo (regra: so nomes de variaveis)'
+  permissions:
+    tools: [Read, Grep, Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'Write/Edit/Bash amplos: restringir escrita a docs/architecture e .architecture/; definir diretorio de
+      saida; nunca ler valores de segredos (so nomes de variaveis)'
+  status: needs_adaptation
+- id: arch-agent-documenter
+  name: architecture-documenter
+  kind: agent
+  source:
+    group: architecture
+    path: agents/architecture-documenter.md
+    canonical: true
+  role: Monta Documento de Arquitetura ISO 42010 e gera PDF; 'A definir' sem fonte
+  inputs: [memoria .architecture/+docs, invocado por skill de arquitetura]
+  outputs: [PDF/doc 42010]
+  risk:
+    level: medium
+    notes: 'Write/Edit/Bash amplos; pode ler arquivos com segredos no repo (regra: so nomes de variaveis)'
+  permissions:
+    tools: [Read, Grep, Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'Write/Edit/Bash amplos: restringir escrita a docs/architecture e .architecture/; definir diretorio de
+      saida; nunca ler valores de segredos (so nomes de variaveis)'
+  status: needs_adaptation
+- id: arch-agent-reviewer
+  name: architecture-reviewer
+  kind: agent
+  source:
+    group: architecture
+    path: agents/architecture-reviewer.md
+    canonical: true
+  role: 'Revisor independente: inconsistencias, SPOF, over/underengineering; nunca edita o revisado'
+  inputs: [docs+memoria+codigo, invocado por skill de arquitetura]
+  outputs: [relatorio de revisao]
+  risk:
+    level: low
+    notes: 'Write/Edit/Bash amplos; pode ler arquivos com segredos no repo (regra: so nomes de variaveis)'
+  permissions:
+    tools: [Read, Grep, Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'Write/Edit/Bash amplos: restringir escrita a docs/architecture e .architecture/; definir diretorio de
+      saida; nunca ler valores de segredos (so nomes de variaveis); nunca edita os documentos revisados; revisor
+      independente (equivalente a revisao Orion)'
+  status: needs_adaptation
+- id: arch-agent-data-architect
+  name: data-architect
+  kind: agent
+  source:
+    group: architecture
+    path: agents/data-architect.md
+    canonical: true
+  role: CURRENT vs PROPOSED DATA MODEL, retencao, LGPD, indices
+  inputs: [schema/migrations/ORM, invocado por skill de arquitetura]
+  outputs: [docs de dados/ERD]
+  risk:
+    level: medium
+    notes: 'Write/Edit/Bash amplos; pode ler arquivos com segredos no repo (regra: so nomes de variaveis)'
+  permissions:
+    tools: [Read, Grep, Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'Write/Edit/Bash amplos: restringir escrita a docs/architecture e .architecture/; definir diretorio de
+      saida; nunca ler valores de segredos (so nomes de variaveis)'
+  status: needs_adaptation
+- id: arch-agent-platform-architect
+  name: platform-architect
+  kind: agent
+  source:
+    group: architecture
+    path: agents/platform-architect.md
+    canonical: true
+  role: 'Plataforma+DevOps: ambientes, CI/CD, backup, release, rollback, observabilidade'
+  inputs: ['repo, compose, pipelines', invocado por skill de arquitetura]
+  outputs: [docs de plataforma]
+  risk:
+    level: medium
+    notes: 'Write/Edit/Bash amplos; pode ler arquivos com segredos no repo (regra: so nomes de variaveis)'
+  permissions:
+    tools: [Read, Grep, Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'Write/Edit/Bash amplos: restringir escrita a docs/architecture e .architecture/; definir diretorio de
+      saida; nunca ler valores de segredos (so nomes de variaveis)'
+  status: needs_adaptation
+- id: arch-agent-security-privacy-architect
+  name: security-privacy-architect
+  kind: agent
+  source:
+    group: architecture
+    path: agents/security-privacy-architect.md
+    canonical: true
+  role: 'Seguranca/privacidade: authn/z, secrets, OWASP API, LGPD, STRIDE'
+  inputs:
+  - repo+memoria+docs
+  - invocado por skill de arquitetura
+  - alvo de codigo projeto de origem
+  outputs:
+  - threat model+controles propostos
+  - codigo/relatorio
+  risk:
+    level: medium
+    notes: 'Write/Edit/Bash amplos; pode ler arquivos com segredos no repo (regra: so nomes de variaveis)'
+  permissions:
+    tools:
+    - Read
+    - Grep
+    - Write
+    - Bash
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'Write/Edit/Bash amplos: restringir escrita a docs/architecture e .architecture/; definir diretorio de saida; nunca
+      ler valores de segredos (so nomes de variaveis); (inferido, confirmar) herdado de pc-skill-security-audit'
+  status: needs_adaptation
+  merged_from:
+  - id: pc-skill-security-audit
+    source:
+      group: postcraft
+      path: .claude/skills/security-audit/SKILL.md
+      canonical: false
+- id: arch-skill-entrypoint
+  name: architecture
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture/SKILL.md
+    canonical: true
+  role: 'Ponto de entrada: le .architecture/state.md, decide fase e chama skill'
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: orchestrator
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-adr
+  name: architecture-adr
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-adr/SKILL.md
+    canonical: true
+  role: ADRs e status PROPOSED/ACCEPTED/...; ACCEPTED so com aprovacao do usuario
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-api
+  name: architecture-api
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-api/SKILL.md
+    canonical: true
+  role: Arquitetura de aplicacao/APIs/eventos com C4/sequencia
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-context
+  name: architecture-context
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-context/SKILL.md
+    canonical: true
+  role: Atualiza memoria (fatos, premissas, riscos, requisitos)
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-data
+  name: architecture-data
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-data/SKILL.md
+    canonical: true
+  role: Arquitetura de dados CURRENT vs PROPOSED
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-devops
+  name: architecture-devops
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-devops/SKILL.md
+    canonical: true
+  role: CI/CD, ambientes, deploy, rollback, runbooks
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-discover
+  name: architecture-discover
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-discover/SKILL.md
+    canonical: true
+  role: (Re)descobre AS-IS
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-gap-analysis
+  name: architecture-gap-analysis
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-gap-analysis/SKILL.md
+    canonical: true
+  role: 'AS-IS vs TO-BE: roadmap e divida tecnica'
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-generate
+  name: architecture-generate
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-generate/SKILL.md
+    canonical: true
+  role: Gera TO-BE orquestrando especialistas (app,data,platform em paralelo; security; reviewer por ultimo)
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: orchestrator
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-infrastructure
+  name: architecture-infrastructure
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-infrastructure/SKILL.md
+    canonical: true
+  role: 'Infra: hospedagem, rede, containers, capacidade, DR'
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-interview
+  name: architecture-interview
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-interview/SKILL.md
+    canonical: true
+  role: Entrevista question-first em rodadas de 3-7 perguntas
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; interativa: depende de perguntas ao usuario (AskUserQuestion); existe copia
+      instalada local que pode divergir da fonte (architecture, -pdf, -publish); a fonte canonica e o repositorio
+      do framework'
+  status: needs_adaptation
+- id: arch-skill-pdf
+  name: architecture-pdf
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-pdf/SKILL.md
+    canonical: true
+  role: Documento 42010 em PDF (AS-IS/TO-BE)
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-presentation
+  name: architecture-presentation
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-presentation/SKILL.md
+    canonical: true
+  role: Deck cliente <=20 slides HTML 1920x1080 -> PDF/PPTX; fases REVISAO e PRODUCAO
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: medium
+    notes: afirmacoes nao verificadas em deck ao cliente; executa scripts
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; gera arquivos locais via scripts python; afirmacoes nao verificadas em deck
+      ao cliente exigem classificacao; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-publish
+  name: architecture-publish
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-publish/SKILL.md
+    canonical: true
+  role: Publica wiki limpa p/ cliente (3 paginas, radar) + deck
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: high
+    notes: publicacao externa para cliente (vazamento de decisoes/riscos internos); exige aprovacao
+  permissions:
+    tools: [Read, Write]
+    network: write
+    filesystem: write
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: 'acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; publica wiki/deck para cliente: exigir aprovacao humana e revisar vazamento
+      de decisoes/riscos internos'
+  status: needs_adaptation
+- id: arch-skill-review
+  name: architecture-review
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-review/SKILL.md
+    canonical: true
+  role: Revisao independente de docs
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-security
+  name: architecture-security
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-security/SKILL.md
+    canonical: true
+  role: Seguranca/LGPD/STRIDE
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-start
+  name: architecture-start
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-start/SKILL.md
+    canonical: true
+  role: Inicializa .architecture/, discovery e 1o bloco de perguntas
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-tech-evaluation
+  name: architecture-tech-evaluation
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-tech-evaluation/SKILL.md
+    canonical: true
+  role: Avalia tecnologia, nota 1-5 com fonte, ADOPT/TRIAL/ASSESS/HOLD/REJECT
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; pode usar web; existe copia instalada local que pode divergir da fonte (architecture,
+      -pdf, -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation
+- id: arch-skill-update
+  name: architecture-update
+  kind: skill
+  source:
+    group: architecture
+    path: skills/architecture-update/SKILL.md
+    canonical: true
+  role: Detecta impacto de git diff e atualiza docs/ADR/diagramas
+  inputs: ['.architecture/ (memoria), repo, pedido do usuario']
+  outputs: ['docs/architecture/, .architecture/, ADRs/PDF conforme skill']
+  risk:
+    level: low
+    notes: escrita em docs/memoria; segue regra de evidencia
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplada a Claude Code (Skill/Agent tool, AskUserQuestion) e ao layout .architecture/; na Aurora virar
+      fluxo/squad com gates humanos; existe copia instalada local que pode divergir da fonte (architecture, -pdf,
+      -publish); a fonte canonica e o repositorio do framework
+  status: needs_adaptation

@@ -1,0 +1,1131 @@
+# Catalogo de capacidades da Aurora - grupo postcraft. Derivado de pesquisa; curado manualmente.
+# Contrato: ../schema/capability.schema.json | validar: python3 scripts/validate_aurora_catalog.py
+version: 1
+group: postcraft
+capabilities:
+- id: pc-api-specialist
+  name: api-specialist
+  kind: agent
+  source:
+    group: postcraft
+    path: agents/api-agent.md (+ .claude/agents/api-specialist.md)
+    canonical: true
+  role: 'Contratos de API REST backend/frontend (especifico do projeto de origem: Fastify/React/BullMQ)'
+  inputs: [tarefa de dev no repo projeto de origem]
+  outputs: [codigo/revisao/doc]
+  risk:
+    level: medium
+    notes: escrita de codigo no repo; Bash
+  permissions:
+    tools: [Read, Grep, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: prompts presos a stack/paths do projeto de origem; reescrever para o Aurora ou manter como perfil 'dev-externo';
+      sao agentes de DESENVOLVIMENTO, nao de conteudo; prompts presos a stack/paths do projeto de origem (inferido,
+      confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-backend-specialist
+  name: backend-specialist
+  kind: agent
+  source:
+    group: postcraft
+    path: agents/backend-agent.md (+ .claude/agents/backend-specialist.md)
+    canonical: true
+  role: 'Rotas Fastify, workers BullMQ, auth, integracoes (especifico do projeto de origem: Fastify/React/BullMQ)'
+  inputs: [tarefa de dev no repo projeto de origem]
+  outputs: [codigo/revisao/doc]
+  risk:
+    level: medium
+    notes: escrita de codigo no repo; Bash
+  permissions:
+    tools: [Read, Grep, Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: prompts presos a stack/paths do projeto de origem; reescrever para o Aurora ou manter como perfil 'dev-externo';
+      sao agentes de DESENVOLVIMENTO, nao de conteudo; prompts presos a stack/paths do projeto de origem (inferido,
+      confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-frontend-specialist
+  name: frontend-specialist
+  kind: agent
+  source:
+    group: postcraft
+    path: agents/frontend-agent.md (+ .claude/agents/frontend-specialist.md)
+    canonical: true
+  role: 'SPA React: paginas, componentes, estado (especifico do projeto de origem: Fastify/React/BullMQ)'
+  inputs: [tarefa de dev no repo projeto de origem]
+  outputs: [codigo/revisao/doc]
+  risk:
+    level: medium
+    notes: escrita de codigo no repo; Bash
+  permissions:
+    tools: [Read, Grep, Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: prompts presos a stack/paths do projeto de origem; reescrever para o Aurora ou manter como perfil 'dev-externo';
+      sao agentes de DESENVOLVIMENTO, nao de conteudo; prompts presos a stack/paths do projeto de origem (inferido,
+      confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-product-specialist
+  name: product-specialist
+  kind: agent
+  source:
+    group: postcraft
+    path: agents/product-agent.md (+ .claude/agents/product-specialist.md)
+    canonical: true
+  role: 'Regras de produto, user stories, criterios de aceite (especifico do projeto de origem: Fastify/React/BullMQ)'
+  inputs: [tarefa de dev no repo projeto de origem]
+  outputs: [codigo/revisao/doc]
+  risk:
+    level: medium
+    notes: escrita de codigo no repo; Bash
+  permissions:
+    tools: [Read, Grep, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: prompts presos a stack/paths do projeto de origem; reescrever para o Aurora ou manter como perfil 'dev-externo';
+      sao agentes de DESENVOLVIMENTO, nao de conteudo; prompts presos a stack/paths do projeto de origem (inferido,
+      confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-release-specialist
+  name: release-specialist
+  kind: agent
+  source:
+    group: postcraft
+    path: agents/release-agent.md (+ .claude/agents/release-specialist.md)
+    canonical: true
+  role: 'Readiness, versionamento, changelog, rollback (especifico do projeto de origem: Fastify/React/BullMQ)'
+  inputs: [tarefa de dev no repo projeto de origem]
+  outputs: [codigo/revisao/doc]
+  risk:
+    level: low
+    notes: baixo (leitura)
+  permissions:
+    tools: [Read, Grep, Bash]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: prompts presos a stack/paths do projeto de origem; reescrever para o Aurora ou manter como perfil 'dev-externo';
+      sao agentes de DESENVOLVIMENTO, nao de conteudo; prompts presos a stack/paths do projeto de origem (inferido,
+      confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-security-specialist
+  name: security-specialist
+  kind: agent
+  source:
+    group: postcraft
+    path: agents/security-agent.md (+ .claude/agents/security-specialist.md)
+    canonical: true
+  role: 'Auditoria: authn/authz, OWASP, inputs, compliance (especifico do projeto de origem: Fastify/React/BullMQ)'
+  inputs: [tarefa de dev no repo projeto de origem]
+  outputs: [codigo/revisao/doc]
+  risk:
+    level: low
+    notes: baixo (leitura)
+  permissions:
+    tools: [Read, Grep, Bash]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: prompts presos a stack/paths do projeto de origem; reescrever para o Aurora ou manter como perfil 'dev-externo';
+      sao agentes de DESENVOLVIMENTO, nao de conteudo; prompts presos a stack/paths do projeto de origem (inferido,
+      confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-ux-ui-specialist
+  name: ux-ui-specialist
+  kind: agent
+  source:
+    group: postcraft
+    path: agents/ux-ui-agent.md (+ .claude/agents/ux-ui-specialist.md)
+    canonical: true
+  role: 'UX, consistencia visual, acessibilidade (especifico do projeto de origem: Fastify/React/BullMQ)'
+  inputs: [tarefa de dev no repo projeto de origem]
+  outputs: [codigo/revisao/doc]
+  risk:
+    level: medium
+    notes: escrita de codigo no repo; Bash
+  permissions:
+    tools: [Read, Grep, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: prompts presos a stack/paths do projeto de origem; reescrever para o Aurora ou manter como perfil 'dev-externo';
+      sao agentes de DESENVOLVIMENTO, nao de conteudo; prompts presos a stack/paths do projeto de origem (inferido,
+      confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-skill-api-review
+  name: api-review
+  kind: skill
+  source:
+    group: postcraft
+    path: .claude/skills/api-review/SKILL.md
+    canonical: true
+  role: Revisao de contratos de API
+  inputs: [alvo de codigo projeto de origem]
+  outputs: [codigo/relatorio]
+  risk:
+    level: low
+    notes: leitura/revisao
+  permissions:
+    tools: [Read, Write, Bash]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: paths/convencoes projeto de origem; Aurora pode reusar so como checklist generico; prompts presos a stack/paths
+      do projeto de origem (inferido, confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-skill-deployment-review
+  name: deployment-review
+  kind: skill
+  source:
+    group: postcraft
+    path: .claude/skills/deployment-review/SKILL.md
+    canonical: true
+  role: Readiness tecnica pre-deploy
+  inputs: [alvo de codigo projeto de origem]
+  outputs: [codigo/relatorio]
+  risk:
+    level: low
+    notes: leitura/revisao
+  permissions:
+    tools: [Read, Write, Bash]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: paths/convencoes projeto de origem; Aurora pode reusar so como checklist generico; prompts presos a stack/paths
+      do projeto de origem (inferido, confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-skill-feature-generation
+  name: feature-generation
+  kind: skill
+  source:
+    group: postcraft
+    path: .claude/skills/feature-generation/SKILL.md
+    canonical: true
+  role: Gera feature completa (rota+pagina+hook)
+  inputs: [alvo de codigo projeto de origem]
+  outputs: [codigo/relatorio]
+  risk:
+    level: medium
+    notes: escrita no repo
+  permissions:
+    tools: [Read, Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: paths/convencoes projeto de origem; Aurora pode reusar so como checklist generico; prompts presos a stack/paths
+      do projeto de origem (inferido, confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-skill-final-quality-gate
+  name: final-quality-gate
+  kind: skill
+  source:
+    group: postcraft
+    path: .claude/skills/final-quality-gate/SKILL.md
+    canonical: true
+  role: Checklist final pre-merge/deploy
+  inputs: [alvo de codigo projeto de origem]
+  outputs: [codigo/relatorio]
+  risk:
+    level: low
+    notes: leitura/revisao
+  permissions:
+    tools: [Read, Write, Bash]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: paths/convencoes projeto de origem; Aurora pode reusar so como checklist generico; prompts presos a stack/paths
+      do projeto de origem (inferido, confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-skill-performance-review
+  name: performance-review
+  kind: skill
+  source:
+    group: postcraft
+    path: .claude/skills/performance-review/SKILL.md
+    canonical: true
+  role: Gargalos SQL/endpoint/worker/React
+  inputs: [alvo de codigo projeto de origem]
+  outputs: [codigo/relatorio]
+  risk:
+    level: low
+    notes: leitura/revisao
+  permissions:
+    tools: [Read, Write, Bash]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: paths/convencoes projeto de origem; Aurora pode reusar so como checklist generico; prompts presos a stack/paths
+      do projeto de origem (inferido, confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-skill-refactor
+  name: refactor
+  kind: skill
+  source:
+    group: postcraft
+    path: .claude/skills/refactor/SKILL.md
+    canonical: true
+  role: Refatoracao sem mudar comportamento
+  inputs: [alvo de codigo projeto de origem]
+  outputs: [codigo/relatorio]
+  risk:
+    level: medium
+    notes: escrita no repo
+  permissions:
+    tools: [Read, Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: paths/convencoes projeto de origem; Aurora pode reusar so como checklist generico; prompts presos a stack/paths
+      do projeto de origem (inferido, confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-skill-sql-migration
+  name: sql-migration
+  kind: skill
+  source:
+    group: postcraft
+    path: .claude/skills/sql-migration/SKILL.md
+    canonical: true
+  role: Migrations PostgreSQL UP/DOWN seguras
+  inputs: [alvo de codigo projeto de origem]
+  outputs: [codigo/relatorio]
+  risk:
+    level: medium
+    notes: escrita no repo
+  permissions:
+    tools: [Read, Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: paths/convencoes projeto de origem; Aurora pode reusar so como checklist generico; prompts presos a stack/paths
+      do projeto de origem (inferido, confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-skill-test-generation
+  name: test-generation
+  kind: skill
+  source:
+    group: postcraft
+    path: .claude/skills/test-generation/SKILL.md
+    canonical: true
+  role: Gera testes node:test
+  inputs: [alvo de codigo projeto de origem]
+  outputs: [codigo/relatorio]
+  risk:
+    level: medium
+    notes: escrita no repo
+  permissions:
+    tools: [Read, Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: paths/convencoes projeto de origem; Aurora pode reusar so como checklist generico; prompts presos a stack/paths
+      do projeto de origem (inferido, confirmar reaproveitamento como checklist generico)
+  status: needs_adaptation
+- id: pc-speckit-suite
+  name: Spec Kit (10 skills)
+  kind: skill
+  source:
+    group: postcraft
+    path: .claude/skills/speckit-{analyze,checklist,clarify,constitution,converge,implement,plan,specify,tasks,taskstoissues}/SKILL.md
+    canonical: true
+  role: Fluxo spec-driven padrao GitHub Spec Kit
+  inputs: [descricao de feature]
+  outputs: [spec/plan/tasks, taskstoissues cria issues GitHub]
+  risk:
+    level: medium
+    notes: taskstoissues publica issues no GitHub (externo)
+  permissions:
+    tools: [Read, Write, Bash, gh]
+    network: write
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'ja e padrao global do dono (Spec Kit): apenas referenciar; taskstoissues publica issues no GitHub (externo):
+      exigir aprovacao'
+  status: out_of_scope
+- id: pc-cmd-feature
+  name: /feature
+  kind: command
+  source:
+    group: postcraft
+    path: .claude/commands/feature.md
+    canonical: true
+  role: Implementar nova feature (slash command projeto de origem)
+  inputs: [descricao textual]
+  outputs: [alteracoes/relatorio]
+  risk:
+    level: medium
+    notes: escrita no repo
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: atalho de skills do projeto de origem; na Aurora o equivalente e o roteamento de intencao
+  status: out_of_scope
+- id: pc-cmd-fix
+  name: /fix
+  kind: command
+  source:
+    group: postcraft
+    path: .claude/commands/fix.md
+    canonical: true
+  role: Corrigir bug (slash command projeto de origem)
+  inputs: [descricao textual]
+  outputs: [alteracoes/relatorio]
+  risk:
+    level: medium
+    notes: escrita no repo
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: atalho de skills do projeto de origem; na Aurora o equivalente e o roteamento de intencao
+  status: out_of_scope
+- id: pc-cmd-review
+  name: /review
+  kind: command
+  source:
+    group: postcraft
+    path: .claude/commands/review.md
+    canonical: true
+  role: Revisar codigo (slash command projeto de origem)
+  inputs: [descricao textual]
+  outputs: [alteracoes/relatorio]
+  risk:
+    level: medium
+    notes: escrita no repo
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: atalho de skills do projeto de origem; na Aurora o equivalente e o roteamento de intencao
+  status: out_of_scope
+- id: pc-rt-content-strategist
+  name: Estrategista de Conteudo
+  kind: agent
+  source:
+    group: postcraft
+    path: api/agents/instagram-carousel-v1.js
+    canonical: true
+  role: 'Agente runtime LLM do workflow instagram-carousel-v1: Estrategia, posicionamento e pesquisa'
+  inputs: [briefing + texto-fonte (tratado como nao confiavel) + brand profile]
+  outputs: [JSON estruturado (creative_strategy)]
+  risk:
+    level: low
+    notes: alucinacao de numeros/claims; manifest proibe publicar
+  permissions:
+    tools: [llm]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'parcial: manifest ja tem capacidades proibidas; trocar provider por llm.py da Aurora; prompts presos
+      a stack/paths do projeto de origem (inferido, confirmar reaproveitamento como checklist generico)'
+  status: needs_adaptation
+- id: pc-rt-instagram-editor
+  name: Editor de Instagram
+  kind: agent
+  source:
+    group: postcraft
+    path: api/agents/instagram-carousel-v1.js
+    canonical: true
+  role: 'Agente runtime LLM do workflow instagram-carousel-v1: Gancho, narrativa, copy e CTA'
+  inputs: [briefing + texto-fonte (tratado como nao confiavel) + brand profile]
+  outputs: [JSON estruturado (creative_editorial)]
+  risk:
+    level: low
+    notes: alucinacao de numeros/claims; manifest proibe publicar
+  permissions:
+    tools: [llm]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'parcial: manifest ja tem capacidades proibidas; trocar provider por llm.py da Aurora; prompts presos
+      a stack/paths do projeto de origem (inferido, confirmar reaproveitamento como checklist generico)'
+  status: needs_adaptation
+- id: pc-rt-art-director
+  name: Diretor de Arte
+  kind: agent
+  source:
+    group: postcraft
+    path: api/agents/instagram-carousel-v1.js
+    canonical: true
+  role: 'Agente runtime LLM do workflow instagram-carousel-v1: Hierarquia, layouts, acessibilidade, linguagem visual'
+  inputs: [briefing + texto-fonte (tratado como nao confiavel) + brand profile]
+  outputs: [JSON estruturado (creative_art_direction)]
+  risk:
+    level: low
+    notes: alucinacao de numeros/claims; manifest proibe publicar
+  permissions:
+    tools: [llm]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'parcial: manifest ja tem capacidades proibidas; trocar provider por llm.py da Aurora; prompts presos
+      a stack/paths do projeto de origem (inferido, confirmar reaproveitamento como checklist generico)'
+  status: needs_adaptation
+- id: pc-rt-quality-reviewer
+  name: Revisor de Qualidade
+  kind: agent
+  source:
+    group: postcraft
+    path: api/agents/instagram-carousel-v1.js
+    canonical: true
+  role: 'Agente runtime LLM do workflow instagram-carousel-v1: Quality gate editorial/visual/tecnico (score>=80,
+    criticos>=70)'
+  inputs: [briefing + texto-fonte (tratado como nao confiavel) + brand profile]
+  outputs: [JSON estruturado (creative_quality)]
+  risk:
+    level: low
+    notes: alucinacao de numeros/claims; manifest proibe publicar
+  permissions:
+    tools: [llm]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'parcial: manifest ja tem capacidades proibidas; trocar provider por llm.py da Aurora; prompts presos
+      a stack/paths do projeto de origem (inferido, confirmar reaproveitamento como checklist generico)'
+  status: needs_adaptation
+- id: pc-workflow-carousel-v1
+  name: Workflow instagram-carousel-v1
+  kind: workflow
+  source:
+    group: postcraft
+    path: api/agents/instagram-carousel-v1.js; docs/creative-studio.md
+    canonical: true
+  role: 'Pipeline: estrategia -> editorial -> checkpoint humano -> arte -> qualidade -> 1 correcao -> revisao manual'
+  inputs: ['briefing, fonte, brand profile']
+  outputs: [carrossel 5-10 slides em status review]
+  risk:
+    level: medium
+    notes: custo LLM; locks/retomada
+  permissions:
+    tools: [llm]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: acoplado a Postgres/BullMQ; extrair contratos e quality gate
+  status: needs_adaptation
+- id: pc-mcp-carousel
+  name: MCP postcraft-carousel
+  kind: integration
+  source:
+    group: postcraft
+    path: api/mcp/server.js, tools.js
+    canonical: true
+  role: MCP com tools list_carousel_templates, get_carousel_template, build_carousel_prompt, apply_template_structure,
+    validate_carousel_slides
+  inputs: [template/slides]
+  outputs: [prompts/validacao]
+  risk:
+    level: low
+    notes: baixo (sem publicar)
+  permissions:
+    tools: [mcp]
+    network: none
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'leve: candidato direto a ferramenta Aurora'
+  status: needs_adaptation
+- id: pc-worker-ai
+  name: ai.worker
+  kind: worker
+  source:
+    group: postcraft
+    path: workers/ e api/workers/ai.worker.js
+    canonical: true
+  role: Geracao IA (texto/imagem)
+  inputs: [job BullMQ]
+  outputs: [resultado/efeito externo]
+  risk:
+    level: medium
+    notes: custo e conteudo gerado
+  permissions:
+    tools: [llm]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'parcial: expor via API, nao embutir'
+  status: needs_adaptation
+- id: pc-worker-asset
+  name: asset.worker
+  kind: worker
+  source:
+    group: postcraft
+    path: workers/ e api/workers/asset.worker.js
+    canonical: true
+  role: Render de assets/slides (browser-pool)
+  inputs: [job BullMQ]
+  outputs: [resultado/efeito externo]
+  risk:
+    level: low
+    notes: execucao de browser headless
+  permissions:
+    tools: [gh, browser]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'parcial: expor via API, nao embutir'
+  status: needs_adaptation
+- id: pc-worker-auto-reply
+  name: auto-reply.worker
+  kind: worker
+  source:
+    group: postcraft
+    path: workers/ e api/workers/auto-reply.worker.js
+    canonical: true
+  role: Auto-resposta de comentarios
+  inputs: [job BullMQ]
+  outputs: [resultado/efeito externo]
+  risk:
+    level: high
+    notes: 'ALTO: postagem automatica em rede social'
+  permissions:
+    tools: [none]
+    network: write
+    filesystem: none
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: mantido como servico externo; Aurora so dispara/consulta via API com aprovacao humana; Aurora so dispara/consulta
+      via API apos aprovacao humana; sem acesso a tokens
+  status: needs_adaptation
+- id: pc-worker-creative-studio
+  name: creative-studio.worker
+  kind: worker
+  source:
+    group: postcraft
+    path: workers/ e api/workers/creative-studio.worker.js
+    canonical: true
+  role: Executa workflow creative studio com lock e retomada
+  inputs: [job BullMQ]
+  outputs: [resultado/efeito externo]
+  risk:
+    level: medium
+    notes: custo LLM
+  permissions:
+    tools: [llm]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'parcial: expor via API, nao embutir'
+  status: needs_adaptation
+- id: pc-worker-insights
+  name: insights.worker
+  kind: worker
+  source:
+    group: postcraft
+    path: workers/ e api/workers/insights.worker.js
+    canonical: true
+  role: Coleta insights/analytics Instagram
+  inputs: [job BullMQ]
+  outputs: [resultado/efeito externo]
+  risk:
+    level: low
+    notes: rede, rate limit
+  permissions:
+    tools: [Read]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'parcial: expor via API, nao embutir'
+  status: needs_adaptation
+- id: pc-worker-instagram-dm
+  name: instagram-dm.worker
+  kind: worker
+  source:
+    group: postcraft
+    path: workers/ e api/workers/instagram-dm.worker.js
+    canonical: true
+  role: Envio de DMs por automacao comentario->DM
+  inputs: [job BullMQ]
+  outputs: [resultado/efeito externo]
+  risk:
+    level: high
+    notes: 'ALTO: mensagens a terceiros, limites Meta'
+  permissions:
+    tools: [Write]
+    network: write
+    filesystem: none
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: mantido como servico externo; Aurora so dispara/consulta via API com aprovacao humana; Aurora so dispara/consulta
+      via API apos aprovacao humana; sem acesso a tokens
+  status: needs_adaptation
+- id: pc-worker-publish
+  name: publish.worker
+  kind: worker
+  source:
+    group: postcraft
+    path: workers/ e api/workers/publish.worker.js
+    canonical: true
+  role: Publica posts agendados no Instagram
+  inputs: [job BullMQ]
+  outputs: [resultado/efeito externo]
+  risk:
+    level: high
+    notes: 'ALTO: publicacao externa irreversivel'
+  permissions:
+    tools: [Write]
+    network: write
+    filesystem: none
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: mantido como servico externo; Aurora so dispara/consulta via API com aprovacao humana; Aurora so dispara/consulta
+      via API apos aprovacao humana; sem acesso a tokens
+  status: needs_adaptation
+- id: pc-worker-token-refresh
+  name: token-refresh.worker
+  kind: worker
+  source:
+    group: postcraft
+    path: workers/ e api/workers/token-refresh.worker.js
+    canonical: true
+  role: Renova tokens de contas Instagram
+  inputs: [job BullMQ]
+  outputs: [resultado/efeito externo]
+  risk:
+    level: medium
+    notes: manipula credenciais (criptografadas)
+  permissions:
+    tools: [none]
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'parcial: expor via API, nao embutir'
+  status: needs_adaptation
+- id: pc-mod-instagram-publishing
+  name: Publicacao Instagram
+  kind: module
+  source:
+    group: postcraft
+    path: api/routes/publish.js, instagram.js, lib/instagram.js; specs/features/instagram-publishing.spec.md
+    canonical: true
+  role: 'Modulo: Publica/agenda posts no Instagram'
+  inputs: [requisicao API/briefing]
+  outputs: [dados/efeito externo]
+  risk:
+    level: high
+    notes: 'ALTO: publicacao externa; tokens'
+  permissions:
+    tools: [Write]
+    network: write
+    filesystem: none
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: gate de aprovacao humana obrigatorio, sem acesso a tokens; Aurora so dispara/consulta via API apos aprovacao
+      humana; sem acesso a tokens
+  status: needs_adaptation
+- id: pc-mod-instagram-dm-automation
+  name: Automacao comentario->DM
+  kind: module
+  source:
+    group: postcraft
+    path: docs/instagram-dm-automation.md; lib/instagram-dm.js, instagram-webhook.js
+    canonical: true
+  role: 'Modulo: Maquina de estados comentario/DM com webhook'
+  inputs: [requisicao API/briefing]
+  outputs: [dados/efeito externo]
+  risk:
+    level: high
+    notes: 'ALTO: mensagens automaticas a terceiros; webhook publico'
+  permissions:
+    tools: [web]
+    network: write
+    filesystem: none
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: always
+  adaptation:
+    needed: true
+    notes: 'so documentar; nao habilitar sem aprovacao; apenas documentar: nao habilitar sem aprovacao humana (mensagens
+      automaticas a terceiros + webhook publico)'
+  status: needs_adaptation
+- id: pc-mod-brand-profiles
+  name: Brand profiles/tom
+  kind: module
+  source:
+    group: postcraft
+    path: api/routes/brand-profiles.js; lib/brand-prompt.js, tone.js
+    canonical: true
+  role: 'Modulo: Perfil de marca, palavras proibidas e tom'
+  inputs: [requisicao API/briefing]
+  outputs: [dados/efeito externo]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'leve: reutilizavel como contexto de conteudo'
+  status: needs_adaptation
+- id: pc-mod-analytics-dashboard
+  name: Analytics
+  kind: module
+  source:
+    group: postcraft
+    path: api/routes/analytics.js; specs/features/analytics-dashboard.spec.md
+    canonical: true
+  role: 'Modulo: Metricas de posts'
+  inputs: [requisicao API/briefing]
+  outputs: [dados/efeito externo]
+  risk:
+    level: low
+    notes: baixo (leitura)
+  permissions:
+    tools: [Read]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: leve
+  status: needs_adaptation
+- id: pc-mod-content-batches
+  name: Conteudo e batches
+  kind: module
+  source:
+    group: postcraft
+    path: api/routes/content.js, batches.js
+    canonical: true
+  role: 'Modulo: CRUD de conteudo e lotes'
+  inputs: [requisicao API/briefing]
+  outputs: [dados/efeito externo]
+  risk:
+    level: medium
+    notes: 'medio: escrita DB'
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: multi-tenant/RBAC proprios
+  status: needs_adaptation
+- id: pc-mod-structured-ai-slide-html
+  name: structured-ai + slide-html
+  kind: module
+  source:
+    group: postcraft
+    path: api/lib/structured-ai.js; shared/slide-html.js
+    canonical: true
+  role: 'Modulo: Wrapper JSON-schema para LLM e render HTML de slides'
+  inputs: [requisicao API/briefing]
+  outputs: [dados/efeito externo]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [llm]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'parcial: candidato a lib reutilizavel'
+  status: needs_adaptation

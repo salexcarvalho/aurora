@@ -1,0 +1,975 @@
+# Catalogo de capacidades da Aurora - grupo corp. Derivado de pesquisa; curado manualmente.
+# Contrato: ../schema/capability.schema.json | validar: python3 scripts/validate_aurora_catalog.py
+version: 1
+group: corp
+capabilities:
+- id: corp-repo-profile-reader
+  name: Leitor de perfil de repositório
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-repo-reader.md
+    canonical: true
+  role: Detecta stack, package manager, lint/build/test/coverage e CI por evidência e gera perfil do repo.
+  inputs: [path do repositório local]
+  outputs: [repository-profile.md]
+  risk:
+    level: low
+    notes: inferência sem evidência
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: Não; só trocar caminho de saída do perfil.; reutilizavel sem dados do contexto de origem
+  status: ready
+- id: corp-spec-from-work-item
+  name: Conversor de história em spec (SDD)
+  kind: skill
+  source:
+    group: corp
+    path: skills/corp-spec/SKILL.md, skills/corp-work-item/SKILL.md
+    canonical: true
+  role: Converte requisito/história em spec (3 artefatos, formato Spec Kit) com auto-sizing de complexidade.
+  inputs: [texto do requisito, critérios de aceite]
+  outputs: [spec.md, design opcional, plan/tasks]
+  risk:
+    level: low
+    notes: spec inventada
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: work-item lê Azure; desacoplar fonte (Aurora recebe requisito de texto/Linear/Jira).; reutilizavel sem
+      dados do contexto de origem
+  status: needs_adaptation
+- id: corp-task-planner
+  name: Planejador técnico de ações atômicas
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-task-planner.md; skills/corp-plan/SKILL.md
+    canonical: true
+  role: Transforma specs em implementation-plan e lista de ações atômicas com validações e notas de segurança.
+  inputs: [specs]
+  outputs: [implementation-plan.md, actions.md]
+  risk:
+    level: low
+    notes: plano sem validação
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: Não.; reutilizavel sem dados do contexto de origem
+  status: ready
+- id: corp-sdd-execution
+  name: Executor de ações do plano
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-execution.md; skills/corp-exec/SKILL.md
+    canonical: true
+  role: Implementa as ações do plano seguindo o implementation-plan, só após confirmação explícita.
+  inputs: [actions.md, implementation-plan.md, confirmação]
+  outputs: [código alterado, log de execução]
+  risk:
+    level: medium
+    notes: alteração de código ampla; escopo extrapolado
+  permissions:
+    tools: [Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: Ajustar para worktree/branch da Aurora e limites de escopo.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-independent-verifier
+  name: Verificador independente (camada 1)
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-verificador.md
+    canonical: true
+  role: Confronta critérios de aceite com evidência objetiva (evidence-or-zero), roda discrimination sensor com
+    falhas injetadas, autor diferente do verificador.
+  inputs: [critérios de aceite, diff/código, testes]
+  outputs: [validation.md com evidência por critério]
+  risk:
+    level: low
+    notes: Bash executa código; falso positivo
+  permissions:
+    tools: [Read, Grep, Bash]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: Não; padrão-ouro a reaproveitar.; reutilizavel sem dados do contexto de origem
+  status: ready
+- id: corp-human-validator-gate
+  name: Gate humano soberano
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-validador-humano.md
+    canonical: true
+  role: Consolida evidência da camada 1 e pede aprovação/reprovação humana; nunca aprova sozinho.
+  inputs: [validation.md, relatórios de classificação]
+  outputs: [relatório de validação, decisão humana registrada]
+  risk:
+    level: low
+    notes: aprovação automática indevida
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: always
+  adaptation:
+    needed: true
+    notes: Mapear para AskUserQuestion da Aurora.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-quality-gate-runner
+  name: Quality gate (testes, cobertura, RUN)
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-quality-gate.md; skills/corp-test/SKILL.md
+    canonical: true
+  role: Escreve testes faltantes, roda lint/build/testes/cobertura e registra cada execução como RUN imutável no
+    dossiê.
+  inputs: [cenários sem cobertura, repo]
+  outputs: [RUNs no dossiê, matriz AC x teste, checklist]
+  risk:
+    level: medium
+    notes: execução de código; evidência com dado sensível
+  permissions:
+    tools: [Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: Etapa Azure (leitura da OS) e repo '<nome>-e2e' são específicos; substituir fonte dos critérios.; reutilizavel
+      sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-test-scenario-mapper
+  name: Mapeador cenário x teste (matriz de rastreabilidade)
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-test-mapper.md
+    canonical: true
+  role: Gera AC-### dos critérios, inventaria testes marcados por tag e devolve matriz de cobertura com prioridade.
+  inputs: [critérios de aceite ou spec.md, repo de testes]
+  outputs: [matriz de cobertura por cenário]
+  risk:
+    level: low
+    notes: tags ausentes geram falsa lacuna
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Origem dos critérios (Azure) opcional.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-quality-ledger-dossier
+  name: Ledger/Dossiê de qualidade (RUN imutável)
+  kind: module
+  source:
+    group: corp
+    path: scripts/corp-ledger.mjs; scripts/ledger/; reference/dossie.schema.json, run-result.schema.json; skills/corp-relatorio/SKILL.md
+    canonical: true
+  role: Registro append-only de execuções de teste por item, com veredito calculado (R1-R4) e validação de integridade
+    (V03 RUN alterado, V10 dado pessoal versionado).
+  inputs: [JUnit/JSON de runner, catálogo de cenários]
+  outputs: [dossiê, relatório de veredito]
+  risk:
+    level: low
+    notes: evidência com dado sensível
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Não depende de Azure; renomear namespace e path (.corp).; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-evidence-manager
+  name: Gestor de evidência local com redaction
+  kind: skill
+  source:
+    group: corp
+    path: skills/corp-evidencia/SKILL.md; reference/mask-selectors.schema.json
+    canonical: true
+  role: Anexa, lista, revisa e redige evidência com hash e varredura de dado sensível sem exibir o valor.
+  inputs: [arquivos de evidência]
+  outputs: [manifesto com hash, evidência mascarada]
+  risk:
+    level: medium
+    notes: vazamento de dado pessoal
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: Padrões de dado pessoal LGPD podem ser ampliados.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-local-bug-writer
+  name: Redator de bug local
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-bug-writer.md; skills/corp-bug/SKILL.md
+    canonical: true
+  role: Redige bug de cenário FAIL separando fato observado de hipótese técnica, com severidade sugerida.
+  inputs: [RUN selado, manifesto de evidências, cenário]
+  outputs: [bug local via ledger]
+  risk:
+    level: low
+    notes: causa raiz inventada
+  permissions:
+    tools: [Read, Grep, Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: false
+    notes: Não.; reutilizavel sem dados do contexto de origem
+  status: ready
+- id: corp-criteria-checker
+  name: Verificador de critérios de aceite do PR
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-criteria-checker.md
+    canonical: true
+  role: Confronta código do PR com critérios do work item e dá veredito por critério com evidência.
+  inputs: [work items, diff, código]
+  outputs: [veredito por critério]
+  risk:
+    level: low
+    notes: critérios mal lidos
+  permissions:
+    tools: [Read, Grep]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: Entrada de work items vem de arquivo; ok.; reutilizavel sem dados do contexto de origem
+  status: ready
+- id: corp-pr-quality-reviewer
+  name: Revisor de qualidade de PR
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-quality-reviewer.md
+    canonical: true
+  role: Analisa diff quanto a testes, legibilidade, manutenibilidade e documentação segundo políticas.
+  inputs: [diff, diretório de políticas, código]
+  outputs: [achados com severidade]
+  risk:
+    level: low
+    notes: políticas organizacao de origem embutidas
+  permissions:
+    tools: [Read, Grep]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Trocar políticas organizacao de origem por políticas da Aurora.; reutilizavel sem dados do contexto de
+      origem
+  status: needs_adaptation
+- id: corp-pr-security-reviewer
+  name: Revisor de segurança de PR
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-security-reviewer.md
+    canonical: true
+  role: Analisa diff quanto a dados sensíveis, authn/authz, injeção e configuração insegura.
+  inputs: [diff, políticas, código]
+  outputs: [achados com severidade]
+  risk:
+    level: low
+    notes: políticas LGPD específicas
+  permissions:
+    tools: [Read, Grep]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Trocar políticas por checklist OWASP/Aurora.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-pr-standards-reviewer
+  name: Revisor de padrões de desenvolvimento
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-standards-reviewer.md
+    canonical: true
+  role: Analisa diff quanto a camadas, tratamento de erros, contratos de API, migrações e convenções.
+  inputs: [diff, políticas, código]
+  outputs: [achados com severidade]
+  risk:
+    level: low
+    notes: convenções de time embutidas
+  permissions:
+    tools: [Read, Grep]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Trocar convenções.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-lessons-learned
+  name: Lições aprendidas a partir de falhas
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-lessons.md
+    canonical: true
+  role: Propõe candidatos a lição a partir de FAIL e bloqueios; só grava após aprovação humana.
+  inputs: [veredictos FAIL, bloqueios do quality gate]
+  outputs: [lessons.json (após aprovação)]
+  risk:
+    level: low
+    notes: promoção automática de regra
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: Mapear para memória da Aurora.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-qa-scenario-writer
+  name: Redator de cenários QA em Gherkin pt-BR
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-qa-scenario-writer.md; skills/corp-qa/SKILL.md
+    canonical: true
+  role: Cria cenários Given/When/Then com ID, prioridade por risco e classificação automatizado/automatizável/manual;
+    gera esqueletos test.fixme.
+  inputs: [critérios, cenários existentes, matriz]
+  outputs: [.feature, esqueletos de teste]
+  risk:
+    level: medium
+    notes: escrita em repo de e2e
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: Repo '<nome>-e2e' e branch test/US-id são convenção Corp.; reutilizavel sem dados do contexto de
+      origem
+  status: needs_adaptation
+- id: corp-qa-handoff-writer
+  name: Handoff para QA
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-qa-handoff.md
+    canonical: true
+  role: Gera documento de passagem ao QA com mudanças, cenários, evidências, riscos e dúvidas.
+  inputs: [qa-scenarios, dossiê, checklist, PR]
+  outputs: [qa-handoff.md]
+  risk:
+    level: low
+    notes: nenhum relevante
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: Não.; reutilizavel sem dados do contexto de origem
+  status: ready
+- id: corp-api-collection-writer
+  name: Escritor de testes de API (Postman/Newman)
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-api-collection-writer.md
+    canonical: true
+  role: Cria requests por cenário com status, schema e RBAC numa coleção Postman v2.1 a partir do contrato OpenAPI.
+  inputs: [contrato OpenAPI, matriz de AC]
+  outputs: [coleção Postman, testes com tags]
+  risk:
+    level: medium
+    notes: credenciais de perfil em testes
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: Convenções de pasta e repo e2e.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-sonar-gate
+  name: Etapa Sonar local sobre linhas novas
+  kind: module
+  source:
+    group: corp
+    path: scripts/sonar/corp-sonar.mjs, sonar.eslint.config.mjs
+    canonical: true
+  role: Roda regras SonarJS e checklist nas linhas novas e bloqueia achado novo antes do PR.
+  inputs: [diff]
+  outputs: [achados de qualidade]
+  risk:
+    level: low
+    notes: config local
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Alinhar com regra global de Sonar da Aurora.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-diff-coverage-rbac-checks
+  name: Diff coverage e matriz RBAC
+  kind: module
+  source:
+    group: corp
+    path: scripts/test/diff-coverage.mjs, rbac-matrix.mjs; reference/rbac.schema.json
+    canonical: true
+  role: Calcula cobertura sobre diff e gera matriz de testes por perfil.
+  inputs: [relatório de cobertura, diff, rbac.json]
+  outputs: [cobertura do diff, matriz RBAC]
+  risk:
+    level: low
+    notes: nenhum
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: Não.; reutilizavel sem dados do contexto de origem
+  status: ready
+- id: corp-pr-title-guard
+  name: Gerador/validador de título de PR (Conventional Commits)
+  kind: agent
+  source:
+    group: corp
+    path: agents/pr-title.md; scripts/guards/commit-msg-guard.mjs
+    canonical: true
+  role: 'Gera e valida título de PR no formato tipo(escopo): descrição (#card).'
+  inputs: [diff/commits, id do card]
+  outputs: [título validado]
+  risk:
+    level: low
+    notes: nenhum
+  permissions:
+    tools: [Read, Grep, Bash]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Formato do card; Aurora usa commits em português.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-write-guard-hooks
+  name: Guards de escrita via hooks PreToolUse
+  kind: module
+  source:
+    group: corp
+    path: hooks/hooks.json; scripts/guards/ (azure-write-guard, source-branch-guard, pr-status-guard, gate-file-guard,
+      encoding-guard, e2e-location-guard)
+    canonical: true
+  role: Bloqueia (exit 2, fail-closed) escrita externa e arquivos de gate sem liberação humana.
+  inputs: [chamada de ferramenta]
+  outputs: [allow/deny]
+  risk:
+    level: low
+    notes: fail-open se script ausente
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Padrão reutilizável; matcher azure-specific precisa ser trocado pelas ferramentas de escrita da Aurora.;
+      reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-prompt-engineer
+  name: Engenheiro de prompts de agente (11 seções)
+  kind: agent
+  source:
+    group: corp
+    path: agents/prompt-engineer.md; agents/code-reviewer.md
+    canonical: true
+  role: Cria/edita prompts de agentes no padrão de 11 seções e revisa Guardrails e ausência de segredos.
+  inputs: [prompt .md]
+  outputs: [prompt padronizado, revisão]
+  risk:
+    level: low
+    notes: nenhum
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Mínima; template de 11 seções reaproveitável para catálogo.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-security-privacy-doc-reviewer
+  name: Revisor LGPD/segredos de prompts e docs
+  kind: agent
+  source:
+    group: corp
+    path: agents/security-reviewer.md
+    canonical: true
+  role: Verifica LGPD, segredos e integridade da regra de escrita única no Azure em prompts/docs.
+  inputs: [prompts/docs]
+  outputs: [achados]
+  risk:
+    level: low
+    notes: nenhum
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Parte Azure é corp_only; resto reutilizável.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-session-state-resume-status
+  name: Estado, retomada e status de item
+  kind: module
+  source:
+    group: corp
+    path: skills/corp-resume, corp-status; reference/state-layout.md, state-schema.json
+    canonical: true
+  role: Mantém estado/checkpoint por item em .corp e permite retomar e consultar status.
+  inputs: [state do item]
+  outputs: [status, retomada]
+  risk:
+    level: low
+    notes: estado local corrompido
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Trocar namespace.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-repo-onboarding-setup
+  name: Onboarding de repositório
+  kind: skill
+  source:
+    group: corp
+    path: skills/corp-setup/SKILL.md
+    canonical: true
+  role: Analisa stack, protege .corp no gitignore, gera CLAUDE.md do repo e recomenda automações.
+  inputs: [repo]
+  outputs: [CLAUDE.md, state inicial, recomendações]
+  risk:
+    level: medium
+    notes: sobrescrever CLAUDE.md
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: Alinhar com rtk init / spec kit da Aurora.; reutilizavel sem dados do contexto de origem
+  status: needs_adaptation
+- id: corp-azure-work-item-reader
+  name: Leitor Azure DevOps (US/tasks)
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-azure-reader.md
+    canonical: true
+  role: Lê projeto, US, tasks e assignee via MCP Azure DevOps; fallback manual.
+  inputs: [id do work item]
+  outputs: [contexto do work item]
+  risk:
+    level: medium
+    notes: dado de cliente/pessoa e LGPD no retorno
+  permissions:
+    tools: [Read, mcp]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [corp_restricted]
+    environments: [local, dev]
+  context_class: restricted_corp
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'Depende de Azure; Aurora precisa de adapter genérico de tracker.; contexto restrito: usar apenas metadados,
+      sem dados de cliente/projeto/work item; apenas dentro de contexto corp_restricted'
+  status: needs_adaptation
+- id: corp-azure-updater-pr
+  name: Atualizador Azure e descrição de PR
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-azure-updater.md; skills/corp-pr/SKILL.md
+    canonical: true
+  role: Prepara update do Azure e descrição do PR para staging; checklist de testes completo antes do PR.
+  inputs: [qa-handoff, checklist, resultado]
+  outputs: [payload de update, descrição de PR]
+  risk:
+    level: high
+    notes: escrita indevida no Azure/PR/push
+  permissions:
+    tools: [Write, mcp]
+    network: write
+    filesystem: none
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [corp_restricted]
+    environments: [local, dev]
+  context_class: restricted_corp
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: 'Parte de descrição de PR é extraível; escrita Azure não.; contexto restrito: usar apenas metadados,
+      sem dados de cliente/projeto/work item; apenas dentro de contexto corp_restricted'
+  status: needs_adaptation
+- id: corp-azure-board-mover
+  name: Movedor de card no board
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-board-mover.md; reference/board-events.md, board-config.schema.json
+    canonical: true
+  role: Move OS por evento da esteira (exec.start, test.passed, pr.opened etc.) calculando transição pela ordem
+    real do board.
+  inputs: [evento, board.json]
+  outputs: [State, coluna, sub-coluna e comentário atualizados]
+  risk:
+    level: high
+    notes: mover card errado; estado de fechamento
+  permissions:
+    tools: [Write, mcp]
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [corp_restricted]
+    environments: [local, dev]
+  context_class: restricted_corp
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'Padrão de máquina de eventos reaproveitável; implementação é Azure.; contexto restrito: usar apenas
+      metadados, sem dados de cliente/projeto/work item; apenas dentro de contexto corp_restricted'
+  status: needs_adaptation
+- id: corp-azure-task-creator
+  name: Criador de Tasks/US de sprint/Bugs no Azure
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-task-creator.md
+    canonical: true
+  role: Cria Tasks com estimativas perguntadas, US de sprint de papel e Bug vinculado; nunca sem confirmação.
+  inputs: [proposta, horas e datas confirmadas pelo usuário]
+  outputs: [work items criados, links Related]
+  risk:
+    level: high
+    notes: criação duplicada; horas inferidas
+  permissions:
+    tools: [Write, mcp]
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [corp_restricted]
+    environments: [local, dev]
+  context_class: restricted_corp
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'Sim; depende de Azure e convenção de título.; contexto restrito: usar apenas metadados, sem dados de
+      cliente/projeto/work item; apenas dentro de contexto corp_restricted'
+  status: needs_adaptation
+- id: corp-sprint-planner
+  name: Planejador de sprint de gestão (read-only)
+  kind: agent
+  source:
+    group: corp
+    path: agents/corp-sprint-planner.md; skills/corp-sprint/SKILL.md; reference/sprint-config.schema.json
+    canonical: true
+  role: Lê OSs de devs no intervalo, propõe US de sprint do papel e Tasks com horas e datas; varre dado pessoal.
+  inputs: [papel, intervalo, projetos/horas]
+  outputs: [proposta estruturada]
+  risk:
+    level: medium
+    notes: dado pessoal e de projeto real
+  permissions:
+    tools: [Read, mcp]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [corp_restricted]
+    environments: [local, dev]
+  context_class: restricted_corp
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'Depende de Azure e catálogo de papéis.; contexto restrito: usar apenas metadados, sem dados de cliente/projeto/work
+      item; apenas dentro de contexto corp_restricted'
+  status: needs_adaptation
+- id: corp-devops-pr-policy-review
+  name: DevOps organizacao de origem (revisão de PR, merge-check, release, promote, hotfix)
+  kind: skill
+  source:
+    group: corp
+    path: skills/corp-devops/SKILL.md; scripts/devops, scripts/release, scripts/pr; reference/devops/
+    canonical: true
+  role: Revisa PR sob políticas, lê status/pipeline/envs, e a pedido humano aprova/mergeia/promove/abre hotfix.
+  inputs: [PR, políticas, pipeline]
+  outputs: [veredito, notas de release, PR de promoção]
+  risk:
+    level: high
+    notes: merge indevido; promoção para production
+  permissions:
+    tools: [Read, Write, mcp]
+    network: write
+    filesystem: write
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [corp_restricted]
+    environments: [local, dev]
+  context_class: restricted_corp
+  model_tier: subagent
+  human_gate: always
+  adaptation:
+    needed: true
+    notes: 'Subcomandos de leitura/flags/migrations-check adaptáveis; resto Azure/organizacao de origem.; contexto
+      restrito: usar apenas metadados, sem dados de cliente/projeto/work item; apenas dentro de contexto corp_restricted'
+  status: needs_adaptation
+- id: corp-corp-orchestrator
+  name: Orquestrador da esteira US a PR
+  kind: skill
+  source:
+    group: corp
+    path: skills/corp/SKILL.md
+    canonical: true
+  role: Roteia subcomandos, gerencia estado e exige confirmação antes de exec, escrita Azure e PR.
+  inputs: [subcomando]
+  outputs: [fluxo roteado]
+  risk:
+    level: high
+    notes: nenhum
+  permissions:
+    tools: [none]
+    network: write
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [corp_restricted]
+    environments: [local, dev]
+  context_class: restricted_corp
+  model_tier: orchestrator
+  human_gate: always
+  adaptation:
+    needed: true
+    notes: 'Padrão de pipeline com gates reaproveitável como modelo; implementação acoplada ao Azure.; contexto
+      restrito: usar apenas metadados, sem dados de cliente/projeto/work item; apenas dentro de contexto corp_restricted'
+  status: needs_adaptation

@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "agents": [
+    {
+      "id": "system",
+      "name": "Sistema",
+      "app": {"kind": "windows_app", "executables": [], "protocol": null},
+      "aliases": ["sistema", "windows", "área de trabalho"],
+      "enabled_flag": "LOCAL_AGENT_SYSTEM_ENABLED",
+      "launch_targets": {"spotify": "spotify.exe", "bloco de notas": "notepad.exe", "calculadora": "calc.exe"},
+      "availability": [{"type": "powershell"}],
+      "capabilities": [
+        {
+          "verb": "app.open",
+          "summary": "Abrir um aplicativo da lista permitida",
+          "triggers": ["abre o {app}", "abre a {app}", "abrir o {app}", "abrir a {app}", "inicia o {app}"],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["app"],
+            "properties": {"app": {"type": "string", "enum": ["spotify", "bloco de notas", "calculadora"]}}
+          },
+          "risk": "R0",
+          "approval": "none",
+          "timeout_ms": 8000,
+          "evidence": ["app", "pid"]
+        },
+        {
+          "verb": "folder.open",
+          "summary": "Abrir a pasta de um projeto do catálogo no Explorer",
+          "triggers": ["abre a pasta do {project}", "abre a pasta {project}", "abrir a pasta {project}"],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["project_id"],
+            "properties": {"project_id": {"type": "string", "pattern": "^[0-9a-f]{24}$"}}
+          },
+          "risk": "R0",
+          "approval": "none",
+          "timeout_ms": 8000,
+          "evidence": ["folder", "pid"]
+        },
+        {
+          "verb": "app.close",
+          "summary": "Fechar com gentileza (sem matar o processo) um aplicativo da lista permitida",
+          "triggers": ["fecha o {app}", "fecha a {app}", "fechar o {app}", "fechar a {app}"],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["app"],
+            "properties": {"app": {"type": "string", "enum": ["spotify", "bloco de notas", "calculadora"]}}
+          },
+          "risk": "R2",
+          "approval": "voice",
+          "timeout_ms": 8000,
+          "evidence": ["app", "closed"],
+          "preview_template": "Fechar o aplicativo {app}"
+        },
+        {
+          "verb": "screen.read",
+          "summary": "Capturar a tela e ler o texto por OCR (conteúdo de terceiros, não confiável)",
+          "triggers": ["le a tela", "ler a tela", "o que tem na tela", "o que esta na tela"],
+          "params": {"type": "object", "additionalProperties": false, "properties": {}},
+          "risk": "R2",
+          "approval": "voice",
+          "untrusted_output": true,
+          "timeout_ms": 20000,
+          "evidence": ["chars"],
+          "preview_template": "Capturar a tela e ler o texto dela por OCR"
+        }
+      ]
+    },
+    {
+      "id": "chrome",
+      "name": "Chrome",
+      "app": {"kind": "windows_app", "executables": ["chrome.exe"], "protocol": null},
+      "aliases": ["chrome", "google chrome", "navegador"],
+      "enabled_flag": "LOCAL_AGENT_CHROME_ENABLED",
+      "availability": [{"type": "powershell"}],
+      "capabilities": [
+        {
+          "verb": "app.open",
+          "summary": "Abrir o Chrome (ou focar a janela existente)",
+          "triggers": ["abre o chrome", "abre o google chrome", "abre o navegador", "abrir o chrome", "inicia o chrome"],
+          "params": {"type": "object", "additionalProperties": false, "properties": {}},
+          "risk": "R0",
+          "approval": "none",
+          "timeout_ms": 8000,
+          "evidence": ["pid"]
+        },
+        {
+          "verb": "url.open",
+          "summary": "Abrir uma URL http/https no Chrome normal (sem depuração)",
+          "triggers": ["abre o link {url}", "abre este link {url}"],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url"],
+            "properties": {"url": {"type": "string", "pattern": "^https?://", "maxLength": 2000}}
+          },
+          "risk": "R0",
+          "approval": "none",
+          "timeout_ms": 8000,
+          "evidence": ["host", "pid"]
+        }
+      ]
+    },
+    {
+      "id": "vscode",
+      "name": "VS Code",
+      "app": {"kind": "cli", "executables": ["code"], "protocol": null},
+      "aliases": ["vs code", "vscode", "visual studio code", "code"],
+      "enabled_flag": "LOCAL_AGENT_VSCODE_ENABLED",
+      "availability": [{"type": "executable", "name": "code"}],
+      "capabilities": [
+        {
+          "verb": "project.open",
+          "summary": "Abrir um projeto do catálogo no VS Code",
+          "triggers": [
+            "abre o projeto {project} no vs code",
+            "abre o projeto {project} no vscode",
+            "abre o vs code no {project}",
+            "abre o vscode no {project}",
+            "abre o {project} no vs code",
+            "abre o {project} no vscode",
+            "abrir {project} no vscode"
+          ],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["project_id"],
+            "properties": {"project_id": {"type": "string", "pattern": "^[0-9a-f]{24}$"}}
+          },
+          "risk": "R0",
+          "approval": "none",
+          "timeout_ms": 20000,
+          "evidence": ["project", "launcher"]
+        },
+        {
+          "verb": "file.open",
+          "summary": "Abrir um arquivo de um projeto do catálogo no VS Code",
+          "triggers": ["abre o arquivo {file} do projeto {project}"],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["project_id", "file"],
+            "properties": {
+              "project_id": {"type": "string", "pattern": "^[0-9a-f]{24}$"},
+              "file": {"type": "string", "pattern": "^[A-Za-z0-9._ /-]{1,300}$"}
+            }
+          },
+          "risk": "R0",
+          "approval": "none",
+          "timeout_ms": 20000,
+          "evidence": ["project", "file", "launcher"]
+        },
+        {
+          "verb": "claude.open",
+          "summary": "Abrir o projeto no VS Code e pré-preencher o prompt no painel do Claude Code (não envia)",
+          "triggers": [],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["project_id", "prompt_enc"],
+            "properties": {
+              "project_id": {"type": "string", "pattern": "^[0-9a-f]{24}$"},
+              "use_workspace": {"type": "boolean"},
+              "workspace": {"type": "string", "pattern": "\\.code-workspace$", "minLength": 1, "maxLength": 300},
+              "worktree": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "minLength": 1, "maxLength": 80},
+              "prompt_enc": {"type": "string", "pattern": "^[A-Za-z0-9%._~]+$", "minLength": 1, "maxLength": 90000}
+            }
+          },
+          "risk": "R2",
+          "approval": "voice",
+          "timeout_ms": 25000,
+          "evidence": ["project", "launcher", "target", "prompt_chars"],
+          "preview_template": "Abrir o projeto {project_id} no VS Code e preparar o prompt no Claude Code"
+        }
+      ]
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "app": {"kind": "cli", "executables": ["git"], "protocol": null},
+      "aliases": ["git"],
+      "enabled_flag": "LOCAL_AGENT_GIT_ENABLED",
+      "availability": [{"type": "executable", "name": "git"}],
+      "capabilities": [
+        {
+          "verb": "worktree.add",
+          "summary": "Criar uma worktree nova (branch aurora/*) num projeto pessoal, sem push",
+          "triggers": [],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["project_id", "branch"],
+            "properties": {
+              "project_id": {"type": "string", "pattern": "^[0-9a-f]{24}$"},
+              "branch": {"type": "string", "pattern": "^aurora/[a-z0-9]+(-[a-z0-9]+)*$", "minLength": 8, "maxLength": 80}
+            }
+          },
+          "risk": "R2",
+          "approval": "voice",
+          "timeout_ms": 60000,
+          "evidence": ["project", "branch", "worktree"],
+          "preview_template": "Criar a worktree {branch} no projeto {project_id} (sem push)"
+        }
+      ]
+    },
+    {
+      "id": "teams",
+      "name": "Teams",
+      "app": {"kind": "protocol", "executables": [], "protocol": "msteams:"},
+      "aliases": ["teams", "microsoft teams", "outlook"],
+      "enabled_flag": "LOCAL_AGENT_TEAMS_ENABLED",
+      "availability": [{"type": "powershell"}],
+      "capabilities": [
+        {
+          "verb": "app.open",
+          "summary": "Abrir o Microsoft Teams",
+          "triggers": ["abre o teams", "abrir o teams"],
+          "params": {"type": "object", "additionalProperties": false, "properties": {}},
+          "risk": "R0",
+          "approval": "none",
+          "timeout_ms": 8000,
+          "evidence": ["handoff"]
+        },
+        {
+          "verb": "meeting.join",
+          "summary": "Abrir o link de uma reunião do Teams (não clica em Entrar)",
+          "triggers": ["entra na reunião {url}", "abre a reunião do teams {url}"],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url"],
+            "properties": {"url": {"type": "string", "pattern": "^https://", "maxLength": 2000}}
+          },
+          "risk": "R0",
+          "approval": "none",
+          "timeout_ms": 8000,
+          "evidence": ["host", "handoff"]
+        }
+      ]
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes",
+      "app": { "kind": "cli", "executables": ["hermes"], "protocol": null },
+      "aliases": ["hermes"],
+      "enabled_flag": "LOCAL_AGENT_HERMES_ENABLED",
+      "capabilities": [
+        {
+          "verb": "agenda.sync",
+          "summary": "Disparar o coletor de agenda do Hermes e esperar a agenda atualizada",
+          "triggers": [],
+          "params": { "type": "object", "additionalProperties": false, "properties": {} },
+          "risk": "R1",
+          "approval": "none",
+          "timeout_ms": 180000,
+          "evidence": ["captured_at", "job_status"]
+        }
+      ]
+    },
+    {
+      "id": "orca",
+      "name": "Orca",
+      "app": { "kind": "cli", "executables": ["orca-ide"], "protocol": null },
+      "aliases": ["orca", "orca ide"],
+      "enabled_flag": "LOCAL_AGENT_ORCA_ENABLED",
+      "availability": [{"type": "orca_cli"}],
+      "capabilities": [
+        {
+          "verb": "app.open",
+          "summary": "Abrir o Orca e esperar o runtime responder",
+          "triggers": ["abre o orca", "abre o orca ide", "inicia o orca"],
+          "params": { "type": "object", "additionalProperties": false, "properties": {} },
+          "risk": "R1",
+          "approval": "none",
+          "timeout_ms": 60000,
+          "evidence": ["app", "runtime"]
+        },
+        {
+          "verb": "project.open",
+          "summary": "Abrir um projeto do catálogo no Orca (foca a worktree principal)",
+          "triggers": [
+            "abre o projeto {project} no orca",
+            "abre o {project} no orca",
+            "abre o orca no projeto {project}",
+            "abre o orca no {project}"
+          ],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["project_id"],
+            "properties": { "project_id": { "type": "string", "pattern": "^[0-9a-f]{24}$" } }
+          },
+          "risk": "R1",
+          "approval": "none",
+          "timeout_ms": 60000,
+          "evidence": ["project", "worktree"]
+        },
+        {
+          "verb": "worktree.list",
+          "summary": "Listar as worktrees de um projeto no Orca",
+          "triggers": [
+            "lista as worktrees do projeto {project}",
+            "lista as worktrees do {project}",
+            "quais as worktrees do projeto {project}",
+            "quais as worktrees do {project}",
+            "quais worktrees do {project} no orca"
+          ],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["project_id"],
+            "properties": { "project_id": { "type": "string", "pattern": "^[0-9a-f]{24}$" } }
+          },
+          "risk": "R1",
+          "approval": "none",
+          "untrusted_output": true,
+          "timeout_ms": 60000,
+          "evidence": ["project", "count", "worktrees"]
+        },
+        {
+          "verb": "sessions.status",
+          "summary": "Dizer o que está rodando no Orca: worktrees com agente ou terminal ativo, por projeto",
+          "triggers": [
+            "o que esta rodando no orca",
+            "o que tem rodando no orca",
+            "o que esta ativo no orca",
+            "quais projetos estao rodando no orca",
+            "quais projetos estao ativos no orca",
+            "quais sessoes estao rodando no orca",
+            "quais sessoes estao ativas no orca",
+            "quais sessoes tem no orca",
+            "status do orca",
+            "o que esta aberto no orca"
+          ],
+          "params": { "type": "object", "additionalProperties": false, "properties": {} },
+          "risk": "R0",
+          "approval": "none",
+          "untrusted_output": true,
+          "timeout_ms": 60000,
+          "evidence": ["count", "sessions"]
+        }
+      ]
+    }
+  ]
+}

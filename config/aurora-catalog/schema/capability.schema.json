@@ -1,0 +1,517 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aurora-catalog/capability.schema.json",
+  "title": "Capacidade do catalogo Aurora",
+  "description": "Contrato de uma capacidade (agente, skill, fluxo, etc.) consumido pelo orquestrador da Aurora.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "source",
+    "role",
+    "inputs",
+    "outputs",
+    "risk",
+    "permissions",
+    "allowed_scope",
+    "context_class",
+    "model_tier",
+    "human_gate",
+    "adaptation",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(orion|arch|qa|pc|sq|corp)(-[a-z0-9]+)+$",
+      "description": "kebab-case, unico, prefixado por grupo"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "agent",
+        "skill",
+        "flow",
+        "command",
+        "workflow",
+        "worker",
+        "module",
+        "integration",
+        "dashboard",
+        "squad"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "group",
+        "path",
+        "canonical"
+      ],
+      "properties": {
+        "group": {
+          "enum": [
+            "orion",
+            "architecture",
+            "qa_squad",
+            "postcraft",
+            "squads100",
+            "corp"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/|~|[A-Za-z]:[\\\\/])(?!.*(/home/|/Users/)).+$",
+          "description": "relativo a fonte; nunca absoluto"
+        },
+        "canonical": {
+          "type": "boolean"
+        }
+      }
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "notes"
+      ],
+      "properties": {
+        "level": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offensive": {
+          "type": "boolean",
+          "description": "capacidade de teste ofensivo (exige escopo autorizado e producao bloqueada)"
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tools",
+        "network",
+        "filesystem",
+        "external_side_effects"
+      ],
+      "properties": {
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "network": {
+          "enum": [
+            "none",
+            "read",
+            "write",
+            "undeclared"
+          ]
+        },
+        "filesystem": {
+          "enum": [
+            "none",
+            "read",
+            "write"
+          ]
+        },
+        "external_side_effects": {
+          "enum": [
+            "none",
+            "reversible",
+            "irreversible"
+          ]
+        }
+      }
+    },
+    "allowed_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contexts",
+        "environments"
+      ],
+      "properties": {
+        "contexts": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "generic",
+              "project",
+              "corp_restricted"
+            ]
+          }
+        },
+        "environments": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          }
+        },
+        "blocked_environments": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          }
+        },
+        "requires_authorized_scope": {
+          "type": "boolean"
+        }
+      }
+    },
+    "context_class": {
+      "enum": [
+        "generic_reusable",
+        "restricted_corp",
+        "project_bound"
+      ]
+    },
+    "model_tier": {
+      "enum": [
+        "orchestrator",
+        "subagent",
+        "mechanical"
+      ]
+    },
+    "human_gate": {
+      "enum": [
+        "none",
+        "before_write",
+        "before_publish",
+        "always"
+      ]
+    },
+    "adaptation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "needed",
+        "notes"
+      ],
+      "properties": {
+        "needed": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "needs_adaptation",
+        "draft",
+        "out_of_scope",
+        "duplicate"
+      ]
+    },
+    "duplicates_of": {
+      "type": "string",
+      "pattern": "^(orion|arch|qa|pc|sq|corp)(-[a-z0-9]+)+$"
+    },
+    "merged_from": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Entradas duplicadas fundidas nesta capacidade (rastreio). Os ids fundidos nao podem voltar ao catalogo.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(orion|arch|qa|pc|sq|corp)(-[a-z0-9]+)+$"
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "group",
+              "path",
+              "canonical"
+            ],
+            "properties": {
+              "group": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "canonical": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "external_side_effects": {
+                "const": "irreversible"
+              }
+            },
+            "required": [
+              "external_side_effects"
+            ]
+          }
+        },
+        "required": [
+          "permissions"
+        ]
+      },
+      "then": {
+        "properties": {
+          "human_gate": {
+            "enum": [
+              "before_write",
+              "before_publish",
+              "always"
+            ]
+          },
+          "risk": {
+            "properties": {
+              "level": {
+                "enum": [
+                  "high",
+                  "critical"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "risk": {
+            "properties": {
+              "level": {
+                "enum": [
+                  "high",
+                  "critical"
+                ]
+              }
+            },
+            "required": [
+              "level"
+            ]
+          }
+        },
+        "required": [
+          "risk"
+        ]
+      },
+      "then": {
+        "properties": {
+          "human_gate": {
+            "enum": [
+              "before_write",
+              "before_publish",
+              "always"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "context_class": {
+            "const": "restricted_corp"
+          }
+        },
+        "required": [
+          "context_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "allowed_scope": {
+            "properties": {
+              "contexts": {
+                "const": [
+                  "corp_restricted"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "allowed_scope": {
+            "properties": {
+              "contexts": {
+                "contains": {
+                  "const": "corp_restricted"
+                }
+              }
+            },
+            "required": [
+              "contexts"
+            ]
+          }
+        },
+        "required": [
+          "allowed_scope"
+        ]
+      },
+      "then": {
+        "properties": {
+          "context_class": {
+            "const": "restricted_corp"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_tier": {
+            "const": "mechanical"
+          }
+        },
+        "required": [
+          "model_tier"
+        ]
+      },
+      "then": {
+        "properties": {
+          "risk": {
+            "properties": {
+              "level": {
+                "const": "low"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "risk": {
+            "properties": {
+              "offensive": {
+                "const": true
+              }
+            },
+            "required": [
+              "offensive"
+            ]
+          }
+        },
+        "required": [
+          "risk"
+        ]
+      },
+      "then": {
+        "properties": {
+          "human_gate": {
+            "enum": [
+              "before_write",
+              "before_publish",
+              "always"
+            ]
+          },
+          "allowed_scope": {
+            "properties": {
+              "blocked_environments": {
+                "contains": {
+                  "const": "prod"
+                }
+              },
+              "requires_authorized_scope": {
+                "const": true
+              }
+            },
+            "required": [
+              "blocked_environments",
+              "requires_authorized_scope"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "duplicate"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "duplicates_of"
+        ]
+      }
+    }
+  ]
+}

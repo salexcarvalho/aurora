@@ -1,0 +1,6 @@
+● Rodando o teste de exemplo.
+  ⎿  API Error: 529 servidor de exemplo sobrecarregado
+────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────
+  ⏵⏵ bypass permissions on

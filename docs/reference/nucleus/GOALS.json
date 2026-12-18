@@ -1,0 +1,16 @@
+{
+  "goals": [
+    {
+      "name": "Criar Aurora Command Center",
+      "priority": "high",
+      "status": "active",
+      "description": "Criar interface web local multiagentes para organizar o dia a dia."
+    },
+    {
+      "name": "Organizar projetos",
+      "priority": "high",
+      "status": "active",
+      "description": "Acompanhar ARS Digital, InfraVision, Magnet AI, Magnet Dental e Planivus."
+    }
+  ]
+}

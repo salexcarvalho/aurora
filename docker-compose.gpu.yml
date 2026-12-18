@@ -1,0 +1,18 @@
+# Override opt-in: Whisper (faster-whisper) na GPU NVIDIA.
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+# Voltar para CPU: suba só com docker-compose.yml (ver docs/runbooks/stt-gpu.md).
+# Requer driver NVIDIA + nvidia-container-toolkit no host (runtime "nvidia").
+services:
+  backend:
+    build:
+      args:
+        INSTALL_LOCAL_STT: "true"
+        INSTALL_STT_GPU: "true"
+    # Equivale a deploy.resources.reservations.devices (driver nvidia, count all).
+    gpus: all
+    environment:
+      LOCAL_STT_ENABLED: "true"
+      LOCAL_STT_DEVICE: ${LOCAL_STT_DEVICE_GPU:-cuda}
+      LOCAL_STT_MODEL: ${LOCAL_STT_MODEL_GPU:-large-v3-turbo}
+      LOCAL_STT_COMPUTE_TYPE: ${LOCAL_STT_COMPUTE_TYPE_GPU:-float16}
+      LOCAL_STT_CUDA_FALLBACK_CPU: ${LOCAL_STT_CUDA_FALLBACK_CPU:-true}

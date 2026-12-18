@@ -1,0 +1,9 @@
+● Preciso mexer em um arquivo de exemplo.
+
+╭────────────────────────────────────────────╮
+│ Do you want to proceed?                    │
+│ ❯ 1. Yes                                   │
+│   2. Yes, and don't ask again              │
+│   3. No, tell the agent what to do instead │
+╰────────────────────────────────────────────╯
+  Esc to cancel

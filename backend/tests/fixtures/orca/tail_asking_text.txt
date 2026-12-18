@@ -1,0 +1,5 @@
+● Terminei a parte de exemplo. Quer que eu continue com a etapa seguinte?
+────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────
+  ⏵⏵ bypass permissions on

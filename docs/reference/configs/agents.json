@@ -1,0 +1,114 @@
+[
+  {
+    "id": "aurora",
+    "name": "Aurora",
+    "role": "Orquestrador Central",
+    "color": "blue",
+    "enabled": true
+  },
+  {
+    "id": "bussola",
+    "name": "Bússola",
+    "role": "Estratégia",
+    "color": "slate",
+    "enabled": true
+  },
+  {
+    "id": "atlas",
+    "name": "Atlas",
+    "role": "Projetos",
+    "color": "blue-red",
+    "enabled": true
+  },
+  {
+    "id": "pilar",
+    "name": "Pilar",
+    "role": "Arquitetura de Software",
+    "color": "red-gold",
+    "enabled": true
+  },
+  {
+    "id": "crivo",
+    "name": "Crivo",
+    "role": "Testes e QA",
+    "color": "green",
+    "enabled": true
+  },
+  {
+    "id": "farol",
+    "name": "Farol",
+    "role": "Marketing",
+    "color": "black-red",
+    "enabled": true
+  },
+  {
+    "id": "eco",
+    "name": "Eco",
+    "role": "Redes Sociais",
+    "color": "red-blue",
+    "enabled": true
+  },
+  {
+    "id": "cume",
+    "name": "Cume",
+    "role": "Carreira e Entregas",
+    "color": "purple",
+    "enabled": true
+  },
+  {
+    "id": "alicerce",
+    "name": "Alicerce",
+    "role": "Infraestrutura e DevOps",
+    "color": "electric-blue",
+    "enabled": true
+  },
+  {
+    "id": "sentinela",
+    "name": "Sentinela",
+    "role": "Segurança",
+    "color": "black-violet",
+    "enabled": true
+  },
+  {
+    "id": "vigia",
+    "name": "Vigia",
+    "role": "Pesquisa e Tendências",
+    "color": "orange",
+    "enabled": true
+  },
+  {
+    "id": "acervo",
+    "name": "Acervo",
+    "role": "Memória e Documentação",
+    "color": "green-yellow",
+    "enabled": true
+  },
+  {
+    "id": "lume",
+    "name": "Lume",
+    "role": "Inovação Técnica e UX",
+    "color": "violet",
+    "enabled": true
+  },
+  {
+    "id": "sonda",
+    "name": "Sonda",
+    "role": "Debug e Troubleshooting",
+    "color": "orange-brown",
+    "enabled": true
+  },
+  {
+    "id": "orbita",
+    "name": "Órbita",
+    "role": "Comunicação e Follow-up",
+    "color": "red-gray",
+    "enabled": true
+  },
+  {
+    "id": "engrenagem",
+    "name": "Engrenagem",
+    "role": "Automações Pequenas",
+    "color": "red-black",
+    "enabled": true
+  }
+]

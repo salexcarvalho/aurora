@@ -1,0 +1,3 @@
+# Relatórios gerados pelo cron externo do Radar IA (dados locais; não versionar)
+*.json
+*.md

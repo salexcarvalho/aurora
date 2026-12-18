@@ -1,0 +1,78 @@
+# Politicas da Aurora para o catalogo de squads. Validado por scripts/validate_aurora_catalog.py.
+# Proposto: depende de aprovacao do ADR 0020. O runtime le o catalogo (backend/app/services/aurora_catalog_yaml.py);
+# estas politicas sao documentais e entram na versao (hash) do catalogo.
+version: 1
+
+context_policy:
+  classes:
+    generic: capacidade reutilizavel sem dados de projeto ou cliente
+    project: capacidade ligada a um projeto/pessoa especifica, sem dados restritos
+    corp_restricted: capacidade ou dado de projetos Corp; so em projeto Corp classificado
+  rules:
+    - Dados Corp so existem em projetos Corp/restritos; nunca em contexto generic ou project.
+    - Capacidades genericas sao reutilizaveis em qualquer contexto, desde que recebam entrada sem dados restritos.
+    - A Aurora classifica o contexto antes de escolher o squad e antes de ler qualquer arquivo.
+    - Na duvida sobre o contexto, tratar como restrito e perguntar ao humano.
+    - Proibido misturar memoria, vault, logs, caches e artefatos entre contextos.
+    - Saidas de um contexto restrito passam por redaction antes de qualquer reuso fora dele.
+    - Sem segredos, tokens, IPs ou caminhos absolutos em catalogo, prompts, logs ou saidas.
+  restricted_activation: corp_project_only
+  redaction:
+    mask: [segredos, tokens, dados pessoais, identificadores de cliente, enderecos internos]
+    log_content: false
+  separation:
+    memory: uma memoria por contexto
+    vault: sem copia entre contextos
+    logs: somente metadados (tamanhos, ids), nunca conteudo restrito
+
+model_policy:
+  orchestrator:
+    model: claude-opus-5-5
+    use: Aurora (planeja, delega, verifica e reporta)
+  subagent:
+    model: claude-sonnet-5-5
+    use: padrao para todo subagente executor
+  mechanical:
+    model: claude-haiku-5-5
+    use: somente trabalho mecanico de baixo risco com criterios explicitos
+    allowed_when: [risco low, criterio objetivo e verificavel, sem escrita externa, sem decisao]
+    forbidden_for: [risco medium ou superior, escrita externa, decisoes, arquitetura, seguranca]
+  escalation:
+    signal: ESCALATION_REQUIRED
+    fields: [Problema, Contexto, Arquivos, Alternativas, Impactos, Recomendacao, Decisao necessaria]
+    rule: decisao arquitetural ou estrategica volta ao orquestrador; o subagente nao decide.
+  rules:
+    - Subagente nao troca de modelo por conta propria; o modelo e definido pela Aurora ao despachar.
+    - Contexto minimo por agente: so arquivos e requisitos necessarios, retorno enxuto.
+
+selection_rules:
+  flow: [classificar contexto, casar gatilho (when_to_trigger), escolher squad, acionar lead, lead monta membros]
+  lead: o lead recebe o pedido, divide o trabalho e consolida o retorno; a Aurora so fala com o lead.
+  parallel: membros independentes (sem dependencia nem mesmo arquivo) rodam em paralelo numa unica rodada.
+  serial: etapas que dependem uma da outra ou editam o mesmo arquivo rodam em serie.
+  multi_squad: pedido que cruza squads vira etapas; cada squad devolve artefato e a Aurora integra.
+  membership: usar so capacidades ready/needs_adaptation; duplicate e out_of_scope nunca sao roteados.
+  fallback: sem gatilho claro, Aurora pergunta ao humano em vez de adivinhar.
+
+human_gate_policy:
+  principle: gate vem de risk.human_gate da capacidade e do squad; o mais restritivo vence.
+  always_gate: [escrita externa, publicacao, deploy, migracao, commit/push/merge, gasto de verba, teste ofensivo]
+  confirmation: texto literal do humano quando a acao for irreversivel
+  reviewer: autor diferente do verificador; verificacao automatica nunca substitui aprovacao humana
+  adr: ADR so passa a Aceito com aprovacao explicita
+
+environment_policy:
+  production:
+    default: somente leitura
+    offensive_tests: bloqueados
+    writes: exigem gate humano e janela combinada
+  non_production: [dev, staging]
+  offensive_tests_allowed_in: [dev, staging]
+  scope: teste ofensivo exige escopo autorizado por escrito do humano
+
+integration_notes:
+  status: runtime carrega squads/capacidades (loader pydantic, roteamento por squad, hooks de gate, cache invalidavel)
+  next_steps:
+    - Confirmar os itens inferidos (ver results/2026-11-14-aurora-catalogo-runtime.md).
+    - Decidir se o gate vale so para as capacidades acionadas pelo lead.
+    - Aceitar o ADR 0020 apos revisao humana.

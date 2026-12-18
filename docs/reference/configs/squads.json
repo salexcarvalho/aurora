@@ -1,0 +1,134 @@
+[
+  {
+    "id": "marketing-council",
+    "version": 1,
+    "name": "Conselho de Marketing",
+    "description": "Cruza posicionamento, distribuição, métricas e risco antes de consolidar uma recomendação executiva.",
+    "category": "growth",
+    "color": "cyan",
+    "max_steps": 5,
+    "max_output_tokens": 3200,
+    "steps": [
+      {
+        "id": "positioning",
+        "title": "Direção e posicionamento",
+        "agent_id": "farol",
+        "instruction": "Defina a direção de marketing, público, promessa, canais e principais trade-offs para o objetivo. Não invente dados e não publique nada.",
+        "checkpoint_after": true,
+        "max_attempts": 2
+      },
+      {
+        "id": "distribution",
+        "title": "Conteúdo e distribuição",
+        "agent_id": "eco",
+        "instruction": "Converta a direção aprovada em formatos, pauta e distribuição orgânica. Preserve a estratégia anterior e proponha no máximo três ações.",
+        "checkpoint_after": false,
+        "max_attempts": 2
+      },
+      {
+        "id": "metrics",
+        "title": "Entregas e hipótese",
+        "agent_id": "cume",
+        "instruction": "Meça pelo que foi entregue e pelos marcos dos projetos, e proponha uma hipótese mensurável com base nesses dados, com sinais de sucesso e critérios de interrupção. Use apenas dados disponíveis.",
+        "checkpoint_after": false,
+        "max_attempts": 2
+      },
+      {
+        "id": "risk",
+        "title": "Risco e controles",
+        "agent_id": "sentinela",
+        "instruction": "Revise privacidade, credenciais, promessas, superfícies de ataque e riscos de execução. Não realize testes ofensivos.",
+        "checkpoint_after": false,
+        "max_attempts": 2
+      },
+      {
+        "id": "executive",
+        "title": "Recomendação executiva",
+        "agent_id": "bussola",
+        "instruction": "Consolide uma recomendação única, até três próximos passos, métricas e riscos. Resolva conflitos explicitamente e não acrescente fatos inexistentes.",
+        "checkpoint_after": false,
+        "max_attempts": 2
+      }
+    ]
+  },
+  {
+    "id": "content-studio",
+    "version": 1,
+    "name": "Estúdio de Conteúdo",
+    "description": "Pesquisa, estrutura e revisa uma peça de conteúdo sem publicar em canais externos.",
+    "category": "content",
+    "color": "amber",
+    "max_steps": 4,
+    "max_output_tokens": 2800,
+    "steps": [
+      {
+        "id": "research",
+        "title": "Pesquisa e cenários",
+        "agent_id": "vigia",
+        "instruction": "Separe fatos, hipóteses e lacunas de pesquisa relevantes ao objetivo. Não trate tendência como fato confirmado.",
+        "checkpoint_after": false,
+        "max_attempts": 2
+      },
+      {
+        "id": "editorial",
+        "title": "Estratégia editorial",
+        "agent_id": "eco",
+        "instruction": "Crie ângulo, gancho, estrutura e formato editorial a partir da pesquisa. Não publique nem acione redes sociais.",
+        "checkpoint_after": true,
+        "max_attempts": 2
+      },
+      {
+        "id": "experience",
+        "title": "Experiência e formato",
+        "agent_id": "lume",
+        "instruction": "Aprimore clareza, acessibilidade, hierarquia e experiência de consumo da peça aprovada.",
+        "checkpoint_after": false,
+        "max_attempts": 2
+      },
+      {
+        "id": "quality",
+        "title": "Revisão final",
+        "agent_id": "crivo",
+        "instruction": "Aplique critérios de aceitação, identifique bloqueios e emita um veredito objetivo. Não reescreva todo o trabalho.",
+        "checkpoint_after": false,
+        "max_attempts": 2
+      }
+    ]
+  },
+  {
+    "id": "web-ux-council",
+    "version": 1,
+    "name": "Conselho Web/UX",
+    "description": "Revisa experiência, arquitetura de interface e qualidade antes da implementação.",
+    "category": "experience",
+    "color": "emerald",
+    "max_steps": 3,
+    "max_output_tokens": 2400,
+    "steps": [
+      {
+        "id": "ux-diagnosis",
+        "title": "Diagnóstico de experiência",
+        "agent_id": "lume",
+        "instruction": "Avalie hierarquia, navegação, acessibilidade, responsividade e clareza. Proponha uma direção visual verificável.",
+        "checkpoint_after": true,
+        "max_attempts": 2
+      },
+      {
+        "id": "architecture",
+        "title": "Arquitetura de interface",
+        "agent_id": "pilar",
+        "instruction": "Transforme a direção aprovada em componentes, contratos, impacto técnico, riscos e rollback. Não opere infraestrutura.",
+        "checkpoint_after": false,
+        "max_attempts": 2
+      },
+      {
+        "id": "quality",
+        "title": "Quality gate",
+        "agent_id": "crivo",
+        "instruction": "Defina critérios de aceitação e verifique regressão, acessibilidade e testes necessários. Rejeite bloqueios com motivo específico.",
+        "checkpoint_after": false,
+        "max_attempts": 2
+      }
+    ]
+  }
+]

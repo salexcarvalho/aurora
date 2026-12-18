@@ -1,0 +1,19 @@
+# Override opt-in: backend do Aurora na rede docker do meeting-bot (sem expor porta no host).
+#   docker compose -f docker-compose.yml -f docker-compose.meetbot.yml up -d
+# Pré-requisito: o meeting-bot (outro repo) precisa estar de pé, pois a rede externa
+# `meeting-bot_default` só existe enquanto o compose dele está criado.
+# Runbook: docs/runbooks/meetbot-rede.md
+services:
+  backend:
+    # Mantém a rede padrão do Aurora (db etc.) e entra também na do meeting-bot.
+    networks:
+      - default
+      - meetbot
+    environment:
+      # Nome do container (não "backend": dentro do Aurora esse nome resolve para ele mesmo).
+      MEETBOT_URL: ${MEETBOT_URL:-http://meeting-bot-backend-1:3000}
+
+networks:
+  meetbot:
+    name: meeting-bot_default
+    external: true

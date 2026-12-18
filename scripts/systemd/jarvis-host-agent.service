@@ -1,0 +1,28 @@
+# Template da unit systemd --user do host agent (Linux nativo, sem WSL).
+#
+# NÃO copie este arquivo à mão: scripts/install-host-agent.sh substitui os
+# marcadores @...@ (caminhos já escapados para o systemd) e instala em
+# ~/.config/systemd/user/. Rodar o script de novo é seguro (idempotente).
+#
+# Rede: o host agent escuta SEMPRE em 127.0.0.1, nunca em 0.0.0.0. O backend
+# (Docker) chega via host.docker.internal -> host-gateway, que é o IP de docker0
+# (ex.: 172.17.0.1), não loopback. Por isso HOST_AGENT_BIND_DOCKER_BRIDGE=true
+# abre um segundo socket só nesse IP privado. Tokens continuam obrigatórios;
+# ações de risco ainda exigem aprovação assinada (HOST_AGENT_APPROVAL_SECRET).
+[Unit]
+Description=Aurora native host agent
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=@ROOT_DIR@
+Environment="JARVIS_ENV_FILE=@ENV_FILE@"
+Environment=HOST_AGENT_BIND_DOCKER_BRIDGE=true
+ExecStart="@ROOT@/scripts/run-host-agent.sh"
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+KillMode=mixed
+
+[Install]
+WantedBy=default.target

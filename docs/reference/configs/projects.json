@@ -1,0 +1,38 @@
+[
+  {
+    "name": "ARS Digital",
+    "priority": "high",
+    "status": "active",
+    "next_action": "Revisar proposta comercial"
+  },
+  {
+    "name": "InfraVision",
+    "priority": "high",
+    "status": "active",
+    "next_action": "Revisar dashboard, logs e métricas"
+  },
+  {
+    "name": "Magnet AI",
+    "priority": "high",
+    "status": "planning",
+    "next_action": "Consolidar arquitetura de agentes"
+  },
+  {
+    "name": "Magnet Dental",
+    "priority": "high",
+    "status": "planning",
+    "next_action": "Finalizar templates odontológicos"
+  },
+  {
+    "name": "Planivus",
+    "priority": "medium",
+    "status": "idea",
+    "next_action": "Definir proposta de valor"
+  },
+  {
+    "name": "Aurora Command Center",
+    "priority": "high",
+    "status": "mvp",
+    "next_action": "Criar interface web local"
+  }
+]

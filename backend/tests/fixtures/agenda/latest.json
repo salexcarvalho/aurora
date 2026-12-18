@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "captured_at": "2026-11-16T07:30:00-03:00",
+  "source": "outlook-web",
+  "days": ["2026-11-16", "2026-11-17"],
+  "events": [
+    {"title": "Reuniao Alfa", "start": "2026-11-16T09:00:00-03:00", "end": "2026-11-16T10:00:00-03:00", "all_day": false, "organizer": "Pessoa Um", "status": "Busy", "recurring": true, "teams": true, "canceled": false},
+    {"title": "Reuniao Beta", "start": "2026-11-16T09:30:00-03:00", "end": "2026-11-16T10:30:00-03:00", "all_day": false, "organizer": "Pessoa Dois", "status": "Busy", "recurring": false, "teams": false, "canceled": false},
+    {"title": "Almoco livre", "start": "2026-11-16T12:00:00-03:00", "end": "2026-11-16T13:00:00-03:00", "all_day": false, "organizer": null, "status": "Free", "recurring": false, "teams": false, "canceled": false},
+    {"title": "Cancelada: Sync", "start": "2026-11-16T14:00:00-03:00", "end": "2026-11-16T15:00:00-03:00", "all_day": false, "organizer": "Pessoa Tres", "status": "Busy", "recurring": false, "teams": false, "canceled": true},
+    {"title": "Planejamento", "start": "2026-11-16T15:00:00-03:00", "end": "2026-11-16T16:00:00-03:00", "all_day": false, "organizer": "Pessoa Um", "status": "Tentative", "recurring": false, "teams": true, "canceled": false},
+    {"title": "Dia de teste", "start": "2026-11-16T00:00:00-03:00", "end": "2026-11-17T00:00:00-03:00", "all_day": true, "organizer": null, "status": "Free", "recurring": false, "teams": false, "canceled": false},
+    {"title": "Daily", "start": "2026-11-17T08:30:00-03:00", "end": "2026-11-17T09:00:00-03:00", "all_day": false, "organizer": "Pessoa Um", "status": "Busy", "recurring": true, "teams": true, "canceled": false}
+  ]
+}

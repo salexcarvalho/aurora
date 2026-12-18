@@ -1,0 +1,17 @@
+{
+ "id": "x",
+ "ok": true,
+ "result": {
+  "worktree": {
+   "path": "/home/user/orca/aurora/Aurora-Novo",
+   "branch": "refs/heads/aurora/novo",
+   "displayName": "Aurora-Novo"
+  },
+  "launch": {
+   "outcome": {
+    "kind": "terminal",
+    "handle": "term_novo-0001"
+   }
+  }
+ }
+}

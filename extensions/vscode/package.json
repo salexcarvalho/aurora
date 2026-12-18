@@ -1,0 +1,161 @@
+{
+  "name": "aurora-studio",
+  "displayName": "Aurora Estúdio",
+  "description": "Cliente local do Estúdio de Prompt Spec da Aurora: login, status, sessões e entrega do prompt aprovado no Claude Code (Fase 2).",
+  "version": "0.2.0",
+  "publisher": "aurora-local",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/example-user/aurora.git",
+    "directory": "extensions/vscode"
+  },
+  "engines": {
+    "vscode": "^1.146.0",
+    "node": ">=22"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Em workspace não confiável o login e a entrega de prompts ficam desabilitados. Sair continua disponível.",
+      "restrictedConfigurations": [
+        "aurora.baseUrl",
+        "aurora.delivery.allowUriFallback"
+      ]
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "aurora.login",
+        "title": "Entrar",
+        "category": "Aurora",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "aurora.logout",
+        "title": "Sair",
+        "category": "Aurora"
+      },
+      {
+        "command": "aurora.showLog",
+        "title": "Mostrar log",
+        "category": "Aurora"
+      },
+      {
+        "command": "aurora.deliver",
+        "title": "Entregar no Claude Code",
+        "category": "Aurora",
+        "icon": "$(cloud-upload)",
+        "enablement": "isWorkspaceTrusted && aurora.connected"
+      },
+      {
+        "command": "aurora.sessions.refresh",
+        "title": "Atualizar sessões",
+        "category": "Aurora",
+        "icon": "$(refresh)",
+        "enablement": "aurora.connected"
+      }
+    ],
+    "configuration": {
+      "title": "Aurora Estúdio",
+      "properties": {
+        "aurora.baseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8091",
+          "scope": "machine",
+          "markdownDescription": "URL base do backend da Aurora. Só `http` em loopback (`127.0.0.1`, `localhost`, `[::1]`) ou `https`. Escopo `machine`: não pode ser definida por `.vscode/settings.json` de um repositório."
+        },
+        "aurora.delivery.allowUriFallback": {
+          "type": "boolean",
+          "default": false,
+          "scope": "machine",
+          "markdownDescription": "Se o comando interno do Claude Code não existir ou falhar, tenta a URI `vscode://anthropic.claude-code/open` antes de mostrar o texto no painel. **Desligado por padrão:** a URI vai à janela em primeiro plano e, dependendo do sistema, o texto pode passar pelos argumentos de um processo. Ligue só depois de validar (checklist M3 da Fase 0). Escopo `machine`."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aurora",
+          "title": "Aurora Estúdio",
+          "icon": "media/aurora.svg"
+        }
+      ]
+    },
+    "views": {
+      "aurora": [
+        {
+          "id": "aurora.sessions",
+          "name": "Sessões do Estúdio"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "aurora.sessions",
+        "contents": "Entre na Aurora para ver as sessões do Estúdio.\n[Entrar](command:aurora.login)",
+        "when": "!aurora.connected"
+      },
+      {
+        "view": "aurora.sessions",
+        "contents": "Nenhuma sessão do Estúdio ainda. Crie uma no painel web da Aurora.",
+        "when": "aurora.connected"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "aurora.sessions.refresh",
+          "when": "view == aurora.sessions",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "aurora.deliver",
+          "when": "view == aurora.sessions && viewItem == aurora.session.approved",
+          "group": "inline"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "aurora.deliver",
+          "when": "aurora.connected"
+        },
+        {
+          "command": "aurora.sessions.refresh",
+          "when": "aurora.connected"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "build": "node esbuild.mjs",
+    "package": "npm run build && vsce package --no-dependencies --out dist/aurora-studio-$npm_package_version.vsix"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.19.0",
+    "@types/vscode": "~1.146.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-sonarjs": "^4.2.2",
+    "globals": "^17.14.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.73.0",
+    "vitest": "^5.1.0"
+  }
+}

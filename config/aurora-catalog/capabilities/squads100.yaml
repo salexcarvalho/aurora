@@ -1,0 +1,987 @@
+# Catalogo de capacidades da Aurora - grupo squads100. Derivado de pesquisa; curado manualmente.
+# Contrato: ../schema/capability.schema.json | validar: python3 scripts/validate_aurora_catalog.py
+version: 1
+group: squads100
+capabilities:
+- id: sq-conteudo-ia
+  name: Conteudo IA canal
+  kind: squad
+  source:
+    group: squads100
+    path: squads/conteudo-ia-<canal>
+    canonical: true
+  role: Producao semanal de conteudo sobre IA (carrossel/reels/YouTube) com publicacao no Instagram.
+  inputs:
+  - URL YouTube ou busca em perfis de referencia
+  - tema
+  - aprovacoes por checkpoint
+  outputs:
+  - roteiros
+  - copy
+  - carrosseis (imagens)
+  - videos
+  - post publicado
+  - notificacao Telegram
+  risk:
+    level: high
+    notes: publicacao publica irreversivel no Instagram; tokens Graph API/imgbb; custo de geracao de imagem/video
+  permissions:
+    tools: [Write, gh, browser, web]
+    network: write
+    filesystem: write
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+    blocked_environments: [prod]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: 'Aurora deve expor so fluxo ate rascunho; publicador-instagram atras de gate humano e allowlist; remover
+      dependencia de Telegram direto (usar canal Aurora).; expor so ate rascunho; publicador atras de gate humano
+      e allowlist; trocar Telegram direto pelo canal Aurora; agentes internos: estrategista, pesquisador, hookwriter,
+      redator-instagram, redator-youtube, designer-carrossel, video-composer, revisor, publicador-instagram'
+  status: needs_adaptation
+- id: sq-instagram-pessoal
+  name: Perfil Instagram pessoal
+  kind: squad
+  source:
+    group: squads100
+    path: squads/<perfil-pessoal>
+    canonical: true
+  role: Operacao assistida e versionada de estrategia, pesquisa, producao, revisao e aprendizado para o Instagram
+    pessoal do dono.
+  inputs:
+  - posicionamento aprovado
+  - calendario semanal
+  - personal-claims
+  - sistema visual
+  outputs:
+  - calendario
+  - conteudo final
+  - relatorios/metricas
+  - learnings versionados
+  risk:
+    level: high
+    notes: claims pessoais publicados; dados de conta; versionamento de backlog/metrics com dados reais
+  permissions:
+    tools: [Write]
+    network: write
+    filesystem: write
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+    blocked_environments: [prod]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: 'E o squad mais proximo do dono (dono): candidato a primeiro a integrar; mapear estado versionado para
+      o vault/Aurora e remover paths <caminho local>.; squad mais proximo do dono: candidato a primeiro a integrar;
+      mapear estado versionado para o vault/Aurora; remover caminhos locais; backlog/metricas reais nao entram no
+      catalogo; agentes internos: instagram-growth-orchestrator, research-trends-analyst, strategy-editorial-planner,
+      copy-reels-producer, carousel-producer, visual-director-gpt-image, content-reviewer, instagram-quality-analyst'
+  status: needs_adaptation
+- id: sq-blog-ia
+  name: Blog IA canal
+  kind: squad
+  source:
+    group: squads100
+    path: squads/blog-ia-<canal>
+    canonical: true
+  role: Pipeline de blog (apenas pasta pipeline/data; sem squad.yaml nem agents).
+  inputs: [desconhecido]
+  outputs: [desconhecido]
+  risk:
+    level: low
+    notes: incompleto/nao executavel
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Squad incompleto (sem definicao); marcar status=draft.; squad incompleto (so pipeline/data, sem definicao
+      nem agentes); apenas catalogar, nao expor como executavel
+  status: draft
+- id: sq-ebook-ia
+  name: Ebook IA canal
+  kind: squad
+  source:
+    group: squads100
+    path: squads/ebook-ia-<canal>
+    canonical: true
+  role: Producao de ebooks educativos sobre IA (curadoria, pesquisa, redacao, design HTML -> PDF).
+  inputs: [tema, fonte (YouTube transcrito via yt-dlp+whisper, URL, texto)]
+  outputs: [ebook HTML/PDF]
+  risk:
+    level: low
+    notes: direitos autorais da fonte; custo whisper/LLM
+  permissions:
+    tools: [Write]
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: 'respeitar direitos autorais da fonte; custo whisper/LLM; agentes internos: curador, pesquisador, arquiteto,
+      redator, designer-html, revisor'
+  status: ready
+- id: sq-dark-mystery-youtube
+  name: Dark Mystery YouTube
+  kind: squad
+  source:
+    group: squads100
+    path: squads/dark-mystery-youtube
+    canonical: true
+  role: Producao de videos dark/misterio para YouTube (roteiro, cenas, imagens Flux, TTS, legendas, composicao).
+  inputs: [tema livre | titulo | URL de referencia]
+  outputs: [video final, copy/titulo/descricao YouTube]
+  risk:
+    level: medium
+    notes: custo de geracao de imagem/TTS; conteudo sensivel; CPU/disco
+  permissions:
+    tools: [Write]
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'Pesado (render); Aurora deve tratar como job assincrono com limite de custo e sem upload.; agentes internos:
+      roteirista-dark, gerador-cenas, gerador-imagens-flux, narrador-tts, gerador-legendas, compositor-video, copy-youtube,
+      revisor-dark'
+  status: needs_adaptation
+- id: sq-video-canal
+  name: Video canal
+  kind: squad
+  source:
+    group: squads100
+    path: squads/video-<canal>
+    canonical: true
+  role: Producao/edicao de videos do canal do canal (roteiro, avatar, lipsync, edicao, shorts/reels, dublagem).
+  inputs: [tema, video gravado, video longo]
+  outputs: [video editado, legendas, dublagem, shorts/reels]
+  risk:
+    level: medium
+    notes: uso de avatar/voz clonada (identidade); custo; midia pessoal
+  permissions:
+    tools: [Write]
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [project]
+    environments: [local, dev, staging]
+  context_class: project_bound
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'Avatar/voz exigem consentimento e escopo; marcar como baixa prioridade.; baixa prioridade; avatar/voz
+      clonada exigem consentimento e escopo; agentes internos: roteirista, gerador-avatar, lipsync-agent, video-editor,
+      tradutor-dubber, revisor'
+  status: needs_adaptation
+- id: sq-videos-animados
+  name: Videos Animados 2 (Higgsfield Seedance 2.0)
+  kind: squad
+  source:
+    group: squads100
+    path: squads/videos-animados-2
+    canonical: true
+  role: Geracao de videos com IA via Higgsfield Seedance 2.0 automatizando navegador (Playwright).
+  inputs: [prompt/briefing, imagens de referencia]
+  outputs: [videos animados (Instagram/TikTok/YouTube)]
+  risk:
+    level: medium
+    notes: automacao de navegador com sessao logada; ToS do provedor; credenciais/sessao em disco
+  permissions:
+    tools: [gh, browser, web]
+    network: write
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+    blocked_environments: [prod]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'Browser automation logado: exige sandbox/profile isolado e flag explicita (alinhar com BROWSER_AUTOMATION_ENABLED=false
+      por padrao).; agentes internos: bruno-browser, sara-session, iago-imagem, vitor-visao, lucas-lipsync, renata-revisao'
+  status: needs_adaptation
+- id: sq-webdesigner
+  name: WebDesigner
+  kind: squad
+  source:
+    group: squads100
+    path: squads/webdesigner
+    canonical: true
+  role: Criacao de landing pages de alta conversao (brief UX, copy, design no Google Stitch, dev no Firebase Studio).
+  inputs: [briefing do cliente, referencias]
+  outputs: [wireframes, design system, copy, landing page / deploy Firebase]
+  risk:
+    level: medium
+    notes: deploy em Firebase de terceiros; uso de ferramentas externas via browser
+  permissions:
+    tools: [Write, web]
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: 'Depende de Google Stitch/Firebase Studio (manual); manter como gerador de especificacao/HTML local.;
+      agentes internos: bruno-brief, clara-conversao, davi-design, fabio-firebase, renata-revisao'
+  status: needs_adaptation
+- id: sq-estrategia-ads
+  name: Estrategia Ads
+  kind: squad
+  source:
+    group: squads100
+    path: squads/estrategia-ads
+    canonical: true
+  role: Estrategia completa de midia paga a partir de URL/briefing (audiencia, criativo, funil, orcamento, concorrencia).
+  inputs: [URL ou briefing]
+  outputs: [plano de estrategia de ads]
+  risk:
+    level: low
+    notes: baixo; so leitura/planejamento
+  permissions:
+    tools: [Read]
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: 'sem adaptacao conhecida; agentes internos: ads-audience, ads-creative, ads-funnel, ads-budget, ads-competitive'
+  status: ready
+- id: sq-espiao-meta-ads
+  name: Espiao Meta Ads
+  kind: squad
+  source:
+    group: squads100
+    path: squads/espiao-meta-ads
+    canonical: true
+  role: Inteligencia competitiva na Facebook Ads Library (scraping, transcricao Gemini, relatorio HTML de insights).
+  inputs: [concorrente(s)/URL da biblioteca de anuncios]
+  outputs: [relatorio HTML navegavel, midias baixadas, insights]
+  risk:
+    level: medium
+    notes: scraping (ToS Meta); download de midia de terceiros; chave Gemini; disco
+  permissions:
+    tools: [Write, gh, browser, web]
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'Scraping com browser + API externa: exige allowlist de dominio, limite de volume e flag de browser.;
+      agentes internos: bruno-browser, iris-inteligencia, sofia-strategia, vera-veredito'
+  status: needs_adaptation
+- id: sq-meta-ads-analyst
+  name: Meta Ads Analyst
+  kind: squad
+  source:
+    group: squads100
+    path: squads/meta-ads-analyst
+    canonical: true
+  role: Analise de campanhas Meta Ads via API (metricas, dados, criativos, estrategia, veredito).
+  inputs: [conta/campanhas Meta, periodo]
+  outputs: [relatorio de performance e recomendacoes]
+  risk:
+    level: medium
+    notes: token Meta Ads (dados financeiros); vazamento de metricas de clientes
+  permissions:
+    tools: [Read, web]
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'Credencial Meta externa; forcar modo read-only e log sem valores sensiveis.; agentes internos: marco-metrics,
+      dante-dados, carlos-criativo, estela-estrategia, vera-veredito'
+  status: needs_adaptation
+- id: sq-google-ads-manager
+  name: Google Ads Manager
+  kind: squad
+  source:
+    group: squads100
+    path: squads/google-ads-manager
+    canonical: true
+  role: 'Gestor de trafego Google Ads: auditoria, BI/relatorios (dashboard+Telegram) e comandos diretos (ativar/pausar/orcamento/keywords).'
+  inputs: [contas (accounts-config), periodo, comandos em linguagem natural]
+  outputs:
+  - relatorio KPI
+  - dashboard
+  - mensagens Telegram
+  - alteracoes em campanhas
+  risk:
+    level: high
+    notes: 'ALTO: escrita em contas pagas (gasto real); comandos via Telegram; credenciais Google Ads'
+  permissions:
+    tools: [Read, Write, web]
+    network: write
+    filesystem: write
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+    blocked_environments: [prod]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'Expor so agentes de leitura (andre, bruno); carlos-comandos bloqueado por padrao ate gate humano e teto
+      de orcamento.; gate humano literal (CONFIRMO EXECUTAR) para qualquer mutacao em conta paga; agentes internos:
+      andre-auditor, bruno-bi, carlos-comandos, tiago-telegram'
+  status: needs_adaptation
+- id: sq-meta-criativos-massa
+  name: Meta Criativos em Massa
+  kind: squad
+  source:
+    group: squads100
+    path: squads/meta-criativos-massa
+    canonical: true
+  role: Geracao em massa de criativos estaticos para Meta Ads (brief, hooks, prompts, imagens NanoBanana, variacoes,
+    copy).
+  inputs: [config/briefing, hooks aprovados]
+  outputs: [lote de criativos + copy]
+  risk:
+    level: medium
+    notes: custo de geracao em lote; automacao de navegador (playwright); claims publicitarios
+  permissions:
+    tools: [Write, gh, browser]
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'Limitar tamanho de lote/custo e exigir checkpoint (ja possui 4 checkpoints).; agentes internos: bruno-brief,
+      hugo-hook, clara-criativo, nano-executor, vera-variacao, rita-revisao'
+  status: needs_adaptation
+- id: sq-skill-telegram-notify
+  name: Telegram Notify
+  kind: skill
+  source:
+    group: squads100
+    path: skills/telegram-notify/SKILL.md
+    canonical: true
+  role: 'Envia texto/midia ao usuario via Telegram (type: prompt).'
+  inputs: [mensagem, arquivos]
+  outputs: [mensagem entregue]
+  risk:
+    level: medium
+    notes: token do bot; exfiltracao de dados via mensagem; spam
+  permissions:
+    tools: [none]
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: Aurora ja tem canal proprio; substituir por adaptador interno com allowlist de chat_id e sem imprimir
+      token.
+  status: needs_adaptation
+- id: sq-skill-blotato
+  name: Blotato
+  kind: skill
+  source:
+    group: squads100
+    path: skills/blotato
+    canonical: true
+  role: Publicar/agendar posts multi-rede (IG, LinkedIn, X, TikTok, YouTube) e subir midia.
+  inputs: [texto, midia, agenda]
+  outputs: [posts agendados/publicados, status]
+  risk:
+    level: high
+    notes: 'ALTO: publicacao multi-rede; chave de API; servico de terceiros pago'
+  permissions:
+    tools: [none]
+    network: write
+    filesystem: none
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: Dependencia de SaaS externo; opcional e desabilitado por padrao.; opcional e desabilitado por padrao
+  status: needs_adaptation
+- id: sq-skill-apify
+  name: Apify
+  kind: skill
+  source:
+    group: squads100
+    path: skills/apify
+    canonical: true
+  role: Scraping/automacao web via Actors da Apify Store.
+  inputs: [Actor, parametros]
+  outputs: [dados extraidos]
+  risk:
+    level: medium
+    notes: ToS/legalidade do scraping; custo por execucao; token Apify
+  permissions:
+    tools: [none]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Exigir allowlist de dominios e orcamento por run.
+  status: needs_adaptation
+- id: sq-skill-canva
+  name: Canva
+  kind: skill
+  source:
+    group: squads100
+    path: skills/canva
+    canonical: true
+  role: Criar/buscar/autofill/exportar designs Canva.
+  inputs: [template, dados de marca]
+  outputs: [designs exportados]
+  risk:
+    level: medium
+    notes: escrita na conta Canva; assets de marca
+  permissions:
+    tools: [mcp]
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: false
+    notes: Ja ha MCP Canva disponivel no ambiente do dono; apenas mapear.; ja ha MCP de design disponivel no ambiente
+      do dono; apenas mapear
+  status: ready
+- id: sq-skill-image-creator
+  name: Image Creator (HTML->PNG)
+  kind: skill
+  source:
+    group: squads100
+    path: skills/image-creator
+    canonical: true
+  role: Renderiza HTML/CSS em imagem via Playwright headless (motor generico).
+  inputs: [HTML completo, viewport]
+  outputs: [PNG]
+  risk:
+    level: medium
+    notes: HTML arbitrario executando JS/rede no headless
+  permissions:
+    tools: [Write, gh, browser]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Rodar em sandbox sem rede; depende do playwright do backend (flag desligada por padrao).
+  status: needs_adaptation
+- id: sq-skill-image-generator
+  name: Image Generator (OpenRouter)
+  kind: skill
+  source:
+    group: squads100
+    path: skills/image-generator
+    canonical: true
+  role: Gera imagens via OpenRouter (modo test barato / production), com imagens de referencia.
+  inputs: [prompt, refs, modo]
+  outputs: [imagem em disco]
+  risk:
+    level: medium
+    notes: custo; chave OpenRouter; conteudo gerado
+  permissions:
+    tools: [Write]
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Aurora ja roteia LLM por backend/app/services/llm.py; passar por ele em vez de chamar direto.
+  status: needs_adaptation
+- id: sq-skill-image-fetcher
+  name: Image Fetcher
+  kind: skill
+  source:
+    group: squads100
+    path: skills/image-fetcher
+    canonical: true
+  role: Obtem assets visuais (busca web, screenshots de sites, arquivos do usuario) e organiza referencias.
+  inputs: [consulta, URLs]
+  outputs: [assets em pasta de referencia]
+  risk:
+    level: low
+    notes: direitos de imagem; rede aberta
+  permissions:
+    tools: [Write, gh, browser]
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Allowlist de dominios.
+  status: needs_adaptation
+- id: sq-skill-espionar-concorrente
+  name: Espionar Concorrente Full
+  kind: skill
+  source:
+    group: squads100
+    path: skills/espionar-concorrente-full
+    canonical: true
+  role: Scraping da Facebook Ads Library + download de midia + transcricao Gemini + relatorio HTML.
+  inputs: [concorrente/URL]
+  outputs: [relatorio HTML, midias]
+  risk:
+    level: medium
+    notes: executa script Python com playwright/httpx; chave Gemini; ToS
+  permissions:
+    tools: [Write, gh, browser]
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'Skill do tipo script (execucao de codigo); revisar main.py antes de habilitar.; skill tipo script: revisar
+      o codigo antes de habilitar'
+  status: needs_adaptation
+- id: sq-skill-opensquad-skill-creator
+  name: Opensquad Skill Creator
+  kind: skill
+  source:
+    group: squads100
+    path: skills/opensquad-skill-creator
+    canonical: true
+  role: Cria/melhora/avalia skills Opensquad (inclui agents, eval-viewer, scripts).
+  inputs: [descricao da skill]
+  outputs: [novos SKILL.md]
+  risk:
+    level: low
+    notes: escrita de skills que executam codigo
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: Meta-ferramenta; fora do catalogo operacional (similar ao skill-creator ja existente).; meta-ferramenta
+      de desenvolvimento; fora do catalogo operacional
+  status: out_of_scope
+- id: sq-skill-opensquad-agent-creator
+  name: Best-Practice Creator
+  kind: skill
+  source:
+    group: squads100
+    path: skills/opensquad-agent-creator
+    canonical: true
+  role: Guia criacao/manutencao de arquivos best-practice (formato, referencias, catalogo).
+  inputs: [best-practice]
+  outputs: [arquivo validado]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: Nome da pasta diverge do nome interno (ambiguidade).; meta-ferramenta de desenvolvimento; nome da pasta
+      diverge do nome interno
+  status: out_of_scope
+- id: sq-skillset-ads-estrategia
+  name: Pacote ads-* (14 skills)
+  kind: skill
+  source:
+    group: squads100
+    path: _opensquad/_investigations
+    canonical: true
+  role: Skills de analise/estrategia de ads (auditoria, copy, hooks, keywords, landing, teste, video, relatorio
+    PDF).
+  inputs: [URL/briefing]
+  outputs: [analises e relatorios]
+  risk:
+    level: low
+    notes: baixo; leitura/planejamento
+  permissions:
+    tools: [Read]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Conferir localizacao exata (apareceram so como listagem; ver lacunas).; lote de 15 skills de analise
+      de ads (inferido, confirmar localizacao canonica)
+  status: needs_adaptation
+- id: sq-runtime-core
+  name: Opensquad core (runner de pipeline)
+  kind: module
+  source:
+    group: squads100
+    path: _opensquad/core
+    canonical: true
+  role: Motor declarativo que executa squads por steps com checkpoints, filas de perguntas (queue/) e best-practices
+    por formato.
+  inputs: [squad.yaml, pipeline steps, respostas do usuario em queue/answers]
+  outputs: [state.json, queue/logs, output/]
+  risk:
+    level: medium
+    notes: logs em queue/ podem conter conteudo do usuario; execucao de skills tipo script
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'Aurora provavelmente reimplementa o contrato (squad.yaml/steps/checkpoints) em vez de rodar Opensquad.;
+      referencia de arquitetura: Aurora reimplementa o contrato (squad/steps/checkpoints), nao executa o runtime'
+  status: needs_adaptation
+- id: sq-tool-router
+  name: Squads100 Router
+  kind: module
+  source:
+    group: squads100
+    path: scripts/squads100_router.py
+    canonical: true
+  role: 'Adaptador local que cataloga squads (com prioridades: conteudo-ia-<canal>, google-ads-manager, meta-ads-analyst
+    = Alta) e cria pastas de run controladas para Hermes/Telegram; nao executa nem publica.'
+  inputs: [pedido em linguagem natural, id do squad]
+  outputs: [catalogo, run folder, briefing]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: Modelo direto para o roteador da Aurora (prioridade + run controlado).; modelo direto para o roteador
+      da Aurora (prioridade + run controlado)
+  status: ready
+- id: sq-tool-delivery
+  name: Squads100 Delivery (checkpoints)
+  kind: module
+  source:
+    group: squads100
+    path: scripts/squads100_delivery.py
+    canonical: true
+  role: Prepara e envia artefatos versionados para revisao humana (hash, lock, zip); nao publica/agenda.
+  inputs: [artefatos de run]
+  outputs: [pacote de checkpoint entregue ao Telegram]
+  risk:
+    level: medium
+    notes: envio de arquivos pelo Telegram (vazamento); permissoes de arquivo
+  permissions:
+    tools: [Write]
+    network: write
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: Trocar transporte Telegram pelo canal Aurora.
+  status: needs_adaptation
+- id: sq-integration-meta-publisher
+  name: Meta Publisher MCP
+  kind: integration
+  source:
+    group: squads100
+    path: integrations/meta-publisher-mcp
+    canonical: true
+  role: MCP privado p/ preparar e publicar controladamente em Instagram/Pagina FB via Graph API (prepare -> gate humano externo
+    -> publish_approved; sem tool de auto-aprovacao).
+  inputs:
+  - conteudo
+  - URL HTTPS publica de midia
+  - imagens locais
+  - legenda
+  outputs:
+  - fingerprint
+  - recibo confirmed/uncertain
+  - publicacao
+  - post publicado
+  - permalink
+  risk:
+    level: high
+    notes: publicacao real quando META_PUBLISH_ENABLED=true; tokens Meta
+  permissions:
+    tools:
+    - none
+    - Read
+    network: write
+    filesystem: read
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: false
+    notes: Ja tem gate e idempotencia; melhor padrao de seguranca do repo - adotar como unico caminho de publicacao.; ja possui
+      gate e idempotencia; publish desligado por padrao; adotar como unico caminho de publicacao
+  status: ready
+  merged_from:
+  - id: sq-skill-instagram-publisher
+    source:
+      group: squads100
+      path: skills/instagram-publisher
+      canonical: false
+- id: sq-mcp-github-script
+  name: scripts/mcp/github.sh
+  kind: integration
+  source:
+    group: squads100
+    path: scripts/mcp/github.sh
+    canonical: true
+  role: Launcher de MCP GitHub (conteudo nao lido por conter potencial de token).
+  inputs: [env]
+  outputs: [servidor MCP]
+  risk:
+    level: medium
+    notes: token GitHub
+  permissions:
+    tools: [none]
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: false
+    notes: Nao inspecionado por seguranca.; nao inspecionado por conter potencial de token; nao incluir sem revisao
+  status: out_of_scope
+- id: sq-dashboard-office
+  name: Opensquad Dashboard (React/Vite, escritorio virtual)
+  kind: dashboard
+  source:
+    group: squads100
+    path: dashboard
+    canonical: true
+  role: UI React/Vite mostrando squads/agentes como escritorio animado (game/office) com estado ao vivo.
+  inputs: [estado dos squads, active-runs]
+  outputs: [visualizacao]
+  risk:
+    level: low
+    notes: baixo; assets e dependencias npm
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'Fonte de inspiracao para o painel Aurora; stack difere (Aurora usa React18+Tailwind+Framer) - reaproveitar
+      conceito, nao codigo.; fonte de inspiracao para o painel Aurora (stack diferente): reaproveitar conceito,
+      nao codigo'
+  status: needs_adaptation
+- id: sq-dashboard-static-server
+  name: Dashboard estatico + serve.js
+  kind: dashboard
+  source:
+    group: squads100
+    path: dashboard-static
+    canonical: true
+  role: Gera HTML estatico por squad e serve artefatos (porta 3737) com roteamento; consegue spawn de processos
+    e le queue/active-runs.
+  inputs: [squads/, queue/]
+  outputs: [HTML, artefatos servidos]
+  risk:
+    level: medium
+    notes: servidor HTTP com spawn/spawnSync (possivel execucao); acesso a arquivos de run
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: Nao embutir serve.js; se usado, bind em 127.0.0.1 e sem spawn.; nao embutir (spawn de processos); se
+      usado, bind em loopback e sem spawn
+  status: out_of_scope
+- id: sq-animador-cinematic
+  name: Cinematic Site Components
+  kind: module
+  source:
+    group: squads100
+    path: cinematic-site-components
+    canonical: true
+  role: Pasta de animadores/componentes cinematicos.
+  inputs: [pedido do usuario]
+  outputs: [texto/relatorio]
+  risk:
+    level: low
+    notes: sem risco relevante declarado
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: false
+    notes: Pasta VAZIA no Hermes; nada a catalogar.; pasta vazia na origem; nada a catalogar
+  status: out_of_scope

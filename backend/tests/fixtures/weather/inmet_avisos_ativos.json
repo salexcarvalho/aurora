@@ -1,0 +1,163 @@
+{
+ "hoje": [
+  {
+   "id": 56392,
+   "id_aviso": 28692,
+   "id_sequencia": 1,
+   "id_condicao_severa": 38,
+   "id_icone": 152,
+   "id_usuario": 102,
+   "codigo": "urn:oid:2.49.0.0.76.0.2026.28692.1",
+   "referencia": null,
+   "data_inicio": "2026-11-13T00:00:00.000Z",
+   "hora_inicio": "09:08",
+   "data_fim": "2026-11-13T00:00:00.000Z",
+   "hora_fim": "23:59",
+   "poligono": "{\"type\":\"Polygon\",\"coordinates\":[[[-47.0,-23.2],[-46.2,-23.2],[-46.2,-23.9],[-47.0,-23.9],[-47.0,-23.2]]]}",
+   "municipios": "Abadia de Goiás - GO (5200050),Abadia dos Dourados - MG (3100104),Abadiânia - GO (5200100),Abaeté - MG (3100203),São Paulo - SP (3550308)",
+   "microrregioes": "Goiânia,Patrocínio,Entorno de Brasília,Três Marias,Cornélio Procópio,Manhuaçu,Mi",
+   "mesorregioes": "Centro Goiano,Triângulo Mineiro/Alto Paranaíba,Leste Goiano,Central Mineira,Nort",
+   "estados": "Goiás,Minas Gerais,Paraná,Tocantins,Acre,São Paulo,Espírito Santo,Pará,Mato Grosso,Mato Grosso do Sul,Bahia,Rondônia,Maranhão,Amazonas,Rio de Janeiro,Piauí,Distrito Federal,Santa Catarina",
+   "regioes": "Centro-Oeste,Sudeste,Sul,Norte,Nordeste",
+   "geocodes": "5200050,3100104,5200100,3100203,3550308",
+   "alterado": false,
+   "encerrado": false,
+   "created_at": "2026-11-13T00:00:00.000Z",
+   "updated_at": "2026-11-13T00:00:00.000Z",
+   "inicio": "2026-11-13 09:08",
+   "fim": "2026-11-13 23:59",
+   "descricao": "Tempestade",
+   "aviso_cor": "#FFFE00",
+   "id_severidade": 6,
+   "severidade": "Perigo Potencial",
+   "riscos": [
+    "Chuva entre 20 e 30 mm/h ou até 50 mm/dia, ventos intensos (40-60 km/h), e queda de granizo. Baixo risco de corte de energia elétrica, estragos em plantações, queda de galhos de árvores e de alagamentos."
+   ],
+   "instrucoes": [
+    "Em caso de rajadas de vento: (não se abrigue debaixo de árvores, pois há leve risco de queda e descargas elétricas e não estacione veículos próximos a torres de transmissão e placas de propaganda). ",
+    "Evite usar aparelhos eletrônicos ligados à tomada. ",
+    "Obtenha mais informações junto à Defesa Civil (telefone 199) e ao Corpo de Bombeiros (telefone 193)."
+   ]
+  },
+  {
+   "id": 56393,
+   "id_aviso": 28693,
+   "id_sequencia": 1,
+   "id_condicao_severa": 23,
+   "id_icone": 140,
+   "id_usuario": 102,
+   "codigo": "urn:oid:2.49.0.0.76.0.2026.28693.1",
+   "referencia": null,
+   "data_inicio": "2026-11-13T00:00:00.000Z",
+   "hora_inicio": "10:00",
+   "data_fim": "2026-11-13T00:00:00.000Z",
+   "hora_fim": "19:00",
+   "poligono": "{\"type\":\"Polygon\",\"coordinates\":[[[-47.0,-23.2],[-46.2,-23.2],[-46.2,-23.9],[-47.0,-23.9],[-47.0,-23.2]]]}",
+   "municipios": "Abaiara - CE (2300101),Abaré - BA (2900207),Acauã - PI (2200053),Acopiara - CE (2300309)",
+   "microrregioes": "Brejo Santo,Paulo Afonso,Alto Médio Canindé,Sertão de Senador Pompeu,Pajeú,Petro",
+   "mesorregioes": "Sul Cearense,Vale São-Franciscano da Bahia,Sudeste Piauiense,Sertões Cearenses,S",
+   "estados": "Ceará,Bahia,Piauí,Pernambuco,Paraíba,Rio Grande do Norte,Maranhão",
+   "regioes": "Nordeste",
+   "geocodes": "2300101,2900207,2200053,2300309",
+   "alterado": false,
+   "encerrado": false,
+   "created_at": "2026-11-13T00:00:00.000Z",
+   "updated_at": "2026-11-13T00:00:00.000Z",
+   "inicio": "2026-11-13 10:00",
+   "fim": "2026-11-13 19:00",
+   "descricao": "Baixa Umidade",
+   "aviso_cor": "#FFFE00",
+   "id_severidade": 6,
+   "severidade": "Perigo Potencial",
+   "riscos": [
+    "Umidade relativa do ar variando entre 30% e 20%. Baixo risco de incêndios florestais e à saúde."
+   ],
+   "instrucoes": [
+    "Beba bastante líquido.  ",
+    "Evite desgaste físico nas horas mais secas. ",
+    "Evite exposição ao sol nas horas mais quentes do dia. ",
+    "Obtenha mais informações junto à Defesa Civil (telefone 199) e ao Corpo de Bombeiros (telefone 193)."
+   ]
+  }
+ ],
+ "futuro": [
+  {
+   "id": 56395,
+   "id_aviso": 28694,
+   "id_sequencia": 1,
+   "id_condicao_severa": 38,
+   "id_icone": 152,
+   "id_usuario": 102,
+   "codigo": "urn:oid:2.49.0.0.76.0.2026.28694.1",
+   "referencia": null,
+   "data_inicio": "2026-11-14T00:00:00.000Z",
+   "hora_inicio": "00:00",
+   "data_fim": "2026-11-14T00:00:00.000Z",
+   "hora_fim": "23:59",
+   "poligono": "{\"type\":\"Polygon\",\"coordinates\":[[[-47.0,-23.2],[-46.2,-23.2],[-46.2,-23.9],[-47.0,-23.9],[-47.0,-23.2]]]}",
+   "municipios": "Abadia de Goiás - GO (5200050),Abadia dos Dourados - MG (3100104),Abadiânia - GO (5200100),Abaeté - MG (3100203)",
+   "microrregioes": "Goiânia,Patrocínio,Entorno de Brasília,Três Marias,Seabra,Paragominas,Manhuaçu,M",
+   "mesorregioes": "Centro Goiano,Triângulo Mineiro/Alto Paranaíba,Leste Goiano,Central Mineira,Cent",
+   "estados": "Goiás,Minas Gerais,Bahia,Pará,Tocantins,Maranhão,Espírito Santo,Mato Grosso,Mato Grosso do Sul,São Paulo,Piauí,Rio de Janeiro,Distrito Federal",
+   "regioes": "Centro-Oeste,Sudeste,Nordeste,Norte",
+   "geocodes": "5200050,3100104,5200100,3100203",
+   "alterado": false,
+   "encerrado": false,
+   "created_at": "2026-11-13T00:00:00.000Z",
+   "updated_at": "2026-11-13T00:00:00.000Z",
+   "inicio": "2026-11-14 00:00",
+   "fim": "2026-11-14 23:59",
+   "descricao": "Tempestade",
+   "aviso_cor": "#FFFE00",
+   "id_severidade": 6,
+   "severidade": "Perigo Potencial",
+   "riscos": [
+    "Chuva entre 20 e 30 mm/h ou até 50 mm/dia, ventos intensos (40-60 km/h), e queda de granizo. Baixo risco de corte de energia elétrica, estragos em plantações, queda de galhos de árvores e de alagamentos."
+   ],
+   "instrucoes": [
+    "Em caso de rajadas de vento: (não se abrigue debaixo de árvores, pois há leve risco de queda e descargas elétricas e não estacione veículos próximos a torres de transmissão e placas de propaganda). ",
+    "Evite usar aparelhos eletrônicos ligados à tomada. ",
+    "Obtenha mais informações junto à Defesa Civil (telefone 199) e ao Corpo de Bombeiros (telefone 193)."
+   ]
+  },
+  {
+   "id": 56399,
+   "id_aviso": 28698,
+   "id_sequencia": 1,
+   "id_condicao_severa": 38,
+   "id_icone": 152,
+   "id_usuario": 102,
+   "codigo": "urn:oid:2.49.0.0.76.0.2026.28698.1",
+   "referencia": null,
+   "data_inicio": "2026-11-15T00:00:00.000Z",
+   "hora_inicio": "00:00",
+   "data_fim": "2026-11-15T00:00:00.000Z",
+   "hora_fim": "23:59",
+   "poligono": "{\"type\":\"Polygon\",\"coordinates\":[[[-47.0,-23.2],[-46.2,-23.2],[-46.2,-23.9],[-47.0,-23.9],[-47.0,-23.2]]]}",
+   "municipios": "Abadia de Goiás - GO (5200050),Abadia dos Dourados - MG (3100104),Abadiânia - GO (5200100),Abaeté - MG (3100203),São Paulo - SP (3550308)",
+   "microrregioes": "Goiânia,Patrocínio,Entorno de Brasília,Três Marias,Brejo Santo,Seabra,Paulo Afon",
+   "mesorregioes": "Centro Goiano,Triângulo Mineiro/Alto Paranaíba,Leste Goiano,Central Mineira,Sul ",
+   "estados": "Goiás,Minas Gerais,Ceará,Bahia,Paraná,Santa Catarina,Pará,Tocantins,Maranhão,Piauí,Mato Grosso,São Paulo,Pernambuco,Espírito Santo,Alagoas,Paraíba,Mato Grosso do Sul,Rio Grande do Sul,Rio de Janeiro,Amazonas,Sergipe,Distrito Federal,Rondônia,Rio Grande do Norte",
+   "regioes": "Centro-Oeste,Sudeste,Nordeste,Sul,Norte",
+   "geocodes": "5200050,3100104,5200100,3100203,3550308",
+   "alterado": false,
+   "encerrado": false,
+   "created_at": "2026-11-13T00:00:00.000Z",
+   "updated_at": "2026-11-13T00:00:00.000Z",
+   "inicio": "2026-11-15 00:00",
+   "fim": "2026-11-15 23:59",
+   "descricao": "Tempestade",
+   "aviso_cor": "#FFFE00",
+   "id_severidade": 6,
+   "severidade": "Perigo Potencial",
+   "riscos": [
+    "Chuva entre 20 e 30 mm/h ou até 50 mm/dia, ventos intensos (40-60 km/h), e queda de granizo. Baixo risco de corte de energia elétrica, estragos em plantações, queda de galhos de árvores e de alagamentos."
+   ],
+   "instrucoes": [
+    "Em caso de rajadas de vento: (não se abrigue debaixo de árvores, pois há leve risco de queda e descargas elétricas e não estacione veículos próximos a torres de transmissão e placas de propaganda). ",
+    "Evite usar aparelhos eletrônicos ligados à tomada. ",
+    "Obtenha mais informações junto à Defesa Civil (telefone 199) e ao Corpo de Bombeiros (telefone 193)."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aurora-catalog/catalog.schema.json",
+  "title": "Manifesto do catalogo Aurora",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "schema_version", "generated_by", "includes", "squads_file", "policies_file"],
+  "properties": {
+    "version": {"type": "integer", "minimum": 1},
+    "schema_version": {"type": "integer", "minimum": 1},
+    "generated_by": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "includes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^(?!/|~|.*\\.\\.)[A-Za-z0-9_./-]+\\.ya?ml$"}},
+    "squads_file": {"type": "string", "pattern": "^(?!/|~|.*\\.\\.)[A-Za-z0-9_./-]+\\.ya?ml$"},
+    "policies_file": {"type": "string", "pattern": "^(?!/|~|.*\\.\\.)[A-Za-z0-9_./-]+\\.ya?ml$"}
+  },
+  "$defs": {
+    "capabilities_file": {
+      "$comment": "formato dos arquivos listados em includes",
+      "type": "object", "additionalProperties": false, "required": ["version", "group", "capabilities"],
+      "properties": {
+        "version": {"const": 1},
+        "group": {"enum": ["orion", "architecture", "qa_squad", "postcraft", "squads100", "corp"]},
+        "capabilities": {"type": "array", "minItems": 1, "items": {"$ref": "capability.schema.json"}}
+      }
+    }
+  }
+}

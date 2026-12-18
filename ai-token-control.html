@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Token Control</title>
+
+<!-- Única dependência externa: Chart.js, só pra desenhar os gráficos. -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+<style>
+  /* ======================================================================
+     TEMA — troque a identidade visual inteira mexendo só aqui.
+     👈 EDITE AQUI: --accent é a cor de destaque do painel inteiro.
+     ====================================================================== */
+  :root{
+    --accent: #6C5CE7;        /* 👈 EDITE AQUI: cor de destaque (botões, barras, links) */
+    --accent-dim: #4b3fb0;
+    --bg: #0e0f1a;             /* fundo da página */
+    --bg2: #161829;            /* fundo de cards/painéis */
+    --bg3: #1f2238;            /* fundo de inputs */
+    --border: #2b2f4a;
+    --text: #eef0fb;
+    --text2: #a6acc9;
+    --text3: #6f759a;
+    --green: #2ecc71;
+    --yellow: #f1c40f;
+    --red: #e74c3c;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    background:var(--bg); color:var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  a{ color: var(--accent); }
+  button{
+    font-family: inherit; cursor:pointer; border:none; border-radius:var(--radius-sm);
+    padding:9px 14px; font-size:.85rem; font-weight:600; background:var(--bg3); color:var(--text);
+    transition: filter .15s ease, transform .1s ease;
+  }
+  button:hover{ filter:brightness(1.15); }
+  button:active{ transform: scale(.98); }
+  button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible{
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  button.primary{ background:var(--accent); color:#fff; }
+  button.danger{ background: rgba(231,76,60,.15); color:#ff9c92; }
+  button.ghost{ background:transparent; border:1px solid var(--border); }
+  button:disabled{ opacity:.45; cursor:not-allowed; }
+
+  input, select, textarea{
+    font-family:inherit; background:var(--bg3); border:1px solid var(--border); color:var(--text);
+    border-radius:var(--radius-sm); padding:8px 10px; font-size:.85rem; width:100%;
+  }
+  label{ display:block; font-size:.72rem; color:var(--text2); margin-bottom:4px; }
+  .field{ margin-bottom:10px; }
+  .row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .row > *{ flex:1; min-width:120px; }
+
+  /* ---------- layout geral ---------- */
+  header.topbar{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    padding:14px 20px; border-bottom:1px solid var(--border);
+    background:var(--bg2); position:sticky; top:0; z-index:20;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.15rem; }
+  .brand .emoji{ font-size:1.5rem; }
+  .brand .name{ background:linear-gradient(90deg,var(--accent),#22d3ee); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  nav.tabs{ display:flex; gap:6px; flex-wrap:wrap; margin-left:auto; }
+  nav.tabs button{ background:transparent; color:var(--text2); border:1px solid transparent; }
+  nav.tabs button.active{ background:rgba(108,92,231,.15); color:var(--text); border-color:var(--accent); }
+  .topbar-actions{ display:flex; gap:8px; }
+
+  main{ max-width:1180px; margin:0 auto; padding:20px; }
+  .tabpanel{ display:none; animation: fadein .25s ease; }
+  .tabpanel.active{ display:block; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .card{
+    background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius);
+    padding:16px; margin-bottom:16px;
+  }
+  .card h2{ margin:0 0 12px; font-size:1rem; }
+  .card h3{ margin:0 0 8px; font-size:.85rem; color:var(--text2); text-transform:uppercase; letter-spacing:.05em; }
+
+  .kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:16px; }
+  .kpi{ background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+  .kpi .label{ font-size:.72rem; color:var(--text3); text-transform:uppercase; letter-spacing:.06em; }
+  .kpi .value{ font-size:1.6rem; font-weight:800; margin-top:6px; }
+  .kpi .sub{ font-size:.75rem; color:var(--text2); margin-top:4px; }
+
+  .progress{ height:10px; border-radius:999px; background:var(--bg3); overflow:hidden; border:1px solid var(--border); }
+  .progress > div{ height:100%; border-radius:999px; transition: width .3s ease, background .3s ease; }
+  .badge{ display:inline-block; padding:2px 9px; border-radius:999px; font-size:.68rem; font-weight:700; }
+  .badge.green{ background:rgba(46,204,113,.18); color:var(--green); }
+  .badge.yellow{ background:rgba(241,196,15,.18); color:var(--yellow); }
+  .badge.red{ background:rgba(231,76,60,.2); color:var(--red); }
+  .badge.gray{ background:rgba(255,255,255,.08); color:var(--text2); }
+
+  .charts-grid{ display:grid; grid-template-columns: 1.4fr 1fr; gap:16px; }
+  .charts-grid .card{ min-height:280px; }
+  @media (max-width: 820px){ .charts-grid{ grid-template-columns:1fr; } }
+
+  table{ width:100%; border-collapse:collapse; font-size:.82rem; }
+  th, td{ padding:8px 10px; text-align:left; border-bottom:1px solid var(--border); }
+  th{ color:var(--text2); cursor:pointer; user-select:none; white-space:nowrap; }
+  th.sorted::after{ content:" ▾"; color:var(--accent); }
+  th.sorted.asc::after{ content:" ▴"; }
+  .table-wrap{ overflow-x:auto; }
+  tr:hover td{ background: rgba(255,255,255,.02); }
+  .empty-state{ text-align:center; padding:40px 16px; color:var(--text2); }
+  .empty-state .big{ font-size:2rem; margin-bottom:8px; }
+
+  .filters{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; }
+  .filters .field{ margin-bottom:0; min-width:140px; }
+
+  .sub-card{ border:1px solid var(--border); border-radius:var(--radius); padding:16px; background:var(--bg2); margin-bottom:14px; }
+  .sub-card .top{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .sub-card .countdown{ font-variant-numeric:tabular-nums; font-weight:700; }
+  .sub-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .sub-actions input{ width:80px; }
+
+  .price-row{ display:grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap:8px; margin-bottom:6px; align-items:center; }
+  @media (max-width:640px){ .price-row{ grid-template-columns:1fr 1fr; } }
+
+  .muted{ color:var(--text3); font-size:.78rem; }
+  .actions-inline{ display:flex; gap:6px; }
+  .actions-inline button{ padding:5px 9px; font-size:.75rem; }
+
+  footer.hint{ text-align:center; color:var(--text3); font-size:.75rem; padding:20px; }
+
+  ::-webkit-scrollbar{ height:8px; width:8px; }
+  ::-webkit-scrollbar-thumb{ background:var(--border); border-radius:999px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="emoji" id="brand-emoji">🤖</span><span class="name" id="brand-name">AI Token Control</span></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="home" class="active">🏠 Início</button>
+    <button data-tab="api">💳 API</button>
+    <button data-tab="subs">📦 Assinaturas</button>
+    <button data-tab="config">⚙️ Config</button>
+  </nav>
+  <div class="topbar-actions">
+    <button class="ghost" id="btn-refresh" title="Recalcular tudo">↻ Atualizar</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============================== HOME ============================== -->
+  <section class="tabpanel active" id="tab-home">
+    <div class="kpis">
+      <div class="kpi"><div class="label">Gasto de API no mês</div><div class="value" id="kpi-api-mes">—</div><div class="sub" id="kpi-api-mes-sub"></div></div>
+      <div class="kpi"><div class="label">Saldo do orçamento</div><div class="value" id="kpi-saldo">—</div><div class="sub" id="kpi-saldo-sub"></div></div>
+      <div class="kpi"><div class="label">Custo total de IA (mês)</div><div class="value" id="kpi-total">—</div><div class="sub">API + assinaturas ativas</div></div>
+      <div class="kpi"><div class="label">Planos perto do limite</div><div class="value" id="kpi-planos-risco">—</div><div class="sub" id="kpi-planos-risco-sub"></div></div>
+    </div>
+    <div class="card">
+      <h2>Atalhos</h2>
+      <div class="row">
+        <button class="primary" data-goto="api">💳 Ver / lançar uso de API</button>
+        <button class="primary" data-goto="subs">📦 Ver assinaturas</button>
+        <button class="ghost" data-goto="config">⚙️ Configurar preços e planos</button>
+      </div>
+    </div>
+    <div class="card" id="home-empty" style="display:none">
+      <div class="empty-state">
+        <div class="big">📭</div>
+        Nenhum dado ainda — adicione uso manualmente na aba <b>API</b>, importe um CSV/JSON, ou carregue dados de exemplo.<br><br>
+        <button class="primary" id="btn-load-demo">Carregar dados de exemplo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== API ============================== -->
+  <section class="tabpanel" id="tab-api">
+    <div class="card">
+      <h2>Orçamento mensal</h2>
+      <div class="row" style="align-items:center">
+        <div style="flex:2">
+          <div class="progress"><div id="budget-bar" style="width:0%"></div></div>
+          <div class="muted" id="budget-text" style="margin-top:6px"></div>
+        </div>
+        <div style="flex:1; text-align:right"><span class="badge gray" id="budget-badge">—</span></div>
+      </div>
+      <div class="muted" id="api-projection" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="api-form-title">Adicionar uso de API</h2>
+      <div class="row">
+        <div class="field"><label>Data</label><input type="date" id="f-date"></div>
+        <div class="field"><label>Projeto</label><input type="text" id="f-project" placeholder="ex.: Aurora"></div>
+        <div class="field"><label>Modelo</label><select id="f-model"></select></div>
+        <div class="field"><label>Tokens de input</label><input type="number" id="f-input" min="0" step="1" placeholder="0"></div>
+        <div class="field"><label>Tokens de output</label><input type="number" id="f-output" min="0" step="1" placeholder="0"></div>
+      </div>
+      <div class="row" style="align-items:center">
+        <div class="muted" id="f-cost-preview">Custo estimado: —</div>
+        <div style="display:flex; gap:8px; justify-content:flex-end">
+          <button class="ghost" id="f-cancel" style="display:none">Cancelar edição</button>
+          <button class="primary" id="f-submit">+ Adicionar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Filtros</h2>
+      <div class="filters">
+        <div class="field">
+          <label>Período</label>
+          <select id="filter-period">
+            <option value="today">Hoje</option>
+            <option value="7d">Últimos 7 dias</option>
+            <option value="30d">Últimos 30 dias</option>
+            <option value="month" selected>Este mês</option>
+            <option value="all">Tudo</option>
+            <option value="custom">Personalizado…</option>
+          </select>
+        </div>
+        <div class="field" id="filter-custom-wrap" style="display:none"><label>De</label><input type="date" id="filter-from"></div>
+        <div class="field" id="filter-custom-wrap2" style="display:none"><label>Até</label><input type="date" id="filter-to"></div>
+        <div class="field"><label>Modelo</label><select id="filter-model"><option value="">Todos</option></select></div>
+        <div class="field"><label>Projeto</label><select id="filter-project"><option value="">Todos</option></select></div>
+        <div class="field"><label>Buscar</label><input type="text" id="filter-search" placeholder="projeto ou modelo…"></div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="card"><h3>Gasto ao longo do tempo</h3><canvas id="chart-line" height="140"></canvas></div>
+      <div class="card"><h3>Participação por projeto</h3><canvas id="chart-donut" height="140"></canvas></div>
+    </div>
+    <div class="card"><h3>Custo por modelo</h3><canvas id="chart-bar" height="90"></canvas></div>
+
+    <div class="card">
+      <div class="row" style="align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0">Uso detalhado</h2>
+        <div style="display:flex; gap:8px; justify-content:flex-end">
+          <button class="ghost" id="btn-export-csv">⬇ Exportar CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="usage-table">
+          <thead><tr>
+            <th data-sort="date">Data</th><th data-sort="project">Projeto</th><th data-sort="model">Modelo</th>
+            <th data-sort="inputTokens">Input</th><th data-sort="outputTokens">Output</th><th data-sort="cost">Custo</th><th>Ações</th>
+          </tr></thead>
+          <tbody id="usage-tbody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="usage-empty" style="display:none">
+        <div class="big">📭</div>Nenhum uso registrado com esse filtro.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== ASSINATURAS ============================== -->
+  <section class="tabpanel" id="tab-subs">
+    <div class="card">
+      <div class="row" style="align-items:center">
+        <p class="muted" style="margin:0">Planos de assinatura (cota do plano, não pago-por-uso). A maioria não expõe API de cota — registre manualmente.</p>
+        <button class="primary" id="btn-add-sub" style="max-width:200px">+ Novo plano</button>
+      </div>
+    </div>
+    <div id="subs-list"></div>
+    <div class="empty-state" id="subs-empty" style="display:none">
+      <div class="big">📭</div>Nenhuma assinatura cadastrada. Clique em "+ Novo plano".
+    </div>
+  </section>
+
+  <!-- ============================== CONFIG ============================== -->
+  <section class="tabpanel" id="tab-config">
+    <div class="card">
+      <h2>Marca</h2>
+      <div class="row">
+        <div class="field"><label>Nome do painel</label><input type="text" id="cfg-brand-name"></div>
+        <div class="field"><label>Emoji do topo</label><input type="text" id="cfg-brand-emoji" maxlength="4"></div>
+        <div class="field"><label>Cor de destaque (accent)</label><input type="color" id="cfg-accent"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Moeda</h2>
+      <div class="row">
+        <div class="field"><label>Moeda de exibição</label>
+          <select id="cfg-currency"><option value="USD">USD (US$)</option><option value="BRL">BRL (R$)</option></select>
+        </div>
+        <div class="field"><label>Cotação USD → BRL</label><input type="number" step="0.01" id="cfg-usdbrl"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Orçamento e alertas (API)</h2>
+      <div class="row">
+        <div class="field"><label>Orçamento mensal (US$)</label><input type="number" step="1" id="cfg-budget"></div>
+        <div class="field"><label>Alertar ao passar de (%)</label><input type="number" step="1" min="1" max="100" id="cfg-alertpct"></div>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+        <input type="checkbox" id="cfg-notify" style="width:auto"> Notificações do navegador quando estourar orçamento/cota
+      </label>
+      <label style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+        <input type="checkbox" id="cfg-autorefresh" style="width:auto"> Auto-atualizar a cada 60s (contagens regressivas e resets)
+      </label>
+    </div>
+
+    <div class="card">
+      <h2>Tabela de preços (US$ por 1.000.000 de tokens)</h2>
+      <p class="muted">👈 EDITE AQUI. Preços mudam com frequência — confira sempre no site do provedor antes de confiar 100%.</p>
+      <div class="price-row" style="font-weight:700; color:var(--text2)"><div>Modelo</div><div>Input /1M</div><div>Output /1M</div><div></div></div>
+      <div id="price-rows"></div>
+      <button class="ghost" id="btn-add-price" style="margin-top:8px">+ Adicionar modelo</button>
+    </div>
+
+    <div class="card">
+      <h2>Dados</h2>
+      <p class="muted">Tudo fica salvo só no seu navegador (localStorage). Exporte de vez em quando pra não perder nada, e pra levar seus dados pra outro computador.</p>
+      <div class="row">
+        <button class="ghost" id="btn-export-json">⬇ Exportar tudo (JSON)</button>
+        <button class="ghost" id="btn-import-json">⬆ Importar tudo (JSON)</button>
+        <button class="ghost" id="btn-import-csv">⬆ Importar uso (CSV)</button>
+        <button class="danger" id="btn-reset-all">🗑 Restaurar padrões de fábrica</button>
+      </div>
+      <input type="file" id="file-json" accept="application/json" style="display:none">
+      <input type="file" id="file-csv" accept=".csv" style="display:none">
+      <div class="field" style="margin-top:14px">
+        <label>Ou cole um JSON de lançamentos de uso (array de objetos {date, project, model, inputTokens, outputTokens})</label>
+        <textarea id="paste-json" rows="4" placeholder='[{"date":"2026-08-01","project":"Aurora","model":"claude-sonnet-4","inputTokens":12000,"outputTokens":3400}]'></textarea>
+        <button class="ghost" id="btn-paste-json" style="margin-top:8px">Importar colado</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Conectar API ao vivo (avançado, opcional)</h2>
+      <p class="muted">
+        Este painel roda 100% no seu navegador. Por segurança, <b>nunca coloque uma chave secreta de API aqui</b> —
+        qualquer pessoa que abrir a página (ou o código-fonte) conseguiria ver e usar sua chave.
+        Pra puxar uso automático de um provedor (OpenAI, Anthropic, OpenRouter, Helicone…), você precisa de um
+        <b>mini backend/proxy</b> que guarda a chave e devolve só os números. Exemplo mínimo em Node/Express:
+      </p>
+      <pre style="background:var(--bg3); padding:12px; border-radius:var(--radius-sm); overflow-x:auto; font-size:.75rem;">// proxy.js — roda no seu computador ou num servidor, NUNCA no navegador
+const express = require("express");
+const app = express();
+app.get("/uso", async (req, res) => {
+  const r = await fetch("https://api.exemplo.com/usage", {
+    headers: { Authorization: `Bearer ${process.env.CHAVE_SECRETA}` } // 👈 chave fica só aqui, no servidor
+  });
+  res.json(await r.json());
+});
+app.listen(3001);</pre>
+      <p class="muted">Depois, o painel chamaria <code>http://localhost:3001/uso</code> (sem chave nenhuma no front-end) e você importaria o resultado colando o JSON acima. Como isso muda por provedor, deixei pronto o "colar JSON" — é o mesmo destino final.</p>
+    </div>
+
+    <div class="card">
+      <h2>Alertas por Telegram (opcional)</h2>
+      <p class="muted">
+        Mesma lógica de segurança: o token do bot <b>nunca</b> entra neste HTML. Rode o
+        <code>telegram-proxy.js</code> incluso (Node 18+, sem instalar nada) na sua máquina:
+      </p>
+      <pre style="background:var(--bg3); padding:12px; border-radius:var(--radius-sm); overflow-x:auto; font-size:.75rem;">TELEGRAM_BOT_TOKEN=seu_token TELEGRAM_CHAT_ID=seu_chat_id node telegram-proxy.js</pre>
+      <p class="muted">Crie o bot com o @BotFather no Telegram; pra achar seu chat_id, mande "oi" pro bot e abra <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code>.</p>
+      <div class="row">
+        <div class="field"><label>URL do proxy</label><input type="text" id="cfg-tg-url"></div>
+        <div class="field"><label>Cooldown entre alertas repetidos (horas)</label><input type="number" min="1" step="1" id="cfg-tg-cooldown"></div>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; margin:6px 0 12px;">
+        <input type="checkbox" id="cfg-tg-enabled" style="width:auto"> Ativar alertas por Telegram
+      </label>
+      <button class="ghost" id="btn-tg-test">📨 Enviar mensagem de teste</button>
+      <span class="muted" id="tg-test-status" style="margin-left:10px"></span>
+    </div>
+  </section>
+
+</main>
+
+<footer class="hint">AI Token Control — seus dados ficam só neste navegador. Nenhuma chave de API é armazenada ou enviada por este painel.</footer>
+
+<script>
+"use strict";
+
+/* ============================================================================
+   1) ESTADO PADRÃO — isto é usado só na primeira vez (ou depois de "restaurar
+   padrões"). Tudo aqui é editável depois pela aba ⚙️ Config, sem mexer no código.
+   ============================================================================ */
+const STORAGE_KEY = "ai_token_control_state_v1";
+
+function defaultState(){
+  return {
+    brand: { name: "AI Token Control", emoji: "🤖", accent: "#6C5CE7" }, // 👈 EDITE AQUI: marca padrão
+    currency: { display: "USD", usdToBrl: 5.40 },                        // 👈 EDITE AQUI: cotação padrão
+    settings: {
+      notify: false,
+      autoRefresh: true,
+      // 👈 EDITE AQUI: alerta via Telegram — precisa do proxy (telegram-proxy.js), nunca chame a API do Telegram direto daqui (o token ficaria exposto).
+      telegram: { enabled: false, proxyUrl: "http://localhost:8787/alert", cooldownHours: 6 }
+    },
+    api: {
+      budgetMonthlyUSD: 200,  // 👈 EDITE AQUI: orçamento mensal padrão em US$
+      alertPct: 80,
+      // preços em US$ por 1.000.000 de tokens — 👈 EDITE AQUI (preços mudam!)
+      priceTable: {
+        "gpt-4o":          { label: "GPT-4o",          input: 2.50,  output: 10.00 },
+        "gpt-4o-mini":     { label: "GPT-4o mini",     input: 0.15,  output: 0.60  },
+        "claude-opus-4":   { label: "Claude Opus 4",   input: 15.00, output: 75.00 },
+        "claude-sonnet-4": { label: "Claude Sonnet 4", input: 3.00,  output: 15.00 },
+        "claude-haiku":    { label: "Claude Haiku",    input: 0.80,  output: 4.00  },
+        // modelos mais novos vistos no histórico local — preço não confirmado, 👈 EDITE AQUI com o valor real da tabela do provedor
+        "claude-opus-5":            { label: "Claude Opus 5 (preço não confirmado)",   input: 0, output: 0 },
+        "claude-sonnet-5":          { label: "Claude Sonnet 5 (preço não confirmado)", input: 0, output: 0 },
+        "claude-haiku-4-5-20251001":{ label: "Claude Haiku 4.5 (preço não confirmado)", input: 0, output: 0 },
+        "gemini-2.5-pro":  { label: "Gemini 2.5 Pro",  input: 1.25,  output: 10.00 },
+        "deepseek-v3":     { label: "DeepSeek V3",     input: 0.27,  output: 1.10  }
+      },
+      usage: [] // começa vazio de propósito — ver botão "carregar dados de exemplo"
+    },
+    subscriptions: [
+      // exemplos de partida — edite ou apague à vontade na aba Assinaturas
+      { id: uid(), name: "Claude Max", unit: "messages", limit: 900, used: 0,
+        resetType: "rolling", resetEveryHours: 5, resetAnchor: new Date().toISOString(),
+        priceMonthlyUSD: 100, alertPct: 80 },
+      { id: uid(), name: "ChatGPT Plus", unit: "messages", limit: 80, used: 0,
+        resetType: "rolling", resetEveryHours: 3, resetAnchor: new Date().toISOString(),
+        priceMonthlyUSD: 20, alertPct: 80 }
+    ]
+  };
+}
+
+let STATE = loadState();
+let editingUsageId = null;
+if(!STATE._telegramLastSent) STATE._telegramLastSent = {};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    // validação mínima pra não quebrar a tela se o JSON salvo estiver corrompido
+    if(!parsed || typeof parsed !== "object" || !parsed.api || !parsed.brand) return defaultState();
+    if(!Array.isArray(parsed.subscriptions)) parsed.subscriptions = [];
+    if(!Array.isArray(parsed.api.usage)) parsed.api.usage = [];
+    if(!parsed.api.priceTable) parsed.api.priceTable = defaultState().api.priceTable;
+    if(!parsed.settings) parsed.settings = { notify:false, autoRefresh:true };
+    if(!parsed.settings.telegram) parsed.settings.telegram = { enabled:false, proxyUrl:"http://localhost:8787/alert", cooldownHours:6 };
+    if(!parsed.currency) parsed.currency = { display:"USD", usdToBrl:5.4 };
+    if(!parsed._telegramLastSent) parsed._telegramLastSent = {};
+    return parsed;
+  }catch(e){
+    console.warn("Estado salvo estava corrompido, usando padrão.", e);
+    return defaultState();
+  }
+}
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+}
+
+/* ============================================================================
+   2) UTILITÁRIOS
+   ============================================================================ */
+function uid(){ return "id-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+
+function escapeHtml(s){
+  return String(s ?? "").replace(/[<>&"']/g, c => ({ "<":"&lt;", ">":"&gt;", "&":"&amp;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+function fmtMoney(usd){
+  if(!isFinite(usd)) usd = 0;
+  const disp = STATE.currency.display;
+  const val = disp === "BRL" ? usd * (STATE.currency.usdToBrl || 0) : usd;
+  const symbol = disp === "BRL" ? "R$" : "US$";
+  return symbol + " " + val.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtNumber(n){ return Number(n||0).toLocaleString("pt-BR"); }
+
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+function daysInMonth(date){ return new Date(date.getFullYear(), date.getMonth()+1, 0).getDate(); }
+
+function fmtCountdown(ms){
+  if(ms <= 0) return "resetando…";
+  const s = Math.floor(ms/1000);
+  const d = Math.floor(s/86400);
+  const h = Math.floor((s%86400)/3600);
+  const m = Math.floor((s%3600)/60);
+  if(d > 0) return `${d}d ${h}h`;
+  if(h > 0) return `${h}h ${m}m`;
+  return `${m}m ${s%60}s`;
+}
+
+const UNIT_LABEL = { messages: "mensagens", requests: "requests", credits: "créditos", tokens: "tokens" };
+
+/* ============================================================================
+   3) CÁLCULOS DE API (pago por uso)
+   ============================================================================ */
+function priceFor(modelKey){
+  return STATE.api.priceTable[modelKey] || { label: modelKey + " (desconhecido)", input: 0, output: 0 };
+}
+
+function costOf(row){
+  const p = priceFor(row.model);
+  return (row.inputTokens/1e6)*p.input + (row.outputTokens/1e6)*p.output;
+}
+
+function isSameMonth(dateStr, ref){
+  const d = new Date(dateStr + "T00:00:00");
+  return d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth();
+}
+
+function usageThisMonth(){
+  const now = new Date();
+  return STATE.api.usage.filter(r => isSameMonth(r.date, now));
+}
+
+function apiCostThisMonth(){
+  return usageThisMonth().reduce((sum, r) => sum + costOf(r), 0);
+}
+
+function apiProjection(){
+  const now = new Date();
+  const gasto = apiCostThisMonth();
+  const diaAtual = now.getDate();
+  const diasNoMes = daysInMonth(now);
+  const diasRestantes = diasNoMes - diaAtual;
+  if(usageThisMonth().length === 0){
+    return { texto: "Sem uso registrado este mês ainda — sem dados pra projetar.", valor: 0 };
+  }
+  const ritmoDiario = gasto / Math.max(1, diaAtual);
+  const projecao = gasto + ritmoDiario * diasRestantes;
+  return {
+    texto: `No ritmo atual, você deve gastar ~${fmtMoney(projecao)} até o fim do mês (orçamento: ${fmtMoney(STATE.api.budgetMonthlyUSD)}).`,
+    valor: projecao
+  };
+}
+
+/* ============================================================================
+   4) CÁLCULOS DE ASSINATURA (cota do plano)
+   ============================================================================ */
+function nextResetDate(sub){
+  const anchor = new Date(sub.resetAnchor);
+  if(sub.resetType === "rolling"){
+    return new Date(anchor.getTime() + (sub.resetEveryHours||1) * 3600 * 1000);
+  }
+  if(sub.resetType === "daily"){
+    return new Date(anchor.getTime() + 24 * 3600 * 1000);
+  }
+  // monthly
+  const next = new Date(anchor);
+  next.setMonth(next.getMonth() + 1);
+  return next;
+}
+
+// Se o tempo já passou do reset (mesmo com a aba fechada por dias), avança
+// o ciclo automaticamente até alcançar "agora", zerando o uso a cada volta.
+function autoResetIfNeeded(sub){
+  let guard = 0;
+  while(nextResetDate(sub).getTime() <= Date.now() && guard < 2000){
+    sub.resetAnchor = nextResetDate(sub).toISOString();
+    sub.used = 0;
+    guard++;
+  }
+}
+
+function subProjection(sub){
+  const anchor = new Date(sub.resetAnchor);
+  const now = new Date();
+  const horasDecorridas = (now - anchor) / 3600000;
+  const horasAteReset = (nextResetDate(sub) - now) / 3600000;
+  if(horasDecorridas < 0.05 || sub.used === 0){
+    return "Sem uso suficiente neste ciclo pra projetar.";
+  }
+  const ritmoPorHora = sub.used / horasDecorridas;
+  if(ritmoPorHora <= 0) return "Sem uso suficiente neste ciclo pra projetar.";
+  const horasParaEsgotar = (sub.limit - sub.used) / ritmoPorHora;
+  if(sub.used >= sub.limit) return "⚠ Cota já esgotada neste ciclo.";
+  if(horasParaEsgotar < horasAteReset){
+    return `⚠ No ritmo atual, a cota deve acabar em ~${fmtCountdown(horasParaEsgotar*3600000)} — antes do reset.`;
+  }
+  return "✅ No ritmo atual, não deve estourar antes do reset.";
+}
+
+function totalMonthlyIACost(){
+  const apiCost = apiCostThisMonth();
+  const subsCost = STATE.subscriptions.reduce((sum, s) => sum + (Number(s.priceMonthlyUSD)||0), 0);
+  return apiCost + subsCost;
+}
+
+/* ============================================================================
+   5) FILTROS (não são salvos — resetam ao recarregar a página)
+   ============================================================================ */
+let filters = { period: "month", from: null, to: null, model: "", project: "", search: "" };
+
+function rowInPeriod(row){
+  const d = new Date(row.date + "T00:00:00");
+  const now = new Date();
+  if(filters.period === "today") return row.date === todayISO();
+  if(filters.period === "7d"){ const from = new Date(now); from.setDate(from.getDate()-7); return d >= from; }
+  if(filters.period === "30d"){ const from = new Date(now); from.setDate(from.getDate()-30); return d >= from; }
+  if(filters.period === "month") return isSameMonth(row.date, now);
+  if(filters.period === "custom"){
+    if(filters.from && d < new Date(filters.from)) return false;
+    if(filters.to && d > new Date(filters.to)) return false;
+    return true;
+  }
+  return true; // "all"
+}
+
+function getFilteredUsage(){
+  return STATE.api.usage.filter(row => {
+    if(!rowInPeriod(row)) return false;
+    if(filters.model && row.model !== filters.model) return false;
+    if(filters.project && row.project !== filters.project) return false;
+    if(filters.search){
+      const q = filters.search.toLowerCase();
+      if(!row.project.toLowerCase().includes(q) && !row.model.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+/* ============================================================================
+   6) RENDERIZAÇÃO
+   ============================================================================ */
+let charts = { line: null, bar: null, donut: null };
+let sortState = { key: "date", dir: "desc" };
+
+function render(){
+  STATE.subscriptions.forEach(autoResetIfNeeded);
+  renderBrand();
+  renderHome();
+  renderApiForm();
+  renderFilters();
+  renderBudget();
+  renderTable();
+  renderCharts();
+  renderSubs();
+  renderConfig();
+  saveState();
+}
+
+function renderBrand(){
+  document.getElementById("brand-emoji").textContent = STATE.brand.emoji || "🤖";
+  document.getElementById("brand-name").textContent = STATE.brand.name || "AI Token Control";
+  document.title = (STATE.brand.name || "AI Token Control");
+  document.documentElement.style.setProperty("--accent", STATE.brand.accent || "#6C5CE7");
+}
+
+function statusColor(pct){
+  if(pct >= (STATE.api.alertPct||80)) return "red";
+  if(pct >= 60) return "yellow";
+  return "green";
+}
+
+function renderHome(){
+  const gasto = apiCostThisMonth();
+  const saldo = STATE.api.budgetMonthlyUSD - gasto;
+  const total = totalMonthlyIACost();
+
+  document.getElementById("kpi-api-mes").textContent = fmtMoney(gasto);
+  document.getElementById("kpi-api-mes-sub").textContent = `de ${fmtMoney(STATE.api.budgetMonthlyUSD)} orçados`;
+
+  document.getElementById("kpi-saldo").textContent = fmtMoney(Math.abs(saldo));
+  document.getElementById("kpi-saldo-sub").textContent = saldo < 0 ? "estourou o orçamento" : "ainda disponível";
+  document.getElementById("kpi-saldo").style.color = saldo < 0 ? "var(--red)" : "var(--text)";
+
+  document.getElementById("kpi-total").textContent = fmtMoney(total);
+
+  const emRisco = STATE.subscriptions.filter(s => {
+    const pct = s.limit > 0 ? (s.used/s.limit*100) : 0;
+    return pct >= (s.alertPct||80) || subProjection(s).startsWith("⚠");
+  });
+  document.getElementById("kpi-planos-risco").textContent = emRisco.length;
+  document.getElementById("kpi-planos-risco-sub").textContent = emRisco.length ? emRisco.map(s=>s.name).join(", ") : "tudo tranquilo";
+
+  const hasAnyData = STATE.api.usage.length > 0 || STATE.subscriptions.length > 0;
+  document.getElementById("home-empty").style.display = hasAnyData ? "none" : "block";
+}
+
+function renderApiForm(){
+  const sel = document.getElementById("f-model");
+  const current = sel.value;
+  sel.innerHTML = Object.entries(STATE.api.priceTable).map(([key,p]) =>
+    `<option value="${escapeHtml(key)}">${escapeHtml(p.label||key)}</option>`).join("");
+  if(current) sel.value = current;
+  if(!document.getElementById("f-date").value) document.getElementById("f-date").value = todayISO();
+  updateCostPreview();
+}
+
+function updateCostPreview(){
+  const model = document.getElementById("f-model").value;
+  const input = Number(document.getElementById("f-input").value)||0;
+  const output = Number(document.getElementById("f-output").value)||0;
+  const cost = costOf({ model, inputTokens: input, outputTokens: output });
+  document.getElementById("f-cost-preview").textContent = "Custo estimado: " + fmtMoney(cost);
+}
+
+function renderFilters(){
+  const models = Object.keys(STATE.api.priceTable);
+  const projects = [...new Set(STATE.api.usage.map(r => r.project))].filter(Boolean).sort();
+
+  const modelSel = document.getElementById("filter-model");
+  modelSel.innerHTML = `<option value="">Todos</option>` + models.map(m =>
+    `<option value="${escapeHtml(m)}">${escapeHtml(STATE.api.priceTable[m].label||m)}</option>`).join("");
+  modelSel.value = filters.model;
+
+  const projSel = document.getElementById("filter-project");
+  projSel.innerHTML = `<option value="">Todos</option>` + projects.map(p =>
+    `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+  projSel.value = filters.project;
+
+  document.getElementById("filter-period").value = filters.period;
+  document.getElementById("filter-custom-wrap").style.display = filters.period === "custom" ? "block" : "none";
+  document.getElementById("filter-custom-wrap2").style.display = filters.period === "custom" ? "block" : "none";
+}
+
+function renderBudget(){
+  const gasto = apiCostThisMonth();
+  const budget = STATE.api.budgetMonthlyUSD || 0;
+  const pct = budget > 0 ? Math.min(999, (gasto/budget)*100) : (gasto > 0 ? 100 : 0);
+  const color = statusColor(pct);
+  const bar = document.getElementById("budget-bar");
+  bar.style.width = Math.min(100, pct) + "%";
+  bar.style.background = `var(--${color})`;
+  document.getElementById("budget-text").textContent =
+    `${fmtMoney(gasto)} de ${fmtMoney(budget)} usados (${pct.toFixed(1)}%)`;
+  const badge = document.getElementById("budget-badge");
+  if(pct >= 100){
+    badge.textContent = "ESTOUROU"; badge.className = "badge red";
+    const msg = `Você já gastou ${fmtMoney(gasto)} de ${fmtMoney(budget)}.`;
+    notifyOnce("budget-over", "Orçamento de API estourado!", msg);
+    sendTelegramAlert("budget-over", "🔴 Orçamento de API estourado!", msg);
+  }
+  else if(pct >= (STATE.api.alertPct||80)){
+    badge.textContent = "atenção"; badge.className = "badge yellow";
+    const msg = `${pct.toFixed(0)}% do orçamento mensal já foi usado.`;
+    notifyOnce("budget-alert", "Orçamento de API quase no limite", msg);
+    sendTelegramAlert("budget-alert", "🟡 Orçamento de API quase no limite", msg);
+  }
+  else{ badge.textContent = "sob controle"; badge.className = "badge green"; }
+  document.getElementById("api-projection").textContent = apiProjection().texto;
+}
+
+function sortedFilteredUsage(){
+  const rows = getFilteredUsage().map(r => ({ ...r, cost: costOf(r) }));
+  rows.sort((a,b) => {
+    let av = a[sortState.key], bv = b[sortState.key];
+    if(typeof av === "string") av = av.toLowerCase();
+    if(typeof bv === "string") bv = bv.toLowerCase();
+    if(av < bv) return sortState.dir === "asc" ? -1 : 1;
+    if(av > bv) return sortState.dir === "asc" ? 1 : -1;
+    return 0;
+  });
+  return rows;
+}
+
+function renderTable(){
+  const rows = sortedFilteredUsage();
+  const tbody = document.getElementById("usage-tbody");
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${escapeHtml(r.date)}</td>
+      <td>${escapeHtml(r.project)}</td>
+      <td>${escapeHtml(priceFor(r.model).label || r.model)}</td>
+      <td>${fmtNumber(r.inputTokens)}</td>
+      <td>${fmtNumber(r.outputTokens)}</td>
+      <td>${fmtMoney(r.cost)}</td>
+      <td class="actions-inline">
+        <button class="ghost" data-edit="${r.id}">✏️</button>
+        <button class="danger" data-del="${r.id}">🗑</button>
+      </td>
+    </tr>`).join("");
+  document.getElementById("usage-empty").style.display = rows.length ? "none" : "block";
+  document.getElementById("usage-table").style.display = rows.length ? "table" : "none";
+
+  document.querySelectorAll("#usage-table th[data-sort]").forEach(th => {
+    th.classList.toggle("sorted", th.dataset.sort === sortState.key);
+    th.classList.toggle("asc", th.dataset.sort === sortState.key && sortState.dir === "asc");
+  });
+}
+
+function renderCharts(){
+  const rows = getFilteredUsage().map(r => ({ ...r, cost: costOf(r) }));
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#6C5CE7";
+
+  // ---- linha: gasto por dia ----
+  const byDate = {};
+  rows.forEach(r => { byDate[r.date] = (byDate[r.date]||0) + r.cost; });
+  const dates = Object.keys(byDate).sort();
+  const lineData = dates.map(d => byDate[d]);
+
+  // ---- barra: custo por modelo ----
+  const byModel = {};
+  rows.forEach(r => { const k = priceFor(r.model).label||r.model; byModel[k] = (byModel[k]||0) + r.cost; });
+  const modelLabels = Object.keys(byModel);
+  const modelData = modelLabels.map(k => byModel[k]);
+
+  // ---- rosca: participação por projeto ----
+  const byProject = {};
+  rows.forEach(r => { byProject[r.project||"(sem projeto)"] = (byProject[r.project||"(sem projeto)"]||0) + r.cost; });
+  const projLabels = Object.keys(byProject);
+  const projData = projLabels.map(k => byProject[k]);
+
+  const palette = ["#6C5CE7","#22d3ee","#f1c40f","#2ecc71","#e74c3c","#a78bfa","#fb7185","#38bdf8"];
+
+  if(charts.line) charts.line.destroy();
+  charts.line = new Chart(document.getElementById("chart-line"), {
+    type:"line",
+    data:{ labels: dates, datasets:[{ label:"Gasto (US$)", data: lineData, borderColor: accent, backgroundColor: accent+"33", tension:.3, fill:true }] },
+    options:{ responsive:true, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
+  });
+
+  if(charts.bar) charts.bar.destroy();
+  charts.bar = new Chart(document.getElementById("chart-bar"), {
+    type:"bar",
+    data:{ labels: modelLabels, datasets:[{ label:"Custo (US$)", data: modelData, backgroundColor: accent }] },
+    options:{ responsive:true, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
+  });
+
+  if(charts.donut) charts.donut.destroy();
+  charts.donut = new Chart(document.getElementById("chart-donut"), {
+    type:"doughnut",
+    data:{ labels: projLabels, datasets:[{ data: projData, backgroundColor: palette }] },
+    options:{ responsive:true, plugins:{ legend:{ position:"bottom", labels:{ color: getComputedStyle(document.body).color } } } }
+  });
+}
+
+function renderSubs(){
+  const list = document.getElementById("subs-list");
+  document.getElementById("subs-empty").style.display = STATE.subscriptions.length ? "none" : "block";
+  list.innerHTML = STATE.subscriptions.map(s => {
+    const pct = s.limit > 0 ? Math.min(999, (s.used/s.limit)*100) : 0;
+    const color = statusColor(pct);
+    const unitLabel = UNIT_LABEL[s.unit] || s.unit;
+    const rest = Math.max(0, s.limit - s.used);
+    const countdown = fmtCountdown(nextResetDate(s) - new Date());
+    if(pct >= 100){
+      const msg = `Você já usou ${s.used} de ${s.limit} ${unitLabel}.`;
+      notifyOnce("sub-over-"+s.id, `Cota de ${s.name} esgotada`, msg);
+      sendTelegramAlert("sub-over-"+s.id, `🔴 Cota de ${s.name} esgotada`, msg);
+    } else if(pct >= (s.alertPct||80)){
+      const msg = `${pct.toFixed(0)}% da cota já foi usada.`;
+      notifyOnce("sub-alert-"+s.id, `Cota de ${s.name} quase no fim`, msg);
+      sendTelegramAlert("sub-alert-"+s.id, `🟡 Cota de ${s.name} quase no fim`, msg);
+    }
+    return `
+    <div class="sub-card" data-sub="${s.id}">
+      <div class="top">
+        <div>
+          <b>${escapeHtml(s.name)}</b>
+          <span class="badge ${color}" style="margin-left:8px">${pct.toFixed(0)}%</span>
+        </div>
+        <div class="countdown muted">reseta em: ${countdown}</div>
+      </div>
+      <div class="progress" style="margin-top:8px"><div style="width:${Math.min(100,pct)}%; background:var(--${color})"></div></div>
+      <div class="muted" style="margin-top:6px">${fmtNumber(s.used)} / ${fmtNumber(s.limit)} ${escapeHtml(unitLabel)} usados · restam ${fmtNumber(rest)}</div>
+      <div class="muted" style="margin-top:4px">${subProjection(s)}</div>
+      <div class="sub-actions">
+        <button data-sub-inc="${s.id}" data-n="1">+1</button>
+        <input type="number" min="1" placeholder="N" id="n-${s.id}">
+        <button data-sub-incn="${s.id}">+N</button>
+        <button class="ghost" data-sub-reset="${s.id}">Resetar ciclo agora</button>
+        <button class="ghost" data-sub-edit="${s.id}">✏️ Editar plano</button>
+        <button class="danger" data-sub-del="${s.id}">🗑 Excluir</button>
+      </div>
+      <div class="sub-edit" id="edit-${s.id}" style="display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
+        <div class="row">
+          <div class="field"><label>Nome</label><input type="text" data-f="name" value="${escapeHtml(s.name)}"></div>
+          <div class="field"><label>Unidade</label>
+            <select data-f="unit">
+              ${Object.keys(UNIT_LABEL).map(u=>`<option value="${u}" ${u===s.unit?"selected":""}>${UNIT_LABEL[u]}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field"><label>Limite por ciclo</label><input type="number" data-f="limit" value="${s.limit}"></div>
+          <div class="field"><label>Usado atual</label><input type="number" data-f="used" value="${s.used}"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Tipo de reset</label>
+            <select data-f="resetType">
+              <option value="rolling" ${s.resetType==="rolling"?"selected":""}>A cada N horas (rolling)</option>
+              <option value="daily" ${s.resetType==="daily"?"selected":""}>Diário</option>
+              <option value="monthly" ${s.resetType==="monthly"?"selected":""}>Mensal</option>
+            </select>
+          </div>
+          <div class="field"><label>N horas (se rolling)</label><input type="number" data-f="resetEveryHours" value="${s.resetEveryHours||5}"></div>
+          <div class="field"><label>Custo fixo mensal (US$, opcional)</label><input type="number" data-f="priceMonthlyUSD" value="${s.priceMonthlyUSD||0}"></div>
+          <div class="field"><label>Alertar em (%)</label><input type="number" data-f="alertPct" value="${s.alertPct||80}"></div>
+        </div>
+        <button class="primary" data-sub-save="${s.id}">Salvar plano</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderConfig(){
+  document.getElementById("cfg-brand-name").value = STATE.brand.name;
+  document.getElementById("cfg-brand-emoji").value = STATE.brand.emoji;
+  document.getElementById("cfg-accent").value = STATE.brand.accent;
+  document.getElementById("cfg-currency").value = STATE.currency.display;
+  document.getElementById("cfg-usdbrl").value = STATE.currency.usdToBrl;
+  document.getElementById("cfg-budget").value = STATE.api.budgetMonthlyUSD;
+  document.getElementById("cfg-alertpct").value = STATE.api.alertPct;
+  document.getElementById("cfg-notify").checked = !!STATE.settings.notify;
+  document.getElementById("cfg-autorefresh").checked = !!STATE.settings.autoRefresh;
+  document.getElementById("cfg-tg-url").value = STATE.settings.telegram.proxyUrl;
+  document.getElementById("cfg-tg-cooldown").value = STATE.settings.telegram.cooldownHours;
+  document.getElementById("cfg-tg-enabled").checked = !!STATE.settings.telegram.enabled;
+
+  const priceRows = document.getElementById("price-rows");
+  priceRows.innerHTML = Object.entries(STATE.api.priceTable).map(([key,p]) => `
+    <div class="price-row" data-price-key="${escapeHtml(key)}">
+      <input type="text" data-pf="label" value="${escapeHtml(p.label||key)}" placeholder="Nome do modelo">
+      <input type="number" step="0.01" data-pf="input" value="${p.input}">
+      <input type="number" step="0.01" data-pf="output" value="${p.output}">
+      <button class="danger" data-price-del="${escapeHtml(key)}">🗑</button>
+    </div>`).join("");
+}
+
+/* ============================================================================
+   7) NOTIFICAÇÕES (opcionais, do navegador)
+   ============================================================================ */
+const notifiedFlags = new Set();
+function notifyOnce(key, title, body){
+  if(!STATE.settings.notify) return;
+  if(notifiedFlags.has(key)) return;
+  notifiedFlags.add(key);
+  if(typeof Notification !== "undefined" && Notification.permission === "granted"){
+    try{ new Notification(title, { body }); }catch(e){ /* navegador sem suporte — ignora silenciosamente */ }
+  }
+}
+
+// Manda alerta pro Telegram via proxy local (nunca fala direto com a API do
+// Telegram — o bot token nunca pode aparecer neste HTML). Com cooldown
+// persistido pra não spammar a cada vez que a página é aberta.
+async function sendTelegramAlert(key, title, body, { skipCooldown = false } = {}){
+  const cfg = STATE.settings.telegram;
+  if(!cfg || !cfg.enabled || !cfg.proxyUrl) return;
+  const lastIso = STATE._telegramLastSent[key];
+  if(!skipCooldown && lastIso){
+    const horasDesde = (Date.now() - new Date(lastIso).getTime()) / 3600000;
+    if(horasDesde < (cfg.cooldownHours || 6)) return;
+  }
+  STATE._telegramLastSent[key] = new Date().toISOString();
+  saveState();
+  try{
+    await fetch(cfg.proxyUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, body })
+    });
+  }catch(e){
+    console.warn("Alerta Telegram falhou (proxy rodando?):", e.message);
+  }
+}
+
+/* ============================================================================
+   8) AÇÕES — API (CRUD de uso)
+   ============================================================================ */
+function submitUsageForm(){
+  const date = document.getElementById("f-date").value || todayISO();
+  const project = document.getElementById("f-project").value.trim() || "(sem projeto)";
+  const model = document.getElementById("f-model").value;
+  const inputTokens = Math.max(0, Number(document.getElementById("f-input").value) || 0);
+  const outputTokens = Math.max(0, Number(document.getElementById("f-output").value) || 0);
+
+  if(!model){ alert("Escolha um modelo (cadastre um em ⚙️ Config se a lista estiver vazia)."); return; }
+
+  if(editingUsageId){
+    const row = STATE.api.usage.find(r => r.id === editingUsageId);
+    if(row) Object.assign(row, { date, project, model, inputTokens, outputTokens });
+    editingUsageId = null;
+    document.getElementById("api-form-title").textContent = "Adicionar uso de API";
+    document.getElementById("f-submit").textContent = "+ Adicionar";
+    document.getElementById("f-cancel").style.display = "none";
+  } else {
+    STATE.api.usage.push({ id: uid(), date, project, model, inputTokens, outputTokens });
+  }
+  document.getElementById("f-project").value = "";
+  document.getElementById("f-input").value = "";
+  document.getElementById("f-output").value = "";
+  render();
+}
+
+function startEditUsage(id){
+  const row = STATE.api.usage.find(r => r.id === id);
+  if(!row) return;
+  editingUsageId = id;
+  document.getElementById("f-date").value = row.date;
+  document.getElementById("f-project").value = row.project;
+  document.getElementById("f-model").value = row.model;
+  document.getElementById("f-input").value = row.inputTokens;
+  document.getElementById("f-output").value = row.outputTokens;
+  document.getElementById("api-form-title").textContent = "Editando lançamento";
+  document.getElementById("f-submit").textContent = "Salvar edição";
+  document.getElementById("f-cancel").style.display = "inline-block";
+  updateCostPreview();
+  document.getElementById("tab-api").scrollIntoView({ behavior:"smooth" });
+}
+
+function deleteUsage(id){
+  if(!confirm("Excluir este lançamento de uso?")) return;
+  STATE.api.usage = STATE.api.usage.filter(r => r.id !== id);
+  render();
+}
+
+/* ============================================================================
+   9) AÇÕES — Assinaturas
+   ============================================================================ */
+function addSubscription(){
+  STATE.subscriptions.push({
+    id: uid(), name: "Novo plano", unit: "messages", limit: 100, used: 0,
+    resetType: "monthly", resetEveryHours: 5, resetAnchor: new Date().toISOString(),
+    priceMonthlyUSD: 0, alertPct: 80
+  });
+  render();
+  requestAnimationFrame(() => document.querySelector(".sub-card:last-child")?.scrollIntoView({behavior:"smooth"}));
+}
+
+function incSub(id, n){
+  const s = STATE.subscriptions.find(s => s.id === id);
+  if(!s) return;
+  s.used = Math.max(0, s.used + n);
+  render();
+}
+
+function resetSub(id){
+  const s = STATE.subscriptions.find(s => s.id === id);
+  if(!s) return;
+  if(!confirm(`Resetar o ciclo de "${s.name}" agora?`)) return;
+  s.used = 0;
+  s.resetAnchor = new Date().toISOString();
+  render();
+}
+
+function deleteSub(id){
+  if(!confirm("Excluir este plano?")) return;
+  STATE.subscriptions = STATE.subscriptions.filter(s => s.id !== id);
+  render();
+}
+
+function saveSubEdit(id){
+  const card = document.querySelector(`.sub-card[data-sub="${id}"]`);
+  const s = STATE.subscriptions.find(s => s.id === id);
+  if(!card || !s) return;
+  card.querySelectorAll("[data-f]").forEach(el => {
+    const field = el.dataset.f;
+    const numeric = ["limit","used","resetEveryHours","priceMonthlyUSD","alertPct"].includes(field);
+    s[field] = numeric ? Number(el.value)||0 : el.value;
+  });
+  render();
+}
+
+/* ============================================================================
+   10) AÇÕES — Config (preços, marca, moeda, import/export)
+   ============================================================================ */
+function addPriceRow(){
+  let key = prompt("Identificador do modelo (sem espaços, ex.: llama-4):");
+  if(!key) return;
+  key = key.trim().toLowerCase().replace(/\s+/g,"-");
+  if(STATE.api.priceTable[key]){ alert("Esse identificador já existe."); return; }
+  STATE.api.priceTable[key] = { label: key, input: 0, output: 0 };
+  render();
+}
+
+function savePriceRows(){
+  document.querySelectorAll("#price-rows .price-row").forEach(row => {
+    const key = row.dataset.priceKey;
+    const label = row.querySelector('[data-pf="label"]').value.trim() || key;
+    const input = Number(row.querySelector('[data-pf="input"]').value) || 0;
+    const output = Number(row.querySelector('[data-pf="output"]').value) || 0;
+    STATE.api.priceTable[key] = { label, input, output };
+  });
+  render();
+}
+
+function deletePriceRow(key){
+  if(!confirm("Remover este modelo da tabela de preços? Lançamentos antigos com esse modelo ficam com custo zerado.")) return;
+  delete STATE.api.priceTable[key];
+  render();
+}
+
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(STATE, null, 2)], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ai-token-control-${todayISO()}.json`;
+  a.click();
+}
+
+function importJSONFile(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const parsed = JSON.parse(reader.result);
+      if(!parsed.api || !parsed.brand) throw new Error("formato inesperado");
+      STATE = parsed;
+      if(!Array.isArray(STATE.subscriptions)) STATE.subscriptions = [];
+      render();
+      alert("Importado com sucesso!");
+    }catch(e){
+      alert("Não consegui ler esse arquivo — confira se é um JSON exportado por este painel.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function exportCSV(){
+  const rows = sortedFilteredUsage();
+  const header = ["date","project","model","inputTokens","outputTokens","cost_usd"];
+  const lines = [header.join(",")];
+  rows.forEach(r => {
+    lines.push([r.date, csvEscape(r.project), csvEscape(r.model), r.inputTokens, r.outputTokens, r.cost.toFixed(4)].join(","));
+  });
+  const blob = new Blob([lines.join("\n")], { type:"text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `uso-api-${todayISO()}.csv`;
+  a.click();
+}
+function csvEscape(v){
+  v = String(v ?? "");
+  return /[",\n]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v;
+}
+
+function importCSVFile(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    const lines = String(reader.result).split(/\r?\n/).filter(Boolean);
+    if(lines.length < 2){ alert("CSV vazio."); return; }
+    const header = lines[0].split(",").map(h => h.trim());
+    let added = 0, skipped = 0;
+    for(let i=1;i<lines.length;i++){
+      const cols = lines[i].split(",");
+      const obj = {};
+      header.forEach((h,idx) => obj[h] = (cols[idx]||"").trim());
+      if(!obj.date || !obj.model){ skipped++; continue; }
+      STATE.api.usage.push({
+        id: uid(), date: obj.date, project: obj.project || "(sem projeto)", model: obj.model,
+        inputTokens: Number(obj.inputTokens)||0, outputTokens: Number(obj.outputTokens)||0
+      });
+      added++;
+    }
+    render();
+    alert(`Importação concluída: ${added} linhas adicionadas, ${skipped} ignoradas por dado incompleto.`);
+  };
+  reader.readAsText(file);
+}
+
+function importPastedJSON(){
+  const raw = document.getElementById("paste-json").value.trim();
+  if(!raw){ alert("Cole um JSON primeiro."); return; }
+  try{
+    const arr = JSON.parse(raw);
+    if(!Array.isArray(arr)) throw new Error("não é um array");
+    let added = 0;
+    arr.forEach(item => {
+      if(!item.date || !item.model) return;
+      STATE.api.usage.push({
+        id: uid(), date: item.date, project: item.project || "(sem projeto)", model: item.model,
+        inputTokens: Number(item.inputTokens)||0, outputTokens: Number(item.outputTokens)||0
+      });
+      added++;
+    });
+    document.getElementById("paste-json").value = "";
+    render();
+    alert(`${added} lançamentos importados.`);
+  }catch(e){
+    alert("JSON inválido. Confira o formato do exemplo no placeholder do campo.");
+  }
+}
+
+function loadDemoData(){
+  const models = Object.keys(STATE.api.priceTable);
+  if(!models.length) return;
+  const projects = ["Aurora","Landing Page","Cliente X"];
+  const now = new Date();
+  for(let i=0;i<18;i++){
+    const d = new Date(now); d.setDate(d.getDate() - i);
+    STATE.api.usage.push({
+      id: uid(), date: d.toISOString().slice(0,10),
+      project: projects[i % projects.length],
+      model: models[i % models.length],
+      inputTokens: 5000 + Math.round(Math.random()*40000),
+      outputTokens: 1000 + Math.round(Math.random()*15000)
+    });
+  }
+  render();
+}
+
+function resetFactory(){
+  if(!confirm("Isso apaga TODOS os dados salvos neste navegador e volta ao padrão de fábrica. Continuar?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  STATE = defaultState();
+  render();
+}
+
+/* ============================================================================
+   11) EVENTOS
+   ============================================================================ */
+document.getElementById("tabs").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-tab]");
+  if(!btn) return;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b === btn));
+  document.querySelectorAll(".tabpanel").forEach(p => p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab));
+});
+document.querySelectorAll("[data-goto]").forEach(btn => {
+  btn.addEventListener("click", () => document.querySelector(`#tabs button[data-tab="${btn.dataset.goto}"]`).click());
+});
+
+document.getElementById("btn-refresh").addEventListener("click", render);
+document.getElementById("btn-load-demo").addEventListener("click", loadDemoData);
+
+// --- form de uso ---
+["f-model","f-input","f-output"].forEach(id => document.getElementById(id).addEventListener("input", updateCostPreview));
+document.getElementById("f-submit").addEventListener("click", submitUsageForm);
+document.getElementById("f-cancel").addEventListener("click", () => {
+  editingUsageId = null;
+  document.getElementById("api-form-title").textContent = "Adicionar uso de API";
+  document.getElementById("f-submit").textContent = "+ Adicionar";
+  document.getElementById("f-cancel").style.display = "none";
+});
+
+// --- filtros ---
+document.getElementById("filter-period").addEventListener("change", e => { filters.period = e.target.value; renderFilters(); renderTable(); renderCharts(); });
+document.getElementById("filter-from").addEventListener("change", e => { filters.from = e.target.value; renderTable(); renderCharts(); });
+document.getElementById("filter-to").addEventListener("change", e => { filters.to = e.target.value; renderTable(); renderCharts(); });
+document.getElementById("filter-model").addEventListener("change", e => { filters.model = e.target.value; renderTable(); renderCharts(); });
+document.getElementById("filter-project").addEventListener("change", e => { filters.project = e.target.value; renderTable(); renderCharts(); });
+document.getElementById("filter-search").addEventListener("input", e => { filters.search = e.target.value; renderTable(); renderCharts(); });
+
+// --- tabela: ordenação e ações ---
+document.getElementById("usage-table").addEventListener("click", e => {
+  const th = e.target.closest("th[data-sort]");
+  if(th){
+    const key = th.dataset.sort;
+    sortState.dir = (sortState.key === key && sortState.dir === "desc") ? "asc" : "desc";
+    sortState.key = key;
+    renderTable();
+    return;
+  }
+  const editBtn = e.target.closest("[data-edit]");
+  if(editBtn) startEditUsage(editBtn.dataset.edit);
+  const delBtn = e.target.closest("[data-del]");
+  if(delBtn) deleteUsage(delBtn.dataset.del);
+});
+document.getElementById("btn-export-csv").addEventListener("click", exportCSV);
+
+// --- assinaturas ---
+document.getElementById("btn-add-sub").addEventListener("click", addSubscription);
+document.getElementById("subs-list").addEventListener("click", e => {
+  const inc = e.target.closest("[data-sub-inc]"); if(inc) return incSub(inc.dataset.subInc, Number(inc.dataset.n));
+  const incN = e.target.closest("[data-sub-incn]");
+  if(incN){ const input = document.getElementById("n-"+incN.dataset.subIncn); const n = Number(input.value)||0; if(n>0) incSub(incN.dataset.subIncn, n); return; }
+  const reset = e.target.closest("[data-sub-reset]"); if(reset) return resetSub(reset.dataset.subReset);
+  const del = e.target.closest("[data-sub-del]"); if(del) return deleteSub(del.dataset.subDel);
+  const edit = e.target.closest("[data-sub-edit]");
+  if(edit){ const box = document.getElementById("edit-"+edit.dataset.subEdit); box.style.display = box.style.display === "none" ? "block" : "none"; return; }
+  const save = e.target.closest("[data-sub-save]"); if(save) return saveSubEdit(save.dataset.subSave);
+});
+
+// --- config: marca/moeda/orçamento ---
+function bindConfigInput(id, path, numeric){
+  document.getElementById(id).addEventListener("change", e => {
+    const val = numeric ? Number(e.target.value)||0 : e.target.value;
+    const keys = path.split(".");
+    let obj = STATE; for(let i=0;i<keys.length-1;i++) obj = obj[keys[i]];
+    obj[keys[keys.length-1]] = val;
+    render();
+  });
+}
+bindConfigInput("cfg-brand-name", "brand.name", false);
+bindConfigInput("cfg-brand-emoji", "brand.emoji", false);
+bindConfigInput("cfg-accent", "brand.accent", false);
+bindConfigInput("cfg-currency", "currency.display", false);
+bindConfigInput("cfg-usdbrl", "currency.usdToBrl", true);
+bindConfigInput("cfg-budget", "api.budgetMonthlyUSD", true);
+bindConfigInput("cfg-alertpct", "api.alertPct", true);
+
+document.getElementById("cfg-notify").addEventListener("change", e => {
+  STATE.settings.notify = e.target.checked;
+  if(e.target.checked && typeof Notification !== "undefined" && Notification.permission === "default"){
+    Notification.requestPermission();
+  }
+  render();
+});
+document.getElementById("cfg-autorefresh").addEventListener("change", e => { STATE.settings.autoRefresh = e.target.checked; saveState(); });
+
+// --- alertas Telegram ---
+document.getElementById("cfg-tg-url").addEventListener("change", e => { STATE.settings.telegram.proxyUrl = e.target.value.trim(); saveState(); });
+document.getElementById("cfg-tg-cooldown").addEventListener("change", e => { STATE.settings.telegram.cooldownHours = Number(e.target.value)||6; saveState(); });
+document.getElementById("cfg-tg-enabled").addEventListener("change", e => { STATE.settings.telegram.enabled = e.target.checked; saveState(); });
+document.getElementById("btn-tg-test").addEventListener("click", async () => {
+  const status = document.getElementById("tg-test-status");
+  if(!STATE.settings.telegram.proxyUrl){ status.textContent = "Preencha a URL do proxy primeiro."; return; }
+  status.textContent = "Enviando…";
+  try{
+    const res = await fetch(STATE.settings.telegram.proxyUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "🤖 Teste", body: "Se você recebeu isso, o alerta Telegram está funcionando." })
+    });
+    status.textContent = res.ok ? "Enviado! Confira o Telegram." : `Proxy respondeu erro (${res.status}).`;
+  }catch(e){
+    status.textContent = "Falhou — o proxy está rodando? (" + e.message + ")";
+  }
+});
+
+// --- tabela de preços ---
+document.getElementById("btn-add-price").addEventListener("click", addPriceRow);
+document.getElementById("price-rows").addEventListener("change", savePriceRows);
+document.getElementById("price-rows").addEventListener("click", e => {
+  const del = e.target.closest("[data-price-del]");
+  if(del) deletePriceRow(del.dataset.priceDel);
+});
+
+// --- import/export ---
+document.getElementById("btn-export-json").addEventListener("click", exportJSON);
+document.getElementById("btn-import-json").addEventListener("click", () => document.getElementById("file-json").click());
+document.getElementById("file-json").addEventListener("change", e => { if(e.target.files[0]) importJSONFile(e.target.files[0]); e.target.value=""; });
+document.getElementById("btn-import-csv").addEventListener("click", () => document.getElementById("file-csv").click());
+document.getElementById("file-csv").addEventListener("change", e => { if(e.target.files[0]) importCSVFile(e.target.files[0]); e.target.value=""; });
+document.getElementById("btn-paste-json").addEventListener("click", importPastedJSON);
+document.getElementById("btn-reset-all").addEventListener("click", resetFactory);
+
+/* ============================================================================
+   12) RELÓGIOS — contagem regressiva viva + auto-reset periódico
+   ============================================================================ */
+setInterval(() => {
+  // atualiza só o texto das contagens regressivas, sem re-renderizar tudo
+  document.querySelectorAll(".sub-card").forEach(card => {
+    const s = STATE.subscriptions.find(s => s.id === card.dataset.sub);
+    if(!s) return;
+    const el = card.querySelector(".countdown");
+    if(el) el.textContent = "reseta em: " + fmtCountdown(nextResetDate(s) - new Date());
+  });
+}, 1000);
+
+setInterval(() => {
+  const precisaResetar = STATE.subscriptions.some(s => nextResetDate(s) <= new Date());
+  if(precisaResetar || STATE.settings.autoRefresh) render();
+}, 30000);
+
+/* ============================================================================
+   13) INICIALIZAÇÃO
+   ============================================================================ */
+render();
+</script>
+</body>
+</html>

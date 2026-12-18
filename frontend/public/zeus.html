@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZEUS</title>
+<style>
+  :root{
+    --gold:#f5b400;
+    --violet:#8b5cf6;
+    --cyan:#22d3ee;
+    --bg:#05060a;
+    --bg2:#0c0e16;
+    --text:#e8e8f0;
+    --muted:#8a90a6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:100%;height:100%;background:var(--bg);color:var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow-x:hidden;
+  }
+  #boot-screen,#activation-screen{
+    position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at center, #10121c 0%, #05060a 80%);
+    z-index:999;transition:opacity .6s ease;
+    text-align:center;padding:20px;
+  }
+  .brand{
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size:clamp(2.5rem,9vw,6rem);
+    font-weight:800;letter-spacing:.08em;
+    background:linear-gradient(90deg, var(--gold), var(--violet));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand-rule{
+    width:min(70vw,420px);height:2px;margin:18px 0;
+    background:linear-gradient(90deg, transparent, var(--gold), var(--violet), transparent);
+  }
+  .blink{animation:blink 1.2s infinite; letter-spacing:.2em; font-size:.85rem; color:var(--muted);}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+  .version-tag{margin-top:26px;font-size:.7rem;color:var(--muted);letter-spacing:.15em;}
+  #activate-btn{
+    margin-top:34px;padding:14px 38px;font-size:1rem;letter-spacing:.1em;
+    background:transparent;border:1px solid var(--gold);color:var(--gold);
+    border-radius:6px;cursor:pointer;transition:all .25s ease;
+    font-family:inherit;
+  }
+  #activate-btn:hover{background:var(--gold);color:#111;box-shadow:0 0 30px rgba(245,180,0,.5);}
+  .hint{margin-top:14px;font-size:.7rem;color:var(--muted);letter-spacing:.15em;}
+
+  #app{display:none;min-height:100vh;flex-direction:column;align-items:center;padding:18px 14px 40px;}
+  .topbar{
+    width:100%;max-width:960px;display:flex;gap:10px;align-items:center;
+    background:var(--bg2);border:1px solid #1c2030;border-radius:10px;padding:10px 14px;margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .topbar input{
+    flex:1;min-width:180px;background:#0a0c14;border:1px solid #232838;color:var(--text);
+    padding:9px 12px;border-radius:6px;font-size:.85rem;
+  }
+  .topbar button{
+    background:var(--gold);color:#111;border:none;padding:9px 16px;border-radius:6px;
+    font-weight:600;cursor:pointer;font-size:.8rem;
+  }
+  .topbar .status-dot{width:9px;height:9px;border-radius:50%;background:#444;flex:none;}
+  .topbar .status-dot.ok{background:#22c55e;box-shadow:0 0 8px #22c55e;}
+  .gear-btn{
+    background:transparent;border:1px solid #2a2f42;color:var(--text);border-radius:6px;
+    width:36px;height:36px;cursor:pointer;font-size:1.05rem;flex:none;
+  }
+
+  .assistant-name-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .assistant-name{
+    font-family: ui-monospace, monospace;font-weight:800;letter-spacing:.15em;
+    font-size:1.6rem;
+    background:linear-gradient(90deg, var(--gold), var(--violet));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .badge-pill{
+    display:none;align-items:center;gap:4px;background:#3a1420;color:#ffb347;border:1px solid #7a4a1a;
+    font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;
+  }
+
+  .orb-wrap{position:relative;width:220px;height:220px;display:flex;align-items:center;justify-content:center;margin:10px 0 16px;cursor:pointer;}
+  .orb{
+    width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff6d8, var(--gold) 40%, #7a4d00 100%);
+    box-shadow:0 0 40px rgba(245,180,0,.55), inset 0 0 30px rgba(255,255,255,.25);
+    animation:idlePulse 3.2s ease-in-out infinite;
+  }
+  .orb-wrap.listening .orb{animation:listenPulse 1s ease-in-out infinite;}
+  .orb-wrap.thinking .orb{animation:thinkPulse .45s ease-in-out infinite;}
+  .orb-wrap.speaking .orb{animation:speakPulse 1.4s ease-in-out infinite;}
+  @keyframes idlePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+  @keyframes listenPulse{0%,100%{transform:scale(1);box-shadow:0 0 40px rgba(245,180,0,.55);}50%{transform:scale(1.12);box-shadow:0 0 70px rgba(34,211,238,.7);}}
+  @keyframes thinkPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+  @keyframes speakPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+
+  .status-line{font-size:.75rem;color:var(--muted);letter-spacing:.1em;margin-bottom:14px;text-transform:uppercase;}
+  .convo{width:100%;max-width:640px;text-align:center;min-height:60px;margin-bottom:14px;}
+  .convo .you{color:var(--cyan);font-size:.95rem;margin-bottom:6px;}
+  .convo .him{color:var(--gold);font-size:1.02rem;font-weight:500;}
+
+  .controls{display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap;justify-content:center;}
+  .icon-btn{
+    width:46px;height:46px;border-radius:50%;border:1px solid #232838;background:var(--bg2);
+    color:var(--text);cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;
+  }
+  .icon-btn.active{border-color:var(--gold);color:var(--gold);}
+  .text-input-row{display:flex;gap:8px;width:100%;max-width:560px;}
+  .text-input-row input{
+    flex:1;background:var(--bg2);border:1px solid #232838;color:var(--text);
+    padding:11px 14px;border-radius:8px;font-size:.9rem;
+  }
+  .text-input-row button{
+    background:var(--violet);color:#fff;border:none;padding:0 18px;border-radius:8px;cursor:pointer;font-weight:600;
+  }
+
+  .brain-panel{width:100%;max-width:1020px;margin-top:34px;background:var(--bg2);border:1px solid #1c2030;border-radius:14px;padding:16px;}
+  .brain-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px;}
+  .brain-title{font-weight:700;letter-spacing:.05em;}
+  .brain-sub{font-size:.72rem;color:var(--muted);}
+  .brain-header .right{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--muted);}
+  .brain-header button{
+    background:transparent;border:1px solid #2a2f42;color:var(--text);border-radius:6px;
+    width:32px;height:32px;cursor:pointer;font-size:1rem;
+  }
+  .brain-svg-container{width:100%;overflow-x:auto;}
+  .brain-svg-container svg{width:100%;height:auto;display:block;min-width:600px;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px;font-size:.75rem;color:var(--muted);}
+  .legend .item{display:flex;align-items:center;gap:6px;}
+  .legend .dot{width:9px;height:9px;border-radius:50%;}
+  .legend .injected{color:#22c55e;margin-left:auto;}
+
+  .edge-line{stroke-dasharray:9 7;animation:dashmove 1.4s linear infinite;}
+  @keyframes dashmove{to{stroke-dashoffset:-160;}}
+  .core-ring{animation:breathe 2.4s ease-in-out infinite;}
+  .node-ring{animation:breathe 2.8s ease-in-out infinite;}
+  @keyframes breathe{0%,100%{opacity:.25;transform:scale(1);}50%{opacity:.7;transform:scale(1.12);}}
+  .node-label{fill:#c9cbdb;font-size:11px;font-family:inherit;}
+  .node-blink{animation:blinkNode .5s ease-in-out 3;}
+  @keyframes blinkNode{0%,100%{filter:brightness(1);}50%{filter:brightness(2.2);}}
+
+  /* ==== Painéis pessoais (agenda / e-mails / notícias / digest) ==== */
+  .personal-panel{width:100%;max-width:1020px;margin-top:22px;background:var(--bg2);border:1px solid #1c2030;border-radius:14px;padding:16px;}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+  .tab-btn{
+    background:transparent;border:1px solid #232838;color:var(--muted);border-radius:8px;
+    padding:8px 14px;font-size:.8rem;cursor:pointer;font-family:inherit;
+  }
+  .tab-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(245,180,0,.08);}
+  .panel{display:block;}
+  .panel.hidden{display:none;}
+  .empty-note{color:var(--muted);font-size:.82rem;padding:10px 0;}
+
+  .next-event-banner{
+    display:flex;align-items:center;gap:8px;background:rgba(245,180,0,.08);border:1px solid rgba(245,180,0,.35);
+    border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:.85rem;
+  }
+  .next-event-banner .next-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .next-event-banner .countdown{margin-left:auto;color:var(--gold);font-weight:700;font-size:.78rem;}
+  .agenda-day-label{font-size:.72rem;color:var(--muted);letter-spacing:.1em;margin:14px 0 6px;text-transform:uppercase;}
+  .agenda-event{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:.86rem;border-bottom:1px solid #171a26;}
+  .agenda-event .dot{width:8px;height:8px;border-radius:50%;flex:none;}
+  .agenda-event .ev-time{color:var(--muted);min-width:64px;font-size:.78rem;}
+  .agenda-event .ev-title{flex:1;}
+  .agenda-event .ev-loc{color:var(--muted);font-size:.76rem;}
+
+  .email-section{margin-bottom:16px;}
+  .email-section-title{font-size:.78rem;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-bottom:6px;cursor:default;}
+  .email-section.action .email-section-title{color:var(--gold);}
+  .email-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #171a26;cursor:pointer;}
+  .email-item .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;}
+  .email-body{flex:1;min-width:0;}
+  .email-sender{font-size:.82rem;font-weight:600;}
+  .email-summary{font-size:.8rem;color:#c9cbdb;}
+  .email-snippet{margin-top:6px;font-size:.76rem;color:var(--muted);background:#0a0c14;border-radius:6px;padding:8px;}
+  .email-time{font-size:.72rem;color:var(--muted);white-space:nowrap;}
+  details.email-section summary{list-style:none;}
+  details.email-section summary::-webkit-details-marker{display:none;}
+
+  .news-topic{margin-bottom:16px;}
+  .news-topic-title{font-size:.82rem;font-weight:700;margin-bottom:6px;}
+  .news-item{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #171a26;color:var(--text);text-decoration:none;font-size:.83rem;}
+  .news-item:hover{color:var(--gold);}
+  .news-time{color:var(--muted);font-size:.72rem;white-space:nowrap;}
+
+  .digest-box{white-space:pre-wrap;font-size:.9rem;line-height:1.5;background:#0a0c14;border-radius:8px;padding:14px;margin-bottom:12px;}
+  .digest-actions{display:flex;gap:10px;}
+  .mini-btn{background:var(--violet);color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:600;font-size:.8rem;}
+
+  .editor-overlay,.settings-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:1200;padding:16px;overflow-y:auto;
+  }
+  .editor-box,.settings-box{
+    background:var(--bg2);border:1px solid #232838;border-radius:12px;padding:20px;width:100%;max-width:420px;
+  }
+  .settings-box{max-width:480px;max-height:88vh;overflow-y:auto;}
+  .editor-box h3,.settings-box h3{margin-bottom:12px;font-size:1rem;}
+  .settings-box h4{font-size:.8rem;color:var(--gold);margin:18px 0 8px;letter-spacing:.05em;}
+  .editor-box label,.settings-box label{display:block;font-size:.72rem;color:var(--muted);margin:10px 0 4px;}
+  .editor-box input,.editor-box select,.editor-box textarea,
+  .settings-box input,.settings-box select,.settings-box textarea{
+    width:100%;background:#0a0c14;border:1px solid #232838;color:var(--text);padding:8px 10px;border-radius:6px;font-size:.85rem;font-family:inherit;
+  }
+  .editor-box textarea{min-height:80px;resize:vertical;}
+  .editor-actions{display:flex;justify-content:space-between;margin-top:16px;gap:8px;}
+  .editor-actions button{padding:8px 14px;border-radius:6px;border:none;cursor:pointer;font-weight:600;font-size:.8rem;}
+  .btn-save{background:var(--gold);color:#111;}
+  .btn-del{background:#3a1420;color:#ff8a8a;}
+  .btn-cancel{background:#232838;color:var(--text);}
+  .settings-row{display:flex;align-items:center;gap:8px;margin:8px 0;}
+  .settings-row label{margin:0;flex:1;}
+  .settings-close{position:sticky;top:0;float:right;background:transparent;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;}
+  .news-topic-row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:.82rem;border-bottom:1px solid #171a26;}
+  .news-topic-row .dot{width:8px;height:8px;border-radius:50%;flex:none;}
+  .news-topic-row .rm{margin-left:auto;background:transparent;border:none;color:#ff8a8a;cursor:pointer;font-size:.85rem;}
+  .connect-link{display:inline-block;margin-top:6px;color:var(--cyan);font-size:.8rem;text-decoration:none;}
+  .connect-link:hover{text-decoration:underline;}
+  .login-status{font-size:.76rem;color:var(--muted);margin-top:6px;}
+
+  .error-banner{
+    width:100%;max-width:640px;background:#3a1420;border:1px solid #7a2a3a;color:#ffb3b3;
+    padding:10px 14px;border-radius:8px;font-size:.82rem;margin-bottom:12px;display:none;
+  }
+  @media (max-width:520px){
+    .orb-wrap{width:170px;height:170px;} .orb{width:120px;height:120px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="boot-screen">
+  <div class="brand">ZEUS</div>
+  <div class="brand-rule"></div>
+  <div class="blink">SINCRONIZANDO DADOS...</div>
+  <div class="version-tag">v6.0 · REBUILD</div>
+</div>
+
+<div id="activation-screen" style="display:none;">
+  <div class="brand">ZEUS</div>
+  <button id="activate-btn">► ATIVAR SISTEMA</button>
+  <div class="hint">CLIQUE PARA INICIAR</div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <span class="status-dot" id="key-dot" title="Chave Anthropic"></span>
+    <input id="api-key-input" type="password" placeholder="Cole sua Anthropic API key (console.anthropic.com)">
+    <button id="save-key-btn">SALVAR</button>
+    <span class="status-dot" id="backend-dot" title="Backend Aurora"></span>
+    <button class="gear-btn" id="settings-btn" title="Configurações">⚙</button>
+  </div>
+
+  <div class="error-banner" id="error-banner"></div>
+
+  <div class="assistant-name-row">
+    <div class="assistant-name">ZEUS</div>
+    <span class="badge-pill" id="hud-badge">⚡ 0</span>
+  </div>
+  <div class="orb-wrap" id="orb-wrap"><div class="orb" id="orb"></div></div>
+  <div class="status-line" id="status-line">ocioso</div>
+
+  <div class="convo">
+    <div class="you" id="you-line"></div>
+    <div class="him" id="him-line"></div>
+  </div>
+
+  <div class="controls">
+    <button class="icon-btn" id="mic-btn" title="Microfone">🎙️</button>
+    <button class="icon-btn" id="stop-btn" title="Interromper fala">⏹️</button>
+  </div>
+
+  <div class="text-input-row">
+    <input id="text-input" type="text" placeholder="ou digite e tecle Enter">
+    <button id="send-btn">Enviar</button>
+  </div>
+
+  <div class="personal-panel">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="agenda">🗓 AGENDA</button>
+      <button class="tab-btn" data-tab="emails">📧 E-MAILS</button>
+      <button class="tab-btn" data-tab="noticias">📰 NOTÍCIAS</button>
+      <button class="tab-btn" data-tab="digest">☀️ DIGEST</button>
+    </div>
+    <div class="panel" id="panel-agenda"><div class="empty-note">Faça login em ⚙ para ver sua agenda.</div></div>
+    <div class="panel hidden" id="panel-emails"><div class="empty-note">Faça login em ⚙ para ver seus e-mails.</div></div>
+    <div class="panel hidden" id="panel-noticias"><div class="empty-note">Faça login em ⚙ para ver as notícias.</div></div>
+    <div class="panel hidden" id="panel-digest"><div class="empty-note">Faça login em ⚙ para ver o digest.</div></div>
+  </div>
+
+  <div class="brain-panel">
+    <div class="brain-header">
+      <div>
+        <div class="brain-title">🧠 SECOND BRAIN</div>
+        <div class="brain-sub">contexto vivo injetado nas respostas de Zeus</div>
+      </div>
+      <div class="right">
+        <span id="brain-count">0 notas · 0 áreas</span>
+        <button id="add-note-btn" title="Nova nota">+</button>
+        <button id="reload-btn" title="Recarregar">⟳</button>
+      </div>
+    </div>
+    <div class="brain-svg-container" id="brain-svg-container"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</div>
+
+<div class="editor-overlay" id="editor-overlay">
+  <div class="editor-box">
+    <h3 id="editor-title">Editar nota</h3>
+    <label>Título</label>
+    <input id="edit-title">
+    <label>Área</label>
+    <select id="edit-area"></select>
+    <label>Conteúdo</label>
+    <textarea id="edit-body"></textarea>
+    <div class="editor-actions">
+      <button class="btn-del" id="edit-delete">Excluir</button>
+      <div>
+        <button class="btn-cancel" id="edit-cancel">Cancelar</button>
+        <button class="btn-save" id="edit-save">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="settings-overlay" id="settings-overlay">
+  <div class="settings-box">
+    <button class="settings-close" id="settings-close-btn">✕</button>
+    <h3>⚙ Configurações</h3>
+
+    <h4>Login no Aurora principal</h4>
+    <label>E-mail</label>
+    <input id="settings-login-email" type="email" placeholder="seu@email.com">
+    <label>Senha</label>
+    <input id="settings-login-password" type="password">
+    <div class="editor-actions"><span></span><button class="btn-save" id="settings-login-btn">Entrar</button></div>
+    <div class="login-status" id="settings-login-status">Não autenticado.</div>
+    <a class="connect-link" href="/settings" target="_blank" rel="noopener">Conectar contas Google (Calendar/Gmail) no app principal →</a>
+
+    <h4>Radar de notícias</h4>
+    <div id="settings-news-list"></div>
+    <label>Novo assunto</label>
+    <input id="settings-news-query" placeholder="ex.: inteligência artificial">
+    <label>Cor</label>
+    <input id="settings-news-color" type="color" value="#8b7cff">
+    <div class="editor-actions"><span></span><button class="btn-save" id="settings-news-add-btn">+ Adicionar assunto</button></div>
+
+    <h4>Morning Digest</h4>
+    <label>Cidade (previsão do tempo)</label>
+    <input id="settings-weather-city" placeholder="São Paulo">
+    <div class="settings-row"><label>Disparo automático 1x/dia</label><input type="checkbox" id="settings-digest-auto"></div>
+    <div class="settings-row"><label>Falar em voz alta</label><input type="checkbox" id="settings-digest-speak"></div>
+    <label>Tamanho</label>
+    <select id="settings-digest-length"><option value="short">Curto</option><option value="medium">Médio</option></select>
+    <div class="editor-actions"><span></span><button class="btn-save" id="settings-save-personal-btn">Salvar</button></div>
+
+    <h4>Motor & economia</h4>
+    <label>Nível do cérebro</label>
+    <select id="settings-model-tier">
+      <option value="economico">ECONÔMICO · claude-haiku-4-5</option>
+      <option value="equilibrado">EQUILIBRADO · claude-sonnet-5</option>
+      <option value="maximo">MÁXIMO · claude-opus-4-8</option>
+    </select>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ============ CONFIG ============
+  const CONFIG = {
+    name: "Zeus",
+    address: "Usuário",
+    themeColor: "#f5b400",
+    persona: "sarcastico",
+    // 👈 vários jeitos do reconhecimento de voz "ouvir" errado o nome Zeus
+    // (troca comum por "Deus", que é foneticamente quase igual em pt-BR).
+    wakeWords: ["ei zeus", "e zeus", "oi zeus", "ola zeus", "ei deus", "e deus", "oi deus", "zeus"],
+    voiceGender: "masculina",
+    model: "claude-sonnet-5"
+  };
+
+  const MODEL_TIERS = {
+    economico: "claude-haiku-4-5",
+    equilibrado: "claude-sonnet-5",
+    maximo: "claude-opus-4-8"
+  };
+
+  const AREA = {
+    metas:       { label: "Metas",       color: "#fbbf24" },
+    trabalho:    { label: "Carreira",    color: "#ff5547" },
+    projetos:    { label: "Projetos",    color: "#8b7cff" },
+    financas:    { label: "Finanças",    color: "#f7931a" },
+    aprendizado: { label: "Aprendizado", color: "#2dd4ff" },
+    saude:       { label: "Saúde",       color: "#10b981" },
+    relacoes:    { label: "Relações",    color: "#ec4899" },
+    meta:        { label: "Perfil",      color: "#8a90a6" }
+  };
+
+  const DEFAULT_NOTES = [
+    { id:"perfil",        area:"meta",        title:"Perfil",        body:"O usuário (perfil de exemplo: edite este texto)." },
+    { id:"meta-curto",    area:"metas",       title:"Meta curto",     body:"Melhorar conhecimento em IA nos próximos 3 a 6 meses." },
+    { id:"carreira",      area:"trabalho",    title:"Carreira",       body:"Engenheiro de software com foco em IA, trabalha na Corp. Tem projetos paralelos para construir vários negócios no futuro." },
+    { id:"proj-dashboard",area:"projetos",    title:"Dashboard IA",   body:"Projeto de machine learning para um dashboard inteligente." },
+    { id:"proj-aws",      area:"projetos",    title:"Infra AWS",      body:"Projeto de infraestrutura de servidores na AWS." },
+    { id:"proj-lab",      area:"projetos",    title:"Lab/Exames",     body:"Projeto na área laboratorial, envolvendo exames." },
+    { id:"proj-agentes",  area:"projetos",    title:"Agentes IA",     body:"Desenvolvendo agentes de IA e prestando consultoria em IA." },
+    { id:"financas",      area:"financas",    title:"Financeiro",     body:"Objetivo de juntar dinheiro, aumentar renda e ter uma reserva garantida para o futuro." },
+    { id:"aprendizado",   area:"aprendizado", title:"Estudos",        body:"Estudando DSP e IA em geral, quer se aprofundar para criar ferramentas melhores e agilizar o trabalho no dia a dia." },
+    { id:"saude",         area:"saude",       title:"Saúde",          body:"Está sedentário e quer mudar: treino, alimentação e sono regulados. Comprou mesa para trabalhar em pé." },
+    { id:"familia",       area:"relacoes",    title:"Família",        body:"Esposa, filha de 7 anos e filho de 2 anos." },
+    { id:"rede-trabalho", area:"relacoes",    title:"Rede de trabalho", body:"Trabalho remoto; maioria dos amigos são do trabalho; tem parceiros e futuros sócios em projetos paralelos." }
+  ];
+
+  const DEFAULT_REL = [
+    ["perfil","meta-curto"], ["perfil","saude"], ["perfil","familia"],
+    ["meta-curto","carreira"], ["meta-curto","aprendizado"], ["meta-curto","proj-agentes"], ["meta-curto","financas"],
+    ["carreira","proj-dashboard"], ["carreira","proj-aws"], ["carreira","proj-lab"], ["carreira","proj-agentes"], ["carreira","rede-trabalho"],
+    ["proj-agentes","aprendizado"], ["proj-agentes","financas"],
+    ["proj-dashboard","proj-aws"],
+    ["familia","rede-trabalho"], ["rede-trabalho","proj-agentes"]
+  ];
+
+  // ============ STATE ============
+  let NOTES = loadNotes();
+  const REL = DEFAULT_REL;
+  let sessionMessages = [];
+  let busy = false;           // true enquanto pensando ou falando
+  let armed = false;          // true = próxima frase é comando (wake word já dita)
+  let recognition = null;
+  let recognitionRunning = false;
+  let voices = [];
+  let selectedVoice = null;
+  let currentLayout = null;
+  let pulses = [];
+  let rafId = null;
+
+  function loadNotes(){
+    try{
+      const raw = localStorage.getItem("aurora_notes");
+      if(raw){
+        const parsed = JSON.parse(raw);
+        if(Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    }catch(e){}
+    return DEFAULT_NOTES.slice();
+  }
+  function saveNotes(){
+    localStorage.setItem("aurora_notes", JSON.stringify(NOTES));
+  }
+
+  function normalize(s){
+    return (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+      .replace(/[.,!?;:]/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  // ============ BOOT SEQUENCE ============
+  window.addEventListener("DOMContentLoaded", function(){
+    setTimeout(function(){
+      const boot = document.getElementById("boot-screen");
+      boot.style.opacity = "0";
+      setTimeout(function(){
+        boot.style.display = "none";
+        document.getElementById("activation-screen").style.display = "flex";
+      }, 600);
+    }, 2200);
+
+    const savedKey = localStorage.getItem("anthropic_key");
+    if(savedKey){
+      document.getElementById("api-key-input").value = savedKey;
+      document.getElementById("key-dot").classList.add("ok");
+    }
+
+    applyModelTier(localStorage.getItem("aurora_model_tier") || "equilibrado");
+    document.getElementById("settings-model-tier").value = localStorage.getItem("aurora_model_tier") || "equilibrado";
+
+    renderGraph();
+    startSynapseLoop();
+    setupVoices();
+    bindUI();
+    bindPersonalUI();
+  });
+
+  document.getElementById("activate-btn").addEventListener("click", function(){
+    document.getElementById("activation-screen").style.display = "none";
+    document.getElementById("app").style.display = "flex";
+    setupRecognition();
+    speak("Sistemas online. Estou ouvindo, " + CONFIG.address + ".");
+    safeStartRecognition();
+    trySilentAuth();
+  });
+
+  // ============ UI BINDINGS ============
+  function bindUI(){
+    document.getElementById("save-key-btn").addEventListener("click", function(){
+      const val = document.getElementById("api-key-input").value.trim();
+      if(val){
+        localStorage.setItem("anthropic_key", val);
+        document.getElementById("key-dot").classList.add("ok");
+      }
+    });
+
+    document.getElementById("orb-wrap").addEventListener("click", function(){
+      safeStartRecognition();
+    });
+
+    document.getElementById("mic-btn").addEventListener("click", function(){
+      safeStartRecognition();
+    });
+
+    document.getElementById("stop-btn").addEventListener("click", function(){
+      window.speechSynthesis.cancel();
+      setState("idle");
+      busy = false;
+    });
+
+    document.getElementById("send-btn").addEventListener("click", sendTypedMessage);
+    document.getElementById("text-input").addEventListener("keydown", function(e){
+      if(e.key === "Enter") sendTypedMessage();
+    });
+
+    document.getElementById("add-note-btn").addEventListener("click", function(){
+      openEditor(null);
+    });
+    document.getElementById("reload-btn").addEventListener("click", renderGraph);
+
+    document.getElementById("edit-cancel").addEventListener("click", closeEditor);
+    document.getElementById("edit-save").addEventListener("click", saveEditor);
+    document.getElementById("edit-delete").addEventListener("click", deleteEditor);
+  }
+
+  function sendTypedMessage(){
+    const input = document.getElementById("text-input");
+    const text = input.value.trim();
+    if(!text) return;
+    input.value = "";
+    handleUserUtterance(text);
+  }
+
+  // ============ SPEECH RECOGNITION ============
+  function setupRecognition(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){
+      showError("Reconhecimento de voz não suportado neste navegador.");
+      return;
+    }
+    recognition = new SR();
+    recognition.lang = "pt-BR";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onstart = function(){ recognitionRunning = true; };
+    recognition.onend = function(){
+      recognitionRunning = false;
+      if(!busy) safeStartRecognition();
+    };
+    recognition.onerror = function(e){
+      recognitionRunning = false;
+      if(e.error === "not-allowed"){
+        showError("Permissão de microfone negada. Libere o microfone para o Zeus funcionar.");
+      }
+    };
+    recognition.onresult = function(event){
+      if(busy) return;
+      const transcript = event.results[event.results.length - 1][0].transcript;
+      processHeardText(transcript);
+    };
+  }
+
+  function safeStartRecognition(){
+    if(!recognition || recognitionRunning || busy) return;
+    try{ recognition.start(); }
+    catch(e){ /* já iniciado, ignora */ }
+  }
+
+  function processHeardText(raw){
+    const norm = normalize(raw);
+    if(armed){
+      armed = false;
+      handleUserUtterance(raw.trim());
+      return;
+    }
+    const wakeWord = CONFIG.wakeWords.find(function(w){ return norm.includes(w); });
+    if(wakeWord){
+      const idx = norm.indexOf(wakeWord);
+      const rest = raw.slice(idx + wakeWord.length).trim();
+      if(rest.length > 2){
+        handleUserUtterance(rest);
+      } else {
+        armed = true;
+        setState("listening");
+      }
+    }
+  }
+
+  // ============ TTS ============
+  function setupVoices(){
+    function load(){ voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; pickVoice(); }
+    if(window.speechSynthesis){
+      window.speechSynthesis.onvoiceschanged = load;
+      load();
+    }
+  }
+  function pickVoice(){
+    const ptVoices = voices.filter(function(v){ return v.lang && v.lang.toLowerCase().startsWith("pt"); });
+    if(!ptVoices.length){ selectedVoice = null; return; }
+    const wantMale = CONFIG.voiceGender === "masculina";
+    const byGenderHint = ptVoices.find(function(v){
+      const n = v.name.toLowerCase();
+      return wantMale ? /(male|homem|ricardo|daniel|felipe)/.test(n) : /(female|mulher|luciana|maria|joana)/.test(n);
+    });
+    selectedVoice = byGenderHint || ptVoices[0];
+  }
+
+  function speak(text){
+    if(!window.speechSynthesis){ return; }
+    busy = true;
+    setState("speaking");
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "pt-BR";
+    if(selectedVoice) utter.voice = selectedVoice;
+    utter.onend = function(){
+      busy = false;
+      setState("idle");
+      safeStartRecognition();
+    };
+    utter.onerror = function(){
+      busy = false;
+      setState("idle");
+      safeStartRecognition();
+    };
+    document.getElementById("him-line").textContent = text;
+    window.speechSynthesis.speak(utter);
+  }
+
+  // ============ STATE / UI ============
+  function setState(state){
+    const wrap = document.getElementById("orb-wrap");
+    wrap.classList.remove("listening","thinking","speaking");
+    const labels = { idle:"ocioso", listening:"ouvindo", thinking:"pensando", speaking:"falando" };
+    if(state !== "idle") wrap.classList.add(state);
+    document.getElementById("status-line").textContent = labels[state] || state;
+  }
+
+  function showError(msg){
+    const el = document.getElementById("error-banner");
+    el.textContent = msg;
+    el.style.display = "block";
+    speak(msg);
+  }
+  function hideError(){
+    document.getElementById("error-banner").style.display = "none";
+  }
+
+  function escapeXml(s){
+    return String(s).replace(/[<>&'"]/g, function(c){
+      return { "<":"&lt;", ">":"&gt;", "&":"&amp;", "'":"&apos;", '"':"&quot;" }[c];
+    });
+  }
+
+  function applyModelTier(tier){
+    CONFIG.model = MODEL_TIERS[tier] || MODEL_TIERS.equilibrado;
+    localStorage.setItem("aurora_model_tier", tier);
+  }
+
+  // ============ BACKEND (Aurora principal) ============
+  const API_BASE = "/api";
+  let accessToken = null;
+  let refreshPromise = null;
+  let backendOnline = false;
+  let pollingStarted = false;
+
+  const PersonalState = {
+    accounts: [], accountsById: {},
+    events: [], nextEvent: null,
+    emails: { acao:[], info:[], ruido:[] }, emailsById: {},
+    newsTopics: [], newsItems: {},
+    settings: null,
+    digest: null
+  };
+
+  function getAccessToken(){ return accessToken; }
+
+  async function refreshAccessToken(){
+    if(!refreshPromise){
+      refreshPromise = (async function(){
+        const res = await fetch(API_BASE + "/auth/refresh", {
+          method: "POST", credentials: "same-origin",
+          headers: { "Content-Type": "application/json" }
+        });
+        if(!res.ok) throw new Error("refresh-failed");
+        const body = await res.json();
+        accessToken = body.access_token;
+        return body;
+      })();
+      refreshPromise.finally(function(){ refreshPromise = null; });
+    }
+    return refreshPromise;
+  }
+
+  async function apiFetch(path, init, retried){
+    const token = getAccessToken();
+    const headers = Object.assign(
+      { "Content-Type": "application/json" },
+      token ? { "Authorization": "Bearer " + token } : {},
+      (init && init.headers) || {}
+    );
+    const res = await fetch(API_BASE + path, Object.assign({}, init, { credentials: "same-origin", headers: headers }));
+    if(res.status === 401 && !retried && path !== "/auth/login" && path !== "/auth/refresh"){
+      await refreshAccessToken();
+      return apiFetch(path, init, true);
+    }
+    return res;
+  }
+
+  async function apiJson(path, init){
+    const res = await apiFetch(path, init);
+    if(!res.ok){
+      let detail = "Erro " + res.status;
+      try{ const body = await res.json(); if(body && body.detail) detail = body.detail; }catch(e){}
+      throw new Error(detail);
+    }
+    if(res.status === 204) return null;
+    return res.json();
+  }
+
+  function updateLoginStatus(text){
+    document.getElementById("settings-login-status").textContent = text;
+    document.getElementById("backend-dot").classList.toggle("ok", backendOnline);
+  }
+
+  async function trySilentAuth(){
+    try{
+      await refreshAccessToken();
+      backendOnline = true;
+      updateLoginStatus("Conectado.");
+      await loadPersonalAll();
+      if(!pollingStarted){ schedulePolling(); pollingStarted = true; }
+    }catch(e){
+      backendOnline = false;
+      updateLoginStatus("Não autenticado — faça login aqui em cima.");
+      markPanelsOffline();
+    }
+  }
+
+  async function loadPersonalAll(){
+    await Promise.all([loadAccounts(), loadCalendar(), loadEmails(), loadNewsTopics(), loadSettings()]);
+    renderAgendaPanel();
+    renderEmailsPanel();
+    renderNewsPanel();
+    renderDigestPanel();
+    maybeAutoDigest();
+  }
+
+  async function loadAccounts(){
+    const accounts = await apiJson("/integrations/accounts");
+    PersonalState.accounts = accounts;
+    PersonalState.accountsById = {};
+    accounts.forEach(function(a){ PersonalState.accountsById[a.id] = a; });
+  }
+
+  async function loadCalendar(){
+    const events = await apiJson("/personal/calendar");
+    PersonalState.events = events;
+    const now = new Date();
+    const future = events.filter(function(e){ return new Date(e.starts_at) >= now; })
+      .sort(function(a,b){ return new Date(a.starts_at) - new Date(b.starts_at); });
+    PersonalState.nextEvent = future.length ? future[0] : null;
+  }
+
+  async function loadEmails(){
+    const emails = await apiJson("/personal/emails");
+    const grouped = { acao:[], info:[], ruido:[] };
+    const byId = {};
+    emails.forEach(function(e){
+      byId[e.id] = e;
+      const b = e.bucket || "info";
+      if(!grouped[b]) grouped[b] = [];
+      grouped[b].push(e);
+    });
+    PersonalState.emails = grouped;
+    PersonalState.emailsById = byId;
+  }
+
+  async function loadNewsTopics(){
+    let topics = await apiJson("/personal/news/topics");
+    if(!topics.length && !localStorage.getItem("aurora_news_bootstrapped")){
+      try{
+        await apiJson("/personal/news/topics", { method:"POST", body: JSON.stringify({
+          query:"tecnologia", display_name:"Tecnologia", language:"pt-BR", region:"BR", color:"#2dd4ff", max_headlines:5
+        })});
+        await apiJson("/personal/news/topics", { method:"POST", body: JSON.stringify({
+          query:"economia", display_name:"Economia", language:"pt-BR", region:"BR", color:"#f7931a", max_headlines:5
+        })});
+        localStorage.setItem("aurora_news_bootstrapped", "1");
+        topics = await apiJson("/personal/news/topics");
+      }catch(e){}
+    }
+    PersonalState.newsTopics = topics;
+    const items = await apiJson("/personal/news");
+    const grouped = {};
+    items.forEach(function(it){ (grouped[it.topic_id] = grouped[it.topic_id] || []).push(it); });
+    PersonalState.newsItems = grouped;
+    renderSettingsNewsList();
+  }
+
+  async function loadSettings(){
+    let settings = await apiJson("/personal/settings");
+    if(!settings.weather_city && !localStorage.getItem("aurora_settings_bootstrapped")){
+      try{
+        settings = await apiJson("/personal/settings", { method:"PUT", body: JSON.stringify({
+          timezone: settings.timezone || "America/Sao_Paulo",
+          weather_city: "São Paulo",
+          digest_auto: true, digest_speak: true, digest_length: "short"
+        })});
+        localStorage.setItem("aurora_settings_bootstrapped", "1");
+      }catch(e){}
+    }
+    PersonalState.settings = settings;
+    fillSettingsForm(settings);
+  }
+
+  function fillSettingsForm(s){
+    document.getElementById("settings-weather-city").value = s.weather_city || "";
+    document.getElementById("settings-digest-auto").checked = !!s.digest_auto;
+    document.getElementById("settings-digest-speak").checked = !!s.digest_speak;
+    document.getElementById("settings-digest-length").value = s.digest_length || "short";
+  }
+
+  function offlineNote(){
+    return '<div class="empty-note">⚠ Backend indisponível — confira se o Aurora principal está rodando e faça login em ⚙.</div>';
+  }
+  function markPanelsOffline(){
+    ["panel-agenda","panel-emails","panel-noticias","panel-digest"].forEach(function(id){
+      document.getElementById(id).innerHTML = offlineNote();
+    });
+    updateBadge();
+  }
+
+  function relativeTime(iso){
+    if(!iso) return "";
+    const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if(mins < 1) return "agora";
+    if(mins < 60) return "há " + mins + " min";
+    const hrs = Math.round(mins / 60);
+    if(hrs < 24) return "há " + hrs + " h";
+    return "há " + Math.round(hrs / 24) + " d";
+  }
+  function countdownLabel(iso){
+    const diffMin = Math.round((new Date(iso) - new Date()) / 60000);
+    if(diffMin <= 0) return "agora";
+    const h = Math.floor(diffMin / 60), m = diffMin % 60;
+    return h > 0 ? ("em " + h + "h " + m + "min") : ("em " + m + "min");
+  }
+  const WEEKDAYS_LONG = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+  function dayLabel(iso){
+    const today = new Date(); today.setHours(0,0,0,0);
+    const tmr = new Date(today); tmr.setDate(tmr.getDate() + 1);
+    const d = new Date(iso); d.setHours(0,0,0,0);
+    if(d.getTime() === today.getTime()) return "HOJE";
+    if(d.getTime() === tmr.getTime()) return "AMANHÃ";
+    return WEEKDAYS_LONG[d.getDay()].toUpperCase() + " · " + String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0");
+  }
+  function formatEventLine(ev){
+    const time = ev.all_day ? "dia todo" : new Date(ev.starts_at).toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+    return time + " " + ev.title;
+  }
+  function todaysEvents(){
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+    return PersonalState.events.filter(function(ev){
+      const s = new Date(ev.starts_at);
+      return s.getFullYear() === y && s.getMonth() === m && s.getDate() === d;
+    }).sort(function(a,b){ return new Date(a.starts_at) - new Date(b.starts_at); });
+  }
+
+  function renderAgendaPanel(){
+    const el = document.getElementById("panel-agenda");
+    if(!backendOnline){ el.innerHTML = offlineNote(); return; }
+    const events = PersonalState.events.slice().sort(function(a,b){ return new Date(a.starts_at) - new Date(b.starts_at); });
+    if(!events.length){ el.innerHTML = '<div class="empty-note">Nada na agenda pros próximos dias.</div>'; return; }
+    let html = "";
+    const nextEv = PersonalState.nextEvent;
+    if(nextEv){
+      html += '<div class="next-event-banner"><span class="next-dot" style="background:' + nextEv.calendar_color + '"></span> Próximo: <b>' + escapeXml(nextEv.title) + '</b><span class="countdown" id="next-countdown">' + countdownLabel(nextEv.starts_at) + '</span></div>';
+    }
+    const groups = {};
+    const order = [];
+    events.forEach(function(ev){
+      const key = dayLabel(ev.starts_at);
+      if(!groups[key]){ groups[key] = []; order.push(key); }
+      groups[key].push(ev);
+    });
+    order.forEach(function(key){
+      html += '<div class="agenda-day-label">' + key + '</div>';
+      groups[key].forEach(function(ev){
+        const time = ev.all_day ? "DIA TODO" : new Date(ev.starts_at).toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+        html += '<div class="agenda-event"><span class="dot" style="background:' + ev.calendar_color + '"></span><span class="ev-time">' + time + '</span><span class="ev-title">' + escapeXml(ev.title) + '</span>' + (ev.location ? '<span class="ev-loc">' + escapeXml(ev.location) + '</span>' : '') + '</div>';
+      });
+    });
+    el.innerHTML = html;
+  }
+
+  function emailRow(e){
+    const acc = PersonalState.accountsById[e.account_id] || { color: "#8a90a6" };
+    const text = e.summary || e.subject;
+    return '<div class="email-item" data-id="' + e.id + '"><span class="dot" style="background:' + acc.color + '"></span><div class="email-body"><div class="email-sender">' + escapeXml(e.sender_name || e.sender_address) + '</div><div class="email-summary">' + escapeXml(text) + '</div></div><div class="email-time">' + relativeTime(e.received_at) + '</div></div>';
+  }
+  function renderEmailsPanel(){
+    const el = document.getElementById("panel-emails");
+    if(!backendOnline){ el.innerHTML = offlineNote(); return; }
+    const g = PersonalState.emails;
+    let html = '<div class="email-section action"><div class="email-section-title">⚡ AÇÃO (' + g.acao.length + ')</div>' +
+      (g.acao.length ? g.acao.map(emailRow).join("") : '<div class="empty-note">Nada pedindo ação. Respira.</div>') + '</div>';
+    html += '<div class="email-section"><div class="email-section-title">INFO (' + g.info.length + ')</div>' +
+      (g.info.length ? g.info.map(emailRow).join("") : '<div class="empty-note">Sem novidades.</div>') + '</div>';
+    html += '<details class="email-section ruido"><summary class="email-section-title">RUÍDO (' + g.ruido.length + ')</summary>' +
+      (g.ruido.length ? g.ruido.map(emailRow).join("") : '<div class="empty-note">Nada.</div>') + '</details>';
+    el.innerHTML = html;
+    updateBadge();
+  }
+
+  function cleanHeadline(title){ return title.replace(/\s-\s[^-]+$/, ""); }
+  function newsItemRow(item){
+    return '<a class="news-item" href="' + item.url + '" target="_blank" rel="noopener"><span class="news-title">' + escapeXml(cleanHeadline(item.title)) + '</span><span class="news-time">' + relativeTime(item.published_at) + '</span></a>';
+  }
+  function renderNewsPanel(){
+    const el = document.getElementById("panel-noticias");
+    if(!backendOnline){ el.innerHTML = offlineNote(); return; }
+    if(!PersonalState.newsTopics.length){ el.innerHTML = '<div class="empty-note">Nenhum assunto no radar ainda. Adicione em ⚙.</div>'; return; }
+    let html = "";
+    PersonalState.newsTopics.forEach(function(topic){
+      const items = (PersonalState.newsItems[topic.id] || []).slice(0, topic.max_headlines);
+      html += '<div class="news-topic"><div class="news-topic-title" style="color:' + topic.color + '">' + escapeXml(topic.display_name) + '</div>' +
+        (items.length ? items.map(newsItemRow).join("") : '<div class="empty-note">Sem manchetes ainda.</div>') + '</div>';
+    });
+    el.innerHTML = html;
+  }
+
+  function renderDigestPanel(){
+    const el = document.getElementById("panel-digest");
+    if(!backendOnline){ el.innerHTML = offlineNote(); return; }
+    const d = PersonalState.digest;
+    el.innerHTML = '<div class="digest-box">' + (d ? escapeXml(d.content) : '<span class="empty-note">Nenhum digest gerado hoje ainda.</span>') + '</div>' +
+      '<div class="digest-actions"><button id="digest-generate-btn" class="mini-btn">Gerar/Atualizar</button><button id="digest-speak-btn" class="mini-btn">🔊 Ouvir</button></div>';
+    document.getElementById("digest-generate-btn").addEventListener("click", function(){ triggerDigest(true); });
+    document.getElementById("digest-speak-btn").addEventListener("click", function(){ if(PersonalState.digest) speak(PersonalState.digest.content); });
+  }
+
+  function updateBadge(){
+    const n = (PersonalState.emails.acao || []).length;
+    const el = document.getElementById("hud-badge");
+    if(n > 0){ el.style.display = "inline-flex"; el.textContent = "⚡ " + n; }
+    else { el.style.display = "none"; }
+  }
+
+  function renderSettingsNewsList(){
+    const el = document.getElementById("settings-news-list");
+    if(!PersonalState.newsTopics.length){ el.innerHTML = '<div class="empty-note">Nenhum assunto ainda.</div>'; return; }
+    el.innerHTML = PersonalState.newsTopics.map(function(t){
+      return '<div class="news-topic-row"><span class="dot" style="background:' + t.color + '"></span>' + escapeXml(t.display_name) +
+        '<button class="rm" data-id="' + t.id + '">remover</button></div>';
+    }).join("");
+    el.querySelectorAll(".rm").forEach(function(btn){
+      btn.addEventListener("click", async function(){
+        try{
+          await apiJson("/personal/news/topics/" + btn.getAttribute("data-id"), { method:"DELETE" });
+          await loadNewsTopics();
+          renderNewsPanel();
+        }catch(e){}
+      });
+    });
+  }
+
+  async function refreshCalendar(){
+    try{ await loadCalendar(); renderAgendaPanel(); }catch(e){}
+  }
+  async function refreshEmails(manual){
+    try{
+      if(manual && PersonalState.accounts.length){
+        await Promise.all(PersonalState.accounts.filter(function(a){
+          return a.capabilities_json && (a.capabilities_json.indexOf("mail") > -1 || a.capabilities_json.indexOf("both") > -1);
+        }).map(function(a){
+          return apiJson("/integrations/accounts/" + a.id + "/sync", { method:"POST" }).catch(function(){});
+        }));
+      }
+      await loadEmails();
+      renderEmailsPanel();
+    }catch(e){}
+  }
+  async function refreshNews(manual){
+    try{
+      if(manual){ await apiJson("/personal/news/refresh", { method:"POST" }).catch(function(){}); }
+      await loadNewsTopics();
+      renderNewsPanel();
+    }catch(e){}
+  }
+
+  function schedulePolling(){
+    setInterval(refreshCalendar, 10 * 60 * 1000);
+    setInterval(function(){ refreshEmails(false); }, 15 * 60 * 1000);
+    setInterval(function(){ refreshNews(false); }, 30 * 60 * 1000);
+    setInterval(function(){
+      const elc = document.getElementById("next-countdown");
+      if(elc && PersonalState.nextEvent) elc.textContent = countdownLabel(PersonalState.nextEvent.starts_at);
+    }, 30000);
+  }
+
+  function todayKey(){
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function maybeAutoDigest(){
+    if(!PersonalState.settings || !PersonalState.settings.digest_auto) return;
+    if(localStorage.getItem("aurora_last_digest") === todayKey()) return;
+    setTimeout(function(){ triggerDigest(false); }, 1500);
+  }
+  async function triggerDigest(force){
+    if(!backendOnline){ speak("Antena com o backend caiu. Preciso do Aurora principal rodando pra montar seu digest."); return; }
+    try{
+      const d = force
+        ? await apiJson("/personal/digest", { method:"POST", body: JSON.stringify({ force:true }) })
+        : await apiJson("/personal/digest");
+      PersonalState.digest = d;
+      renderDigestPanel();
+      localStorage.setItem("aurora_last_digest", todayKey());
+      const settings = PersonalState.settings;
+      if(!settings || settings.digest_speak !== false){
+        speak("Bom dia, " + CONFIG.address + ". " + d.content);
+      }
+    }catch(e){
+      speak("Não consegui montar seu digest agora.");
+    }
+  }
+
+  // ============ COMANDOS LOCAIS DE VOZ (sem gastar API) ============
+  function speakAgendaToday(){
+    const today = todaysEvents();
+    if(!today.length){ speak("Hoje sua agenda tá livre, " + CONFIG.address + ". Aproveita."); return; }
+    speak("Hoje você tem: " + today.map(formatEventLine).join(", depois ") + ".");
+  }
+  function speakNextEvent(){
+    const ev = PersonalState.nextEvent;
+    if(!ev){ speak("Nenhum compromisso à vista. Respira."); return; }
+    speak("Próximo: " + ev.title + ", " + countdownLabel(ev.starts_at) + ".");
+  }
+  function speakWeek(){
+    if(!PersonalState.events.length){ speak("Sua semana tá vazia."); return; }
+    const groups = {};
+    const order = [];
+    PersonalState.events.slice().sort(function(a,b){ return new Date(a.starts_at)-new Date(b.starts_at); }).forEach(function(ev){
+      const key = dayLabel(ev.starts_at);
+      if(!groups[key]){ groups[key] = 0; order.push(key); }
+      groups[key]++;
+    });
+    speak("Sua semana: " + order.map(function(k){ return groups[k] + " compromisso" + (groups[k]>1?"s":"") + " " + k.toLowerCase(); }).join(", ") + ".");
+  }
+  function speakEmails(){
+    const g = PersonalState.emails;
+    let msg = "Você tem " + g.acao.length + " pedindo ação, " + g.info.length + " informativos e " + g.ruido.length + " ruído.";
+    if(g.acao.length) msg += " " + g.acao.slice(0,3).map(function(e){ return e.summary || e.subject; }).join(". ") + ".";
+    speak(msg);
+  }
+  function speakActionEmails(){
+    const acao = PersonalState.emails.acao;
+    if(!acao.length){ speak("Nenhum e-mail importante. Pode respirar sossegado."); return; }
+    speak("Tem " + acao.length + " pedindo ação: " + acao.map(function(e){ return e.summary || e.subject; }).join(". ") + ".");
+  }
+  function speakNews(topicQuery){
+    let topics = PersonalState.newsTopics;
+    if(topicQuery){
+      const nq = normalize(topicQuery);
+      topics = topics.filter(function(t){ return normalize(t.display_name).includes(nq) || normalize(t.query).includes(nq); });
+      if(!topics.length){ speak("Não achei esse assunto no seu radar de notícias."); return; }
+    }
+    const lines = [];
+    topics.forEach(function(t){
+      (PersonalState.newsItems[t.id] || []).slice(0,3).forEach(function(it){ lines.push(cleanHeadline(it.title)); });
+    });
+    if(!lines.length){ speak("Ainda não tenho manchetes pra isso."); return; }
+    speak("No radar: " + lines.join(". ") + ".");
+  }
+  function speakCapabilities(){
+    speak("Eu cuido da sua agenda, dos seus e-mails, das notícias que você escolheu e do seu resumo de bom dia. Pergunta 'minha agenda', 'próximo compromisso', 'meus e-mails', 'tem e-mail importante', 'notícias', 'notícias de alguma coisa' ou só manda um 'bom dia' que eu tomo conta.");
+  }
+
+  function showPersonalTab(name){
+    document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-tab") === name); });
+    document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("hidden", p.id !== "panel-" + name); });
+  }
+
+  function tryLocalCommand(text){
+    const n = normalize(text);
+    if(/\b(minha agenda|o que eu tenho hoje|agenda de hoje)\b/.test(n)){ showPersonalTab("agenda"); speakAgendaToday(); return true; }
+    if(/\b(proximo compromisso|proxima reuniao|proximo evento)\b/.test(n)){ showPersonalTab("agenda"); speakNextEvent(); return true; }
+    if(/\bagenda da semana\b/.test(n)){ showPersonalTab("agenda"); speakWeek(); return true; }
+    if(/\b(meus emails|meus e-mails)\b/.test(n)){ showPersonalTab("emails"); speakEmails(); return true; }
+    if(/\b(tem email importante|tem e-mail importante|email importante)\b/.test(n)){ showPersonalTab("emails"); speakActionEmails(); return true; }
+    let m = n.match(/^noticias de (.+)$/) || n.match(/\bnoticias de (.+)$/);
+    if(m){ showPersonalTab("noticias"); speakNews(m[1]); return true; }
+    if(/\bnoticias\b/.test(n)){ showPersonalTab("noticias"); speakNews(); return true; }
+    if(/\bbom dia\b/.test(n)){ triggerDigest(true); return true; }
+    if(/\batualizar e-?mails?\b/.test(n)){ speak("Atualizando seus e-mails."); refreshEmails(true); return true; }
+    if(/\batualizar noticias\b/.test(n)){ speak("Atualizando as notícias."); refreshNews(true); return true; }
+    if(/\bo que voce sabe fazer\b/.test(n)){ speakCapabilities(); return true; }
+    return false;
+  }
+
+  function buildTodayContextLine(){
+    const today = todaysEvents();
+    const agendaStr = today.length ? today.map(formatEventLine).join(" · ") : "nada agendado";
+    const actionCount = (PersonalState.emails.acao || []).length;
+    return "Agenda de hoje: " + agendaStr + ". E-mails pedindo ação: " + actionCount + ".";
+  }
+
+  // ============ CLAUDE BRAIN ============
+  function buildSystemPrompt(){
+    const grouped = {};
+    NOTES.forEach(function(n){ (grouped[n.area] = grouped[n.area] || []).push(n); });
+    let brain = "";
+    Object.keys(grouped).forEach(function(area){
+      const label = (AREA[area] && AREA[area].label) || area;
+      brain += "\n### " + label + "\n";
+      grouped[area].forEach(function(n){ brain += "- " + n.title + ": " + n.body + "\n"; });
+    });
+
+    const lines = [
+      "Você é " + CONFIG.name + ", assistente pessoal de inteligência artificial com personalidade SARCÁSTICA e debochada, mas sempre útil e afiado.",
+      "Trate o usuário como \"" + CONFIG.address + "\".",
+      "Responda SEMPRE em português do Brasil, em 2 a 4 frases curtas, no formato falado. NUNCA use emojis nem markdown.",
+      "Este é o SECOND BRAIN do usuário — use este contexto para personalizar toda resposta:",
+      brain,
+      "PROTOCOLO DE MEMÓRIA VIVA: se o usuário revelar algo novo e duradouro sobre a vida dele, TERMINE sua resposta com uma linha no formato EXATO [[SAVE:area|titulo|texto]], onde area é uma de: metas, trabalho, projetos, financas, aprendizado, saude, relacoes, meta. Se já existir nota com esse título, ela é atualizada; senão nasce uma nova. Inclua essa linha SOMENTE quando houver algo realmente novo.",
+      "Você também controla a agenda, e-mails, notícias e o Morning Digest do usuário via comandos de voz locais. Se ele perguntar o que você sabe fazer, cite: 'minha agenda', 'próximo compromisso', 'agenda da semana', 'meus e-mails', 'tem e-mail importante', 'notícias', 'notícias de X' e 'bom dia'."
+    ];
+    if(backendOnline){
+      lines.push(buildTodayContextLine());
+    }
+    return lines.join("\n");
+  }
+
+  function handleUserUtterance(text){
+    if(!text) return;
+    hideError();
+    document.getElementById("you-line").textContent = text;
+    if(backendOnline && tryLocalCommand(text)){
+      return;
+    }
+    sessionMessages.push({ role:"user", content:text });
+    busy = true;
+    setState("thinking");
+    callClaude();
+  }
+
+  function callClaude(){
+    const key = localStorage.getItem("anthropic_key");
+    if(!key){
+      busy = false;
+      setState("idle");
+      showError("Não encontrei sua API key. Cole ela ali em cima pra eu poder pensar.");
+      return;
+    }
+
+    fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        model: CONFIG.model,
+        max_tokens: 400,
+        system: buildSystemPrompt(),
+        messages: sessionMessages
+      })
+    }).then(function(res){
+      if(!res.ok){
+        busy = false;
+        setState("idle");
+        showError("Erro na chamada à API (" + res.status + "). Confere se a chave está certa.");
+        return null;
+      }
+      return res.json();
+    }).then(function(data){
+      if(!data) return;
+      let text = (data.content && data.content[0] && data.content[0].text) || "";
+      if(!text){
+        busy = false;
+        setState("idle");
+        showError("Recebi uma resposta vazia. Tenta de novo.");
+        return;
+      }
+      const saveMatch = text.match(/\[\[SAVE:([a-z_]+)\|([^|]+)\|([\s\S]+?)\]\]/);
+      if(saveMatch){
+        applySave(saveMatch[1].trim(), saveMatch[2].trim(), saveMatch[3].trim());
+        text = text.replace(saveMatch[0], "").trim();
+      }
+      sessionMessages.push({ role:"assistant", content:text });
+      busy = false;
+      speak(text);
+    }).catch(function(){
+      busy = false;
+      setState("idle");
+      showError("Não consegui conectar. Verifica sua internet.");
+    });
+  }
+
+  function applySave(area, title, body){
+    if(!AREA[area]) area = "meta";
+    let note = NOTES.find(function(n){ return normalize(n.title) === normalize(title); });
+    let id;
+    if(note){
+      note.area = area; note.body = body;
+      id = note.id;
+    } else {
+      id = "note-" + Date.now();
+      NOTES.push({ id:id, area:area, title:title, body:body });
+    }
+    saveNotes();
+    renderGraph(id);
+  }
+
+  // ============ GRAPH RENDER ============
+  function computeLayout(){
+    const cx = 500, cy = 280, rx = 380, ry = 190;
+    const connCount = {};
+    REL.forEach(function(pair){
+      connCount[pair[0]] = (connCount[pair[0]]||0) + 1;
+      connCount[pair[1]] = (connCount[pair[1]]||0) + 1;
+    });
+    const nodes = NOTES.map(function(n, i){
+      const angle = (i / NOTES.length) * Math.PI * 2 - Math.PI/2;
+      const r = 20 + Math.min(connCount[n.id]||0, 6) * 4;
+      return {
+        id: n.id, title: n.title, area: n.area,
+        color: (AREA[n.area]||AREA.meta).color,
+        x: cx + rx * Math.cos(angle),
+        y: cy + ry * Math.sin(angle),
+        r: r
+      };
+    });
+    const byId = {};
+    nodes.forEach(function(n){ byId[n.id] = n; });
+    const edges = [];
+    REL.forEach(function(pair){
+      const a = byId[pair[0]], b = byId[pair[1]];
+      if(!a || !b) return;
+      const mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
+      const ccx = mx + (cx - mx) * 0.35;
+      const ccy = my + (cy - my) * 0.35;
+      edges.push({ a:a, b:b, cx:ccx, cy:ccy });
+    });
+    return { core:{x:cx,y:cy}, nodes:nodes, edges:edges };
+  }
+
+  function renderGraph(blinkId){
+    currentLayout = computeLayout();
+    const layout = currentLayout;
+
+    let svg = '';
+    svg += '<defs>';
+    svg += '<linearGradient id="edgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">';
+    svg += '<stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#22d3ee"/>';
+    svg += '</linearGradient>';
+    svg += '<radialGradient id="coreGrad" cx="40%" cy="35%" r="65%">';
+    svg += '<stop offset="0%" stop-color="#e9d9ff"/><stop offset="55%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#3b1a6b"/>';
+    svg += '</radialGradient>';
+    svg += '<filter id="glow" x="-100%" y="-100%" width="300%" height="300%">';
+    svg += '<feGaussianBlur stdDeviation="6" result="blur"/>';
+    svg += '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>';
+    svg += '</filter>';
+    svg += '</defs>';
+
+    layout.nodes.forEach(function(n){
+      svg += '<line x1="'+layout.core.x+'" y1="'+layout.core.y+'" x2="'+n.x+'" y2="'+n.y+'" stroke="'+n.color+'" stroke-width="1" opacity="0.18"/>';
+    });
+
+    layout.edges.forEach(function(e, i){
+      const d = 'M '+e.a.x+' '+e.a.y+' Q '+e.cx+' '+e.cy+' '+e.b.x+' '+e.b.y;
+      svg += '<path id="edge-'+i+'" class="edge-line" d="'+d+'" fill="none" stroke="url(#edgeGrad)" stroke-width="1.4" opacity="0.55"/>';
+    });
+
+    svg += '<circle class="core-ring" cx="'+layout.core.x+'" cy="'+layout.core.y+'" r="46" fill="none" stroke="#8b5cf6" stroke-width="2"/>';
+    svg += '<circle cx="'+layout.core.x+'" cy="'+layout.core.y+'" r="34" fill="url(#coreGrad)" filter="url(#glow)"/>';
+    svg += '<text x="'+layout.core.x+'" y="'+(layout.core.y+8)+'" text-anchor="middle" font-size="26">\u{1F9E0}</text>';
+
+    layout.nodes.forEach(function(n){
+      const blinkClass = (n.id === blinkId) ? ' node-blink' : '';
+      svg += '<g class="node-g'+blinkClass+'" data-id="'+n.id+'" style="cursor:pointer;">';
+      svg += '<circle class="node-ring" cx="'+n.x+'" cy="'+n.y+'" r="'+(n.r+7)+'" fill="none" stroke="'+n.color+'" stroke-width="1.5"/>';
+      svg += '<circle cx="'+n.x+'" cy="'+n.y+'" r="'+n.r+'" fill="'+n.color+'" filter="url(#glow)"/>';
+      svg += '<text class="node-label" x="'+n.x+'" y="'+(n.y+n.r+16)+'" text-anchor="middle">'+escapeXml(n.title)+'</text>';
+      svg += '</g>';
+    });
+
+    const container = document.getElementById("brain-svg-container");
+    container.innerHTML = '<svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg">' + svg + '</svg>';
+
+    container.querySelectorAll(".node-g").forEach(function(g){
+      g.addEventListener("click", function(){
+        const id = g.getAttribute("data-id");
+        const note = NOTES.find(function(n){ return n.id === id; });
+        openEditor(note);
+      });
+    });
+
+    const areasPresent = {};
+    NOTES.forEach(function(n){ areasPresent[n.area] = true; });
+    document.getElementById("brain-count").textContent = NOTES.length + " notas · " + Object.keys(areasPresent).length + " áreas";
+
+    const legend = document.getElementById("legend");
+    legend.innerHTML = "";
+    Object.keys(areasPresent).forEach(function(area){
+      const a = AREA[area] || AREA.meta;
+      const span = document.createElement("span");
+      span.className = "item";
+      span.innerHTML = '<span class="dot" style="background:'+a.color+'"></span>' + a.label;
+      legend.appendChild(span);
+    });
+    const injected = document.createElement("span");
+    injected.className = "injected";
+    injected.textContent = "✓ contexto injetado em todos os comandos do " + CONFIG.name;
+    legend.appendChild(injected);
+
+    setupPulses();
+  }
+
+  // ============ SYNAPSE PULSES ============
+  function setupPulses(){
+    pulses = [];
+    const n = Math.min(12, Math.max(4, currentLayout.edges.length));
+    for(let i=0;i<n;i++){
+      pulses.push(randomPulse());
+    }
+  }
+  function randomPulse(){
+    const idx = Math.floor(Math.random() * currentLayout.edges.length);
+    return { edgeIdx: idx, t: Math.random(), speed: 0.004 + Math.random()*0.006 };
+  }
+  function startSynapseLoop(){
+    function tick(){
+      if(currentLayout && currentLayout.edges.length){
+        const container = document.getElementById("brain-svg-container");
+        const svgEl = container.querySelector("svg");
+        if(svgEl){
+          pulses.forEach(function(p, i){
+            p.t += p.speed;
+            if(p.t >= 1){ Object.assign(p, randomPulse()); }
+            const e = currentLayout.edges[p.edgeIdx];
+            if(!e) return;
+            const t = p.t;
+            const x = (1-t)*(1-t)*e.a.x + 2*(1-t)*t*e.cx + t*t*e.b.x;
+            const y = (1-t)*(1-t)*e.a.y + 2*(1-t)*t*e.cy + t*t*e.b.y;
+            const opacity = Math.sin(t * Math.PI);
+            let dot = svgEl.querySelector("#pulse-"+i);
+            if(!dot){
+              dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+              dot.setAttribute("id", "pulse-"+i);
+              dot.setAttribute("r", "3");
+              dot.setAttribute("fill", "#ffffff");
+              svgEl.appendChild(dot);
+            }
+            dot.setAttribute("cx", x);
+            dot.setAttribute("cy", y);
+            dot.setAttribute("opacity", opacity.toFixed(2));
+          });
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // ============ NOTE EDITOR ============
+  let editingId = null;
+  function openEditor(note){
+    editingId = note ? note.id : null;
+    document.getElementById("editor-title").textContent = note ? "Editar nota" : "Nova nota";
+    document.getElementById("edit-title").value = note ? note.title : "";
+    document.getElementById("edit-body").value = note ? note.body : "";
+    const sel = document.getElementById("edit-area");
+    sel.innerHTML = "";
+    Object.keys(AREA).forEach(function(key){
+      const opt = document.createElement("option");
+      opt.value = key; opt.textContent = AREA[key].label;
+      if(note && note.area === key) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    document.getElementById("edit-delete").style.display = note ? "inline-block" : "none";
+    document.getElementById("editor-overlay").style.display = "flex";
+  }
+  function closeEditor(){
+    document.getElementById("editor-overlay").style.display = "none";
+    editingId = null;
+  }
+  function saveEditor(){
+    const title = document.getElementById("edit-title").value.trim();
+    const area = document.getElementById("edit-area").value;
+    const body = document.getElementById("edit-body").value.trim();
+    if(!title || !body){ closeEditor(); return; }
+    if(editingId){
+      const note = NOTES.find(function(n){ return n.id === editingId; });
+      if(note){ note.title = title; note.area = area; note.body = body; }
+    } else {
+      NOTES.push({ id:"note-"+Date.now(), area:area, title:title, body:body });
+    }
+    saveNotes();
+    closeEditor();
+    renderGraph();
+  }
+  function deleteEditor(){
+    if(editingId){
+      NOTES = NOTES.filter(function(n){ return n.id !== editingId; });
+      saveNotes();
+    }
+    closeEditor();
+    renderGraph();
+  }
+
+  // ============ PAINÉIS PESSOAIS: UI ============
+  function bindPersonalUI(){
+    document.querySelectorAll(".tab-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){ showPersonalTab(btn.getAttribute("data-tab")); });
+    });
+
+    document.getElementById("panel-emails").addEventListener("click", function(ev){
+      const item = ev.target.closest(".email-item");
+      if(!item) return;
+      const existing = item.querySelector(".email-snippet");
+      if(existing){ existing.remove(); return; }
+      const mail = PersonalState.emailsById[item.getAttribute("data-id")];
+      if(!mail) return;
+      const div = document.createElement("div");
+      div.className = "email-snippet";
+      div.textContent = mail.snippet || "(sem trecho)";
+      item.appendChild(div);
+    });
+
+    document.getElementById("settings-btn").addEventListener("click", function(){
+      document.getElementById("settings-overlay").style.display = "flex";
+    });
+    document.getElementById("settings-close-btn").addEventListener("click", function(){
+      document.getElementById("settings-overlay").style.display = "none";
+    });
+
+    document.getElementById("settings-login-btn").addEventListener("click", async function(){
+      const email = document.getElementById("settings-login-email").value.trim();
+      const password = document.getElementById("settings-login-password").value;
+      if(!email || !password){ updateLoginStatus("Preencha e-mail e senha."); return; }
+      try{
+        const body = await apiJson("/auth/login", { method:"POST", body: JSON.stringify({ email:email, password:password }) });
+        accessToken = body.access_token;
+        backendOnline = true;
+        updateLoginStatus("Conectado como " + body.user.name + ".");
+        await loadPersonalAll();
+        if(!pollingStarted){ schedulePolling(); pollingStarted = true; }
+      }catch(e){
+        backendOnline = false;
+        updateLoginStatus("Falha no login: " + e.message);
+      }
+    });
+
+    document.getElementById("settings-news-add-btn").addEventListener("click", async function(){
+      const query = document.getElementById("settings-news-query").value.trim();
+      const color = document.getElementById("settings-news-color").value;
+      if(!query) return;
+      try{
+        await apiJson("/personal/news/topics", { method:"POST", body: JSON.stringify({
+          query: query, display_name: query, language:"pt-BR", region:"BR", color: color, max_headlines: 5
+        })});
+        document.getElementById("settings-news-query").value = "";
+        await loadNewsTopics();
+        renderNewsPanel();
+      }catch(e){ updateLoginStatus("Erro ao adicionar assunto: " + e.message); }
+    });
+
+    document.getElementById("settings-save-personal-btn").addEventListener("click", async function(){
+      const tier = document.getElementById("settings-model-tier").value;
+      applyModelTier(tier);
+      if(!backendOnline) return;
+      try{
+        const settings = await apiJson("/personal/settings", { method:"PUT", body: JSON.stringify({
+          timezone: (PersonalState.settings && PersonalState.settings.timezone) || "America/Sao_Paulo",
+          weather_city: document.getElementById("settings-weather-city").value.trim() || null,
+          digest_auto: document.getElementById("settings-digest-auto").checked,
+          digest_speak: document.getElementById("settings-digest-speak").checked,
+          digest_length: document.getElementById("settings-digest-length").value
+        })});
+        PersonalState.settings = settings;
+      }catch(e){}
+    });
+
+    document.getElementById("settings-model-tier").addEventListener("change", function(e){
+      applyModelTier(e.target.value);
+    });
+  }
+
+})();
+</script>
+</body>
+</html>

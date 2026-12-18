@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-11-13",
+  "generated_at": "2026-11-13T07:15:00-03:00",
+  "headline": "OpenAI lança novo modelo e Anthropic amplia contexto",
+  "items": [
+    {
+      "rank": 2,
+      "title": "Anthropic amplia janela de contexto",
+      "summary": "Nova versão aceita contextos maiores.",
+      "why_it_matters": "Reduz chunking em pipelines do Hermes.",
+      "category": "ferramenta-dev",
+      "impact": "medio",
+      "companies": ["Anthropic"],
+      "relevance": ["Hermes"],
+      "published_at": null,
+      "sources": [{"name": "Blog Anthropic", "url": "https://www.anthropic.com/news"}]
+    },
+    {
+      "rank": 1,
+      "title": "OpenAI lança novo modelo",
+      "summary": "Modelo com raciocínio melhorado.",
+      "why_it_matters": "Muda o custo/benefício do StarLabs.",
+      "category": "lancamento",
+      "impact": "alto",
+      "companies": ["OpenAI"],
+      "relevance": ["StarLabs"],
+      "published_at": "2026-11-12",
+      "sources": [
+        {"name": "The Verge", "url": "https://www.theverge.com/ai"},
+        {"name": "Malicioso", "url": "javascript:alert(1)"}
+      ]
+    },
+    {"rank": 3}
+  ],
+  "market_pulse": ["Startup X capta US$ 100 mi"],
+  "watchlist": ["Regulação europeia na próxima semana"],
+  "content_angle": "Post comparando os dois lançamentos"
+}

@@ -1,0 +1,7 @@
+● Tarefa de exemplo delegada.
+✻ Waiting for 1 background agent to finish
+────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────
+  ⏵⏵ bypass permissions on
+  ◯ agente-exemplo  Tarefa neutra   3m 1s · ↓ 10.0k tokens

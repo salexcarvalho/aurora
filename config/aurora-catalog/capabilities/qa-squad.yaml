@@ -1,0 +1,1450 @@
+# Catalogo de capacidades da Aurora - grupo qa_squad. Derivado de pesquisa; curado manualmente.
+# Contrato: ../schema/capability.schema.json | validar: python3 scripts/validate_aurora_catalog.py
+version: 1
+group: qa_squad
+capabilities:
+- id: qa-agent-orchestrator
+  name: Orquestrador QA
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-orchestrator.md
+    canonical: true
+  role: Orquestra auditoria QA completa, delega aos agentes e controla estado/lacunas/fechamento
+  inputs: ['escopo (story/feature/spec/epic), meta de cobertura']
+  outputs: ['estado de auditoria, delegacoes, fechamento']
+  risk:
+    level: medium
+    notes: delegacao em cascata, custo de tokens
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+    blocked_environments: [prod]
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: orchestrator
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+- id: qa-agent-system-discovery
+  name: Descoberta de sistema
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-system-discovery.md
+    canonical: true
+  role: 'Descobre superficie testavel: papeis, rotas, navegacao, features, forms, workflows, permissoes, APIs'
+  inputs:
+  - URL/alvo, credenciais de teste
+  - alvo
+  outputs:
+  - inventarios em docs/qa/
+  - inventarios
+  risk:
+    level: medium
+    notes: varredura ampla do alvo; credenciais de teste
+  permissions:
+    tools:
+    - Write
+    - Bash
+    - browser
+    - Read
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-discover-system
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-discover-system/SKILL.md
+      canonical: false
+- id: qa-agent-navigation-auditor
+  name: Auditor de navegacao
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-navigation-auditor.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de navegacao via agente qa-navigation-auditor'
+  inputs:
+  - inventario de navegacao, papeis
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados + cobertura
+  - achados + relatorio/Artifact
+  risk:
+    level: medium
+    notes: clica em acoes destrutivas se nao contido
+  permissions:
+    tools:
+    - browser
+    - Read
+    - Bash
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-navigation
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-navigation/SKILL.md
+      canonical: false
+- id: qa-agent-functional-tester
+  name: Testador funcional
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-functional-tester.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de funcional via agente qa-functional-tester'
+  inputs:
+  - inventario de features
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados + evidencias
+  - achados + relatorio/Artifact
+  risk:
+    level: medium
+    notes: cria/altera/apaga dados no alvo
+  permissions:
+    tools:
+    - Write
+    - browser
+    - Read
+    - Bash
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-functional
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-functional/SKILL.md
+      canonical: false
+- id: qa-agent-form-tester
+  name: Testador de formularios
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-form-tester.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de formularios via agente qa-form-tester'
+  inputs:
+  - inventario de forms
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados
+  - achados + relatorio/Artifact
+  risk:
+    level: medium
+    notes: submissoes em massa, dados lixo no alvo
+  permissions:
+    tools:
+    - browser
+    - Read
+    - Bash
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-forms
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-forms/SKILL.md
+      canonical: false
+- id: qa-agent-workflow-tester
+  name: Testador de workflows
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-workflow-tester.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de workflows via agente qa-workflow-tester'
+  inputs:
+  - inventario de workflows
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados
+  - achados + relatorio/Artifact
+  risk:
+    level: medium
+    notes: altera estado de dados reais
+  permissions:
+    tools:
+    - browser
+    - Read
+    - Bash
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-workflows
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-workflows/SKILL.md
+      canonical: false
+- id: qa-agent-profile-permission-tester
+  name: Testador de perfis/permissoes
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-profile-permission-tester.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de permissoes via agente qa-profile-permission-tester'
+  inputs:
+  - papeis + credenciais de teste
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados de acesso
+  - achados + relatorio/Artifact
+  risk:
+    level: medium
+    notes: uso de varias credenciais; acesso indevido a dados
+  permissions:
+    tools:
+    - browser
+    - Read
+    - Bash
+    network: write
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-permissions
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-permissions/SKILL.md
+      canonical: false
+- id: qa-agent-ux-auditor
+  name: Auditor UX
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-ux-auditor.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de UX via agente qa-ux-auditor'
+  inputs:
+  - alvo navegavel
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados UX
+  - achados + relatorio/Artifact
+  risk:
+    level: low
+    notes: subjetividade
+  permissions:
+    tools:
+    - browser
+    - Read
+    - Bash
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-ux
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-ux/SKILL.md
+      canonical: false
+- id: qa-agent-ui-visual-auditor
+  name: Auditor visual UI
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-ui-visual-auditor.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de UI visual via agente qa-ui-visual-auditor'
+  inputs:
+  - alvo navegavel
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados + screenshots
+  - achados + relatorio/Artifact
+  risk:
+    level: low
+    notes: screenshots podem conter dados sensiveis
+  permissions:
+    tools:
+    - Write
+    - browser
+    - Read
+    - Bash
+    network: read
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-ui
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-ui/SKILL.md
+      canonical: false
+- id: qa-agent-responsive-auditor
+  name: Auditor responsivo
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-responsive-auditor.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de responsivo via agente qa-responsive-auditor'
+  inputs:
+  - alvo, viewports
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados por viewport
+  - achados + relatorio/Artifact
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools:
+    - browser
+    - Read
+    - Bash
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-responsive
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-responsive/SKILL.md
+      canonical: false
+- id: qa-agent-accessibility-auditor
+  name: Auditor de acessibilidade
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-accessibility-auditor.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de a11y via agente qa-accessibility-auditor'
+  inputs:
+  - alvo navegavel
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados a11y
+  - achados + relatorio/Artifact
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools:
+    - browser
+    - Read
+    - Bash
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-accessibility
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-accessibility/SKILL.md
+      canonical: false
+- id: qa-agent-security-authorization-tester
+  name: Testador de seguranca/autorizacao
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-security-authorization-tester.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de seguranca via agente qa-security-authorization-tester'
+  inputs:
+  - escopo autorizado, credenciais de teste
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados de seguranca
+  - achados + relatorio/Artifact
+  risk:
+    level: high
+    notes: 'ALTO: testes ofensivos; evidencias com dados sensiveis'
+    offensive: true
+  permissions:
+    tools:
+    - Bash
+    - browser
+    - Read
+    network: write
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: always
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem; OFENSIVO:
+      somente alvo autorizado (local/dev/staging); producao bloqueada por padrao; evidencias podem conter dados sensiveis'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-security
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-security/SKILL.md
+      canonical: false
+- id: qa-agent-api-tester
+  name: Testador de API
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-api-tester.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de API via agente qa-api-tester'
+  inputs:
+  - base URL, spec/inventario
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados de API
+  - achados + relatorio/Artifact
+  risk:
+    level: medium
+    notes: chamadas mutaveis contra backend
+  permissions:
+    tools:
+    - Bash
+    - Read
+    - browser
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-api
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-api/SKILL.md
+      canonical: false
+- id: qa-agent-error-resilience-tester
+  name: Testador de resiliencia
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-error-resilience-tester.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de resiliencia via agente qa-error-resilience-tester'
+  inputs:
+  - alvo
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados
+  - achados + relatorio/Artifact
+  risk:
+    level: medium
+    notes: injeta falhas; pode derrubar fluxos no alvo
+  permissions:
+    tools:
+    - browser
+    - Read
+    - Bash
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-resilience
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-resilience/SKILL.md
+      canonical: false
+- id: qa-agent-performance-auditor
+  name: Auditor de performance
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-performance-auditor.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de performance via agente qa-performance-auditor'
+  inputs:
+  - alvo
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados + metricas
+  - achados + relatorio/Artifact
+  risk:
+    level: low
+    notes: carga leve no alvo
+  permissions:
+    tools:
+    - browser
+    - Read
+    - Bash
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-performance
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-performance/SKILL.md
+      canonical: false
+- id: qa-agent-data-integrity-tester
+  name: Testador de integridade de dados
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-data-integrity-tester.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de integridade de dados via agente qa-data-integrity-tester'
+  inputs:
+  - alvo, inventario
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - achados
+  - achados + relatorio/Artifact
+  risk:
+    level: low
+    notes: le dados reais
+  permissions:
+    tools:
+    - browser
+    - Read
+    - Bash
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-data-integrity
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-data-integrity/SKILL.md
+      canonical: false
+- id: qa-agent-scenario-tester
+  name: Testador de cenarios
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-scenario-tester.md
+    canonical: true
+  role: 'Fachada (context: fork) que executa a auditoria de cenarios via agente qa-scenario-tester'
+  inputs:
+  - specs/user stories, inventario
+  - --story/--feature/--spec/--epic/--scope, --no-artifact
+  outputs:
+  - resultados por cenario, bugs
+  - achados + relatorio/Artifact
+  risk:
+    level: medium
+    notes: executa cenarios com efeitos no alvo
+  permissions:
+    tools:
+    - Write
+    - browser
+    - Read
+    - Bash
+    network: write
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-test-scenarios
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-test-scenarios/SKILL.md
+      canonical: false
+- id: qa-agent-coverage-auditor
+  name: Auditor de cobertura
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-coverage-auditor.md
+    canonical: true
+  role: Audita completude da descoberta/resultados; evita falso 100%
+  inputs:
+  - ledger de cobertura
+  - ledger
+  outputs:
+  - lista de lacunas
+  - lacunas
+  risk:
+    level: low
+    notes: baixo (read-mostly)
+  permissions:
+    tools:
+    - Read
+    - Bash
+    - browser
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-gap-analysis
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-gap-analysis/SKILL.md
+      canonical: false
+- id: qa-agent-e2e-generator
+  name: Gerador E2E
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-e2e-generator.md
+    canonical: true
+  role: Transforma fluxos criticos entendidos em testes E2E de regressao
+  inputs:
+  - fluxos validados / goal estavel
+  - fluxo/goal
+  outputs:
+  - arquivos de teste Playwright
+  - testes Playwright
+  risk:
+    level: medium
+    notes: escreve codigo de teste no repo alvo
+  permissions:
+    tools:
+    - Write
+    - Bash
+    - Read
+    - browser
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+    blocked_environments:
+    - prod
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem'
+  status: needs_adaptation
+  merged_from:
+  - id: qa-skill-generate-e2e
+    source:
+      group: qa_squad
+      path: plugins/qa-squad/skills/qa-generate-e2e/SKILL.md
+      canonical: false
+- id: qa-agent-report-writer
+  name: Redator de relatorio QA
+  kind: agent
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/agents/qa-report-writer.md
+    canonical: true
+  role: Consolida achados/metricas em relatorio rastreavel separando cobertura de qualidade
+  inputs: ['ledger, achados']
+  outputs: [relatorio final HTML/PDF/Artifact]
+  risk:
+    level: medium
+    notes: publica Artifact (externo ao repo)
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+    blocked_environments: [prod]
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: 'modelo herdado: fixar tier subagent; prompts em ingles para pt-BR; depende do plugin/qa-cli de origem;
+      publica Artifact (externo ao repo): exigir aprovacao'
+  status: needs_adaptation
+- id: qa-skill-start
+  name: Iniciar/retomar auditoria
+  kind: skill
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/skills/qa-start/SKILL.md
+    canonical: true
+  role: Inicializa ou retoma auditoria QA persistente no repo
+  inputs: [repo alvo]
+  outputs: [estado .qa/ e docs/qa/]
+  risk:
+    level: low
+    notes: cria arquivos no repo
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'conteudo em ingles para pt-BR; depende de qa-cli/plugin de origem; efeitos no alvo: exigir gate de aprovacao
+      Aurora'
+  status: needs_adaptation
+- id: qa-skill-full-audit
+  name: Auditoria completa
+  kind: skill
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/skills/qa-full-audit/SKILL.md
+    canonical: true
+  role: Auditoria QA generica e rastreavel ate a meta de cobertura (orquestra todos os agentes)
+  inputs: ['--story/--feature/--spec/--epic/--scope, meta']
+  outputs: [relatorio final + cobertura]
+  risk:
+    level: medium
+    notes: longa e cara; efeitos no alvo; invocacao manual apenas
+  permissions:
+    tools: [browser]
+    network: write
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+    blocked_environments: [prod]
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: orchestrator
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'conteudo em ingles para pt-BR; depende de qa-cli/plugin de origem; efeitos no alvo: exigir gate de aprovacao
+      Aurora'
+  status: needs_adaptation
+- id: qa-skill-status
+  name: Status da auditoria
+  kind: skill
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/skills/qa-status/SKILL.md
+    canonical: true
+  role: Mostra cobertura e estado atuais
+  inputs: [ledger]
+  outputs: [resumo de cobertura]
+  risk:
+    level: low
+    notes: nenhum (leitura)
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: conteudo em ingles para pt-BR; depende de qa-cli/plugin de origem
+  status: needs_adaptation
+- id: qa-skill-check-coverage
+  name: Checar cobertura
+  kind: skill
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/skills/qa-check-coverage/SKILL.md
+    canonical: true
+  role: Consulta e valida cobertura persistida
+  inputs: [ledger]
+  outputs: [validacao]
+  risk:
+    level: low
+    notes: nenhum
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: conteudo em ingles para pt-BR; depende de qa-cli/plugin de origem
+  status: needs_adaptation
+- id: qa-skill-record-finding
+  name: Registrar achado
+  kind: skill
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/skills/qa-record-finding/SKILL.md
+    canonical: true
+  role: Padrao obrigatorio para registrar achado rastreavel
+  inputs: [achado+evidencia]
+  outputs: [entrada em docs/qa/bugs]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'conteudo em ingles para pt-BR; depende de qa-cli/plugin de origem; efeitos no alvo: exigir gate de aprovacao
+      Aurora'
+  status: needs_adaptation
+- id: qa-skill-coverage-matrix
+  name: Matriz de cobertura
+  kind: skill
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/skills/qa-coverage-matrix/SKILL.md
+    canonical: true
+  role: Matriz de rastreabilidade area/papel/menu/feature/cenario/teste/status/evidencia
+  inputs: [ledger]
+  outputs: [matriz]
+  risk:
+    level: low
+    notes: nenhum
+  permissions:
+    tools: [Read, Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: conteudo em ingles para pt-BR; depende de qa-cli/plugin de origem
+  status: needs_adaptation
+- id: qa-skill-final-report
+  name: Relatorio final
+  kind: skill
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/skills/qa-final-report/SKILL.md
+    canonical: true
+  role: Gera relatorio final so apos cobertura configurada satisfeita
+  inputs: ['ledger, --scope']
+  outputs: [relatorio + Artifact]
+  risk:
+    level: medium
+    notes: publica Artifact; invocacao manual apenas
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: 'conteudo em ingles para pt-BR; depende de qa-cli/plugin de origem; efeitos no alvo: exigir gate de aprovacao
+      Aurora; publicacao via Artifact tool e especifica do Claude Code; screenshots podem conter dados sensiveis'
+  status: needs_adaptation
+- id: qa-skill-artifacts
+  name: Artifacts de evidencia
+  kind: skill
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/skills/qa-artifacts/SKILL.md
+    canonical: true
+  role: Gera/publica Artifacts de evidencia e falha de uma execucao
+  inputs: [--execution/--scope/--category]
+  outputs: [HTML/PDF A4 + Artifact]
+  risk:
+    level: medium
+    notes: publicacao externa; screenshots com dados sensiveis
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: 'conteudo em ingles para pt-BR; depende de qa-cli/plugin de origem; efeitos no alvo: exigir gate de aprovacao
+      Aurora; publicacao via Artifact tool e especifica do Claude Code; screenshots podem conter dados sensiveis'
+  status: needs_adaptation
+- id: qa-skill-bugs
+  name: Listar bugs
+  kind: skill
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/skills/qa-bugs/SKILL.md
+    canonical: true
+  role: Lista bugs em docs/qa/bugs com status/classificacao
+  inputs: [filtros --status/--classification]
+  outputs: [lista]
+  risk:
+    level: low
+    notes: nenhum
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: conteudo em ingles para pt-BR; depende de qa-cli/plugin de origem
+  status: needs_adaptation
+- id: qa-skill-retest
+  name: Reteste
+  kind: skill
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/skills/qa-retest/SKILL.md
+    canonical: true
+  role: Reexecuta cenario de bug e anexa resultado
+  inputs: [<bug-id>]
+  outputs: [historico de reteste]
+  risk:
+    level: medium
+    notes: efeito no alvo
+  permissions:
+    tools: [browser]
+    network: write
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+    blocked_environments: [prod]
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'conteudo em ingles para pt-BR; depende de qa-cli/plugin de origem; efeitos no alvo: exigir gate de aprovacao
+      Aurora'
+  status: needs_adaptation
+- id: qa-skill-test-goal
+  name: Teste orientado a meta
+  kind: skill
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/skills/qa-test-goal/SKILL.md
+    canonical: true
+  role: Meta em linguagem natural via arvore de acessibilidade, veredito PASS/FAIL/INCONCLUSIVE, screenshot por
+    passo, video por meta, relatorio HTML/PDF
+  inputs: ['goal texto/--goals/--from-inventory, --max-steps']
+  outputs: ['veredito, videos, relatorio']
+  risk:
+    level: medium
+    notes: video/screenshot com dados sensiveis; nao-determinismo
+  permissions:
+    tools: [gh, browser, mcp]
+    network: write
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+    blocked_environments: [prod]
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'conteudo em ingles para pt-BR; depende de qa-cli/plugin de origem; efeitos no alvo: exigir gate de aprovacao
+      Aurora'
+  status: needs_adaptation
+- id: qa-hook-validate-qa-coverage
+  name: 'Hook Stop: validar cobertura'
+  kind: module
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/hooks/validate-qa-coverage.py
+    canonical: true
+  role: Bloqueia encerramento se cobertura configurada nao satisfeita
+  inputs: [estado ledger]
+  outputs: [bloqueio/liberacao]
+  risk:
+    level: low
+    notes: falso bloqueio
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: acoplado a Stop hook do Claude Code; Aurora precisa equivalente em runtime; hoje acoplado a hooks do
+      Claude Code; Aurora precisa de equivalente em runtime (policy)
+  status: needs_adaptation
+- id: qa-hook-protect-secrets
+  name: 'Hook PreToolUse: protege segredos'
+  kind: module
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/hooks/protect-secrets.py
+    canonical: true
+  role: Impede Edit/Write/Bash em arquivos de segredo
+  inputs: [chamada de ferramenta]
+  outputs: [permitir/negar]
+  risk:
+    level: low
+    notes: bypass por Bash
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: reaproveitar logica como policy da Aurora; hoje acoplado a hooks Claude Code; hoje acoplado a hooks do
+      Claude Code; Aurora precisa de equivalente em runtime (policy)
+  status: needs_adaptation
+- id: qa-mcp-playwright
+  name: MCP Playwright (browser real)
+  kind: integration
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/.mcp.json
+    canonical: true
+  role: Browser real via @playwright/mcp@0.0.85 --caps=devtools (video, tracing, rede, console)
+  inputs: [comandos de navegacao]
+  outputs: ['DOM/a11y tree, screenshots, video']
+  risk:
+    level: high
+    notes: execucao arbitraria (run_code_unsafe), npx baixa pacote, acesso a rede/sessoes logadas
+  permissions:
+    tools: [browser]
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+    blocked_environments: [prod]
+    requires_authorized_scope: true
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'pinar versao, sandbox/allowlist de dominios, desabilitar run_code_unsafe; OFENSIVO-ADJACENTE: run_code_unsafe
+      executa JS arbitrario e npx baixa pacote: pinar versao, sandbox, allowlist de dominios e desabilitar run_code_unsafe'
+  status: needs_adaptation
+- id: qa-cli
+  name: CLI do ledger de cobertura
+  kind: module
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/bin/qa-cli
+    canonical: true
+  role: Ledger local de cobertura/achados/bugs
+  inputs: [comandos status/record]
+  outputs: [JSON em .qa/ e docs/qa/]
+  risk:
+    level: low
+    notes: corrupcao do ledger
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Aurora precisa de store proprio ou adapter; hoje filesystem local
+  status: needs_adaptation
+- id: qa-artifact-report
+  name: Gerador de relatorio de evidencia
+  kind: module
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/bin/qa_artifact_report.py
+    canonical: true
+  role: Gera HTML (Artifact-ready) e PDF A4 de evidencia e falha
+  inputs: [execucao/escopo]
+  outputs: [HTML/PDF]
+  risk:
+    level: medium
+    notes: dados sensiveis em screenshots; publica via Artifact
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: publicacao via Artifact tool e especifica do Claude Code
+  status: needs_adaptation
+- id: qa-scope
+  name: Resolucao de escopo/user stories
+  kind: module
+  source:
+    group: qa_squad
+    path: plugins/qa-squad/bin/qa_scope.py
+    canonical: true
+  role: Resolve user stories, escopo e settings de relatorio
+  inputs: [--story/--feature/--spec/--epic]
+  outputs: [scope.json]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'leve: mapear para modelo de escopo da Aurora'
+  status: needs_adaptation

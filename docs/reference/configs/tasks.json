@@ -1,0 +1,30 @@
+[
+  {
+    "id": "T001",
+    "project": "Aurora Command Center",
+    "title": "Criar interface web local",
+    "priority": "high",
+    "status": "open"
+  },
+  {
+    "id": "T002",
+    "project": "Aurora Command Center",
+    "title": "Criar 16 agentes",
+    "priority": "high",
+    "status": "open"
+  },
+  {
+    "id": "T003",
+    "project": "Aurora Command Center",
+    "title": "Criar fluxo de briefing diário",
+    "priority": "high",
+    "status": "open"
+  },
+  {
+    "id": "T004",
+    "project": "Aurora Command Center",
+    "title": "Criar Prompt Builder",
+    "priority": "high",
+    "status": "open"
+  }
+]

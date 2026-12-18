@@ -1,0 +1,150 @@
+{
+  "neutral": {
+    "app_name": "Personal Command Center",
+    "short_name": "CENTRAL",
+    "orchestrator_name": "Central",
+    "protocol_name": "Conselho Diário",
+    "wake_word": "Central",
+    "legacy": false,
+    "agents": {
+      "aurora": {
+        "name": "Central",
+        "role": "Orquestração"
+      },
+      "bussola": {
+        "name": "Estratégia",
+        "role": "Estratégia e prioridades"
+      },
+      "atlas": {
+        "name": "Projetos",
+        "role": "Projetos e entregas"
+      },
+      "pilar": {
+        "name": "Arquitetura",
+        "role": "Arquitetura de software"
+      },
+      "crivo": {
+        "name": "Qualidade",
+        "role": "Testes e qualidade"
+      },
+      "farol": {
+        "name": "Marketing",
+        "role": "Marketing"
+      },
+      "eco": {
+        "name": "Social",
+        "role": "Redes sociais"
+      },
+      "cume": {
+        "name": "Métricas",
+        "role": "Carreira e entregas"
+      },
+      "alicerce": {
+        "name": "Infraestrutura",
+        "role": "Infraestrutura e DevOps"
+      },
+      "sentinela": {
+        "name": "Segurança",
+        "role": "Segurança"
+      },
+      "vigia": {
+        "name": "Pesquisa",
+        "role": "Pesquisa e tendências"
+      },
+      "acervo": {
+        "name": "Memória",
+        "role": "Memória e documentação"
+      },
+      "lume": {
+        "name": "Experiência",
+        "role": "Inovação e experiência"
+      },
+      "sonda": {
+        "name": "Diagnóstico",
+        "role": "Diagnóstico e correção"
+      },
+      "orbita": {
+        "name": "Comunicação",
+        "role": "Comunicação e acompanhamento"
+      },
+      "engrenagem": {
+        "name": "Automação",
+        "role": "Pequenas automações"
+      }
+    }
+  },
+  "aurora": {
+    "app_name": "Aurora",
+    "short_name": "AURORA",
+    "orchestrator_name": "Aurora",
+    "protocol_name": "Conselho Diário",
+    "wake_word": "Aurora",
+    "legacy": false,
+    "agents": {
+      "aurora": {
+        "name": "Aurora",
+        "role": "Orquestração"
+      },
+      "bussola": {
+        "name": "Bússola",
+        "role": "Estratégia e prioridades"
+      },
+      "atlas": {
+        "name": "Atlas",
+        "role": "Projetos e entregas"
+      },
+      "pilar": {
+        "name": "Pilar",
+        "role": "Arquitetura de software"
+      },
+      "crivo": {
+        "name": "Crivo",
+        "role": "Testes e qualidade"
+      },
+      "farol": {
+        "name": "Farol",
+        "role": "Marketing"
+      },
+      "eco": {
+        "name": "Eco",
+        "role": "Redes sociais"
+      },
+      "cume": {
+        "name": "Cume",
+        "role": "Carreira e entregas"
+      },
+      "alicerce": {
+        "name": "Alicerce",
+        "role": "Infraestrutura e DevOps"
+      },
+      "sentinela": {
+        "name": "Sentinela",
+        "role": "Segurança"
+      },
+      "vigia": {
+        "name": "Vigia",
+        "role": "Pesquisa e tendências"
+      },
+      "acervo": {
+        "name": "Acervo",
+        "role": "Memória e documentação"
+      },
+      "lume": {
+        "name": "Lume",
+        "role": "Inovação e experiência"
+      },
+      "sonda": {
+        "name": "Sonda",
+        "role": "Diagnóstico e correção"
+      },
+      "orbita": {
+        "name": "Órbita",
+        "role": "Comunicação e acompanhamento"
+      },
+      "engrenagem": {
+        "name": "Engrenagem",
+        "role": "Pequenas automações"
+      }
+    }
+  }
+}

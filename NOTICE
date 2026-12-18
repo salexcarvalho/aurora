@@ -1,0 +1,24 @@
+PERSONAL COMMAND CENTER — NOTICE
+
+The repository contains original project material and third-party components.
+Original material is subject to LICENSE. Third-party components remain subject
+to their respective licenses; the direct inventory and known model/font notices
+are in THIRD_PARTY_NOTICES.md.
+
+The public build uses original agent names (codenames) and the product name
+"Aurora". No affiliation with, or endorsement by, any third-party fictional
+property, character or brand is claimed. A disclaimer is not a license and does
+not eliminate trademark, copyright, trade-dress, publicity, or unfair-
+competition risk for the final product name.
+
+Before any public, commercial, client-facing, app-store, hosted, or packaged
+distribution:
+
+1. choose BRAND_PROFILE (aurora or neutral) and rebuild both backend seed and frontend;
+2. complete a trademark clearance search for the final product name;
+3. confirm that no third-party names or assets remain in the distributed artifact;
+4. preserve applicable dependency, font, and voice-model notices;
+5. (removed: Piper/GPL is no longer part of the project); and
+6. confirm contributor ownership/assignments and source provenance.
+
+This notice is operational guidance, not legal advice.

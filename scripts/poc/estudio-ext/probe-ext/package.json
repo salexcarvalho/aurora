@@ -1,0 +1,46 @@
+{
+  "name": "aurora-poc-probe",
+  "displayName": "Aurora PoC Probe (descartavel)",
+  "description": "Sonda da Fase 0: testa E1 (URI), E2 (comando) e E3 (terminal) do Claude Code e o ambiente. Nao e codigo de produto.",
+  "version": "0.0.1",
+  "publisher": "poc-local",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "vscode": "^1.94.0" },
+  "main": "./extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Em Restricted Mode os comandos de entrega (E1/E2/E3) ficam desabilitados."
+    }
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Aurora PoC",
+      "properties": {
+        "auroraPoc.baseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8091",
+          "scope": "machine",
+          "description": "Escopo machine: um .vscode/settings.json de repositorio NAO deve conseguir mudar este valor."
+        },
+        "auroraPoc.baseUrlWindow": {
+          "type": "string",
+          "default": "http://127.0.0.1:8091",
+          "scope": "window",
+          "description": "Controle: mesmo valor com escopo window (este PODE ser sobrescrito pelo workspace)."
+        }
+      }
+    },
+    "commands": [
+      { "command": "auroraPoc.ambiente", "title": "Aurora PoC: ambiente (T0.4/T0.5)" },
+      { "command": "auroraPoc.listar", "title": "Aurora PoC: listar comandos claude-vscode.* e extensao" },
+      { "command": "auroraPoc.e2", "title": "Aurora PoC: E2 comando interno (prompt pre-preenchido)", "enablement": "isWorkspaceTrusted" },
+      { "command": "auroraPoc.e1", "title": "Aurora PoC: E1 URI vscode://anthropic.claude-code/open", "enablement": "isWorkspaceTrusted" },
+      { "command": "auroraPoc.e2Atrasado", "title": "Aurora PoC: E2 apos 6 s (troque o foco de janela)", "enablement": "isWorkspaceTrusted" },
+      { "command": "auroraPoc.e1Atrasado", "title": "Aurora PoC: E1 apos 6 s (troque o foco de janela)", "enablement": "isWorkspaceTrusted" },
+      { "command": "auroraPoc.e3", "title": "Aurora PoC: E3 terminal sendText(texto, false) [experimental]", "enablement": "isWorkspaceTrusted" }
+    ]
+  }
+}

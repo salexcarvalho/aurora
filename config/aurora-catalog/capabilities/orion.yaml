@@ -1,0 +1,1590 @@
+# Catalogo de capacidades da Aurora - grupo orion. Gerado a partir de pesquisa; curado manualmente.
+# Contrato: ../schema/capability.schema.json | validar: python3 scripts/validate_aurora_catalog.py
+version: 1
+group: orion
+capabilities:
+- id: orion-ai-engineer
+  name: AI Engineer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/ai-engineer.md
+    canonical: true
+  role: LLMs, agentes, RAG, MCP, evals, memoria e context engineering
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; relevancia para Aurora a avaliar (inferido, confirmar); util p/ squad de conteudo/pesquisa
+  status: needs_adaptation
+- id: orion-azure-devops-specialist
+  name: Azure DevOps Specialist
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/azure-devops-specialist.md
+    canonical: true
+  role: Boards, Repos, Pipelines, PBIs e releases (org do tracker)
+  inputs: [projeto identificado + pedido, dados reais da ferramenta nativa]
+  outputs:
+  - analise/proposta/relatorio em texto
+  - execucao via skill Hermes azure-devops (REST real)
+  risk:
+    level: high
+    notes: 'alto: escreve no Azure DevOps'
+  permissions:
+    tools: [Write]
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; acao com efeito colateral: exigir gate de aprovacao humana na Aurora'
+  status: needs_adaptation
+- id: orion-brand-guardian
+  name: Brand Guardian
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/brand-guardian.md
+    canonical: true
+  role: Consistencia de marca, voz e terminologia
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; relevancia para Aurora a avaliar (inferido, confirmar); util p/ squad de conteudo/pesquisa
+  status: needs_adaptation
+- id: orion-claude-code-specialist
+  name: Claude Code Specialist
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/claude-code-specialist.md
+    canonical: true
+  role: Prepara/valida trabalho para Claude Code e dispara execucao
+  inputs: [projeto identificado + pedido, dados reais da ferramenta nativa]
+  outputs:
+  - analise/proposta/relatorio em texto
+  - execucao via skill Hermes claude-code (CLI real)
+  risk:
+    level: high
+    notes: 'medio-alto: executa agente que edita codigo'
+  permissions:
+    tools: [Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; acao com efeito colateral: exigir gate de aprovacao humana na Aurora'
+  status: needs_adaptation
+- id: orion-cloud-architect
+  name: Cloud Architect
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/cloud-architect.md
+    canonical: true
+  role: 'Azure/AWS/GCP: IAM, rede, storage, HA, custo'
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; relevancia para Aurora a avaliar (inferido, confirmar); util p/ squad de conteudo/pesquisa
+  status: needs_adaptation
+- id: orion-code-reviewer
+  name: Code Reviewer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/code-reviewer.md
+    canonical: true
+  role: Revisao independente de codigo e PRs
+  inputs:
+  - projeto identificado + pedido
+  - dados reais da ferramenta nativa
+  - alvo de codigo projeto de origem
+  outputs:
+  - analise/proposta/relatorio em texto
+  - execucao via skill Hermes github-code-review (gh)
+  - codigo/relatorio
+  risk:
+    level: medium
+    notes: 'baixo-medio: comenta em PR'
+  permissions:
+    tools:
+    - Read
+    - gh
+    - Write
+    - Bash
+    network: read
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org hardcoded;
+      (inferido, confirmar) herdado de pc-skill-code-review
+  status: needs_adaptation
+  merged_from:
+  - id: pc-skill-code-review
+    source:
+      group: postcraft
+      path: .claude/skills/code-review/SKILL.md
+      canonical: false
+- id: orion-content-strategist
+  name: Content Strategist
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/content-strategist.md
+    canonical: true
+  role: Pilares, pautas, series e calendario editorial
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; relevancia para Aurora a avaliar (inferido, confirmar); util p/ squad de conteudo/pesquisa
+  status: needs_adaptation
+- id: orion-copywriter
+  name: Copywriter
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/copywriter.md
+    canonical: true
+  role: Posts, carrosseis, hooks, CTAs e scripts
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; relevancia para Aurora a avaliar (inferido, confirmar); util p/ squad de conteudo/pesquisa
+  status: needs_adaptation
+- id: orion-creative-agent
+  name: Creative Agent
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/creative-agent.md
+    canonical: true
+  role: Direcao criativa e briefs/prompts visuais
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; relevancia para Aurora a avaliar (inferido, confirmar); util p/ squad de conteudo/pesquisa
+  status: needs_adaptation
+- id: orion-critic-challenger
+  name: Critic Challenger
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/critic-challenger.md
+    canonical: true
+  role: Questiona premissas, complexidade e alternativas
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded
+  status: needs_adaptation
+- id: orion-database-engineer
+  name: Database Engineer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/database-engineer.md
+    canonical: true
+  role: 'Schema, migrations, queries PostgreSQL (especifico do projeto de origem: Fastify/React/BullMQ)'
+  inputs:
+  - projeto identificado + pedido
+  - contexto do projeto
+  - tarefa de dev no repo projeto de origem
+  outputs:
+  - analise/proposta/relatorio em texto
+  - codigo/revisao/doc
+  risk:
+    level: medium
+    notes: 'medio: migrations/DDL'
+  permissions:
+    tools:
+    - Read
+    - Grep
+    - Write
+    - Bash
+    network: none
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org hardcoded;
+      (inferido, confirmar) herdado de pc-database-specialist
+  status: needs_adaptation
+  merged_from:
+  - id: pc-database-specialist
+    source:
+      group: postcraft
+      path: agents/database-agent.md (+ .claude/agents/database-specialist.md)
+      canonical: false
+- id: orion-data-engineer
+  name: Data Engineer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/data-engineer.md
+    canonical: true
+  role: ETL/ELT, Data Lake, Databricks, Unity Catalog, qualidade
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: medium
+    notes: medio
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; Databricks/Data Lake fora da stack Aurora (inferido, confirmar)
+  status: out_of_scope
+- id: orion-debugger
+  name: Debugger
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/debugger.md
+    canonical: true
+  role: Sintoma -> evidencias -> hipoteses -> causa raiz -> correcao
+  inputs:
+  - projeto identificado + pedido
+  - dados reais da ferramenta nativa
+  - projeto + gatilho do fluxo
+  - alvo de codigo projeto de origem
+  outputs:
+  - analise/proposta/relatorio em texto
+  - execucao via skill Hermes systematic-debugging
+  - relatorio/prompt/checklist em texto
+  - codigo/relatorio
+  risk:
+    level: medium
+    notes: baixo
+  permissions:
+    tools:
+    - Read
+    - Bash
+    - Write
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org hardcoded;
+      (inferido, confirmar) herdado de pc-skill-bug-fix
+  status: needs_adaptation
+  merged_from:
+  - id: orion-flow-debug
+    source:
+      group: orion
+      path: references/skills/orion-debug.md
+      canonical: false
+  - id: pc-skill-bug-fix
+    source:
+      group: postcraft
+      path: .claude/skills/bug-fix/SKILL.md
+      canonical: false
+- id: orion-devops-engineer
+  name: DevOps Engineer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/devops-engineer.md
+    canonical: true
+  role: 'Docker, CI/CD, ambientes, deploy (especifico do projeto de origem: Fastify/React/BullMQ)'
+  inputs:
+  - projeto identificado + pedido
+  - contexto do projeto
+  - tarefa de dev no repo projeto de origem
+  outputs:
+  - analise/proposta/relatorio em texto
+  - codigo/revisao/doc
+  risk:
+    level: high
+    notes: 'alto: altera infra/deploy'
+  permissions:
+    tools:
+    - Write
+    - Bash
+    - Read
+    - Grep
+    network: write
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org hardcoded;
+      acao com efeito colateral: exigir gate de aprovacao humana na Aurora; (inferido, confirmar) herdado de pc-devops-specialist'
+  status: needs_adaptation
+  merged_from:
+  - id: pc-devops-specialist
+    source:
+      group: postcraft
+      path: agents/devops-agent.md (+ .claude/agents/devops-specialist.md)
+      canonical: false
+- id: orion-docker-monitor
+  name: Docker Monitor
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/docker-monitor.md
+    canonical: true
+  role: Monitora containers, health, recursos, logs, Compose
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo (read-only; restart/prune exigem autorizacao))
+  permissions:
+    tools: [Read, Bash]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded
+  status: needs_adaptation
+- id: orion-documentation-engineer
+  name: Documentation Engineer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/documentation-engineer.md
+    canonical: true
+  role: 'README, docs, ADRs, changelog (especifico do projeto de origem: Fastify/React/BullMQ)'
+  inputs:
+  - projeto identificado + pedido
+  - contexto do projeto
+  - tarefa de dev no repo projeto de origem
+  - alvo de codigo projeto de origem
+  outputs:
+  - analise/proposta/relatorio em texto
+  - codigo/revisao/doc
+  - codigo/relatorio
+  risk:
+    level: medium
+    notes: baixo
+  permissions:
+    tools:
+    - Write
+    - Read
+    - Grep
+    - Bash
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org hardcoded;
+      (inferido, confirmar) herdado de pc-documentation-specialist
+  status: needs_adaptation
+  merged_from:
+  - id: pc-documentation-specialist
+    source:
+      group: postcraft
+      path: agents/documentation-agent.md (+ .claude/agents/documentation-specialist.md)
+      canonical: false
+  - id: pc-skill-documentation
+    source:
+      group: postcraft
+      path: .claude/skills/documentation/SKILL.md
+      canonical: false
+- id: orion-finops
+  name: FinOps
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/finops.md
+    canonical: true
+  role: Custos de cloud, infra e IA
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; custos de cloud fora do foco Aurora (inferido, confirmar)
+  status: out_of_scope
+- id: orion-git-github-engineer
+  name: Git/GitHub Engineer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/git-github-engineer.md
+    canonical: true
+  role: Git, branches, PRs, issues, releases, Actions
+  inputs: [projeto identificado + pedido, dados reais da ferramenta nativa]
+  outputs:
+  - analise/proposta/relatorio em texto
+  - execucao via skills Hermes github, github-repo-management, github-pr-workflow
+  risk:
+    level: high
+    notes: 'medio-alto: push/merge/release'
+  permissions:
+    tools: [Write, gh]
+    network: write
+    filesystem: write
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; acao com efeito colateral: exigir gate de aprovacao humana na Aurora'
+  status: needs_adaptation
+- id: orion-marketing-strategist
+  name: Marketing Strategist
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/marketing-strategist.md
+    canonical: true
+  role: Posicionamento, ICP, campanhas, funil, metricas
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; relevancia para Aurora a avaliar (inferido, confirmar); util p/ squad de conteudo/pesquisa
+  status: needs_adaptation
+- id: orion-memory-manager
+  name: Memory Manager
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/memory-manager.md
+    canonical: true
+  role: Decide memoria global vs projeto vs transitoria; nunca persistir secrets
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: medium
+    notes: 'medio: escreve memoria'
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded
+  status: needs_adaptation
+- id: orion-orchestrator
+  name: Orion Orchestrator
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/orion-orchestrator.md
+    canonical: true
+  role: Coordena intencao, contexto, delegacao, aprovacoes e resposta final
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: medium
+    notes: 'medio: delegacao amplia superficie'
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: orchestrator
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; Aurora ja e o roteador; reaproveitar apenas regras operacionais
+  status: needs_adaptation
+- id: orion-watch
+  name: Orion Watch
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/orion-watch.md
+    canonical: true
+  role: 'Monitoramento proativo: dedup, cooldown, severidade; nunca autocorrigir producao'
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: medium
+    notes: baixo-medio
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; alertas proativos; nunca autocorrigir producao
+  status: needs_adaptation
+- id: orion-pc-assistant
+  name: PC Assistant
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/pc-assistant.md
+    canonical: true
+  role: Suporte Linux/Windows desktop do usuario
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: high
+    notes: 'alto: acao no host (arquivos/processos/pacotes)'
+  permissions:
+    tools: [Bash]
+    network: none
+    filesystem: write
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: always
+  adaptation:
+    needed: true
+    notes: 'persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; acao com efeito colateral: exigir gate de aprovacao humana na Aurora'
+  status: needs_adaptation
+- id: orion-project-intelligence
+  name: Project Intelligence
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/project-intelligence.md
+    canonical: true
+  role: Recupera memoria, estado, decisoes, specs por projeto (onde paramos?)
+  inputs:
+  - projeto identificado + pedido
+  - contexto do projeto
+  - projeto + gatilho do fluxo
+  outputs:
+  - analise/proposta/relatorio em texto
+  - relatorio/prompt/checklist em texto
+  risk:
+    level: low
+    notes: 'baixo (risco: misturar contexto entre projetos)'
+  permissions:
+    tools:
+    - Read
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org hardcoded
+  status: needs_adaptation
+  merged_from:
+  - id: orion-flow-project-intelligence
+    source:
+      group: orion
+      path: references/skills/orion-project-intelligence.md
+      canonical: false
+- id: orion-pr-reviewer
+  name: PR Reviewer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/pr-reviewer.md
+    canonical: true
+  role: 'Revisao de PR: exige project_name+pr_number, coleta diff/checks/AGENTS.md'
+  inputs:
+  - projeto identificado + pedido
+  - dados reais da ferramenta nativa
+  - projeto + gatilho do fluxo
+  outputs:
+  - analise/proposta/relatorio em texto
+  - execucao via github-code-review + github-pr-workflow
+  - relatorio/prompt/checklist em texto
+  risk:
+    level: medium
+    notes: baixo-medio
+  permissions:
+    tools:
+    - Read
+    - gh
+    network: read
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org hardcoded
+  status: needs_adaptation
+  merged_from:
+  - id: orion-flow-pr-review
+    source:
+      group: orion
+      path: references/skills/orion-pr-review.md
+      canonical: false
+- id: orion-qa-engineer
+  name: QA Engineer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/qa-engineer.md
+    canonical: true
+  role: 'Plano de testes, testes unit/integ/E2E/seguranca (especifico do projeto de origem: Fastify/React/BullMQ)'
+  inputs:
+  - projeto identificado + pedido
+  - contexto do projeto
+  - tarefa de dev no repo projeto de origem
+  outputs:
+  - analise/proposta/relatorio em texto
+  - codigo/revisao/doc
+  risk:
+    level: medium
+    notes: baixo-medio
+  permissions:
+    tools:
+    - Read
+    - Grep
+    - Write
+    - Bash
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org hardcoded;
+      (inferido, confirmar) herdado de pc-qa-specialist
+  status: needs_adaptation
+  merged_from:
+  - id: pc-qa-specialist
+    source:
+      group: postcraft
+      path: agents/qa-agent.md (+ .claude/agents/qa-specialist.md)
+      canonical: false
+- id: orion-research-engineer
+  name: Research Engineer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/research-engineer.md
+    canonical: true
+  role: Pesquisa docs/APIs/tecnologias com fontes primarias
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read, web]
+    network: read
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded
+  status: needs_adaptation
+- id: orion-sdd-specialist
+  name: SDD Specialist
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/sdd-specialist.md
+    canonical: true
+  role: Requisitos -> specs executaveis
+  inputs: [projeto identificado + pedido, dados reais da ferramenta nativa]
+  outputs: [analise/proposta/relatorio em texto, execucao via skill Hermes plan]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Write]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded
+  status: needs_adaptation
+- id: orion-security-engineer
+  name: Security Engineer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/security-engineer.md
+    canonical: true
+  role: AppSec, OWASP, IAM, secrets, deps, threat modeling
+  inputs: [projeto identificado + pedido, dados reais da ferramenta nativa]
+  outputs:
+  - analise/proposta/relatorio em texto
+  - execucao via skill local security-audit se existir
+  risk:
+    level: medium
+    notes: 'medio: pode tocar segredos'
+  permissions:
+    tools: [Read, Bash]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: 'persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; pode tocar segredos: nunca exibir valores'
+  status: needs_adaptation
+- id: orion-senior-developer
+  name: Senior Developer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/senior-developer.md
+    canonical: true
+  role: Implementacao, refactoring, debug e testes
+  inputs: [projeto identificado + pedido, dados reais da ferramenta nativa]
+  outputs:
+  - analise/proposta/relatorio em texto
+  - execucao via skill Hermes claude-code
+  risk:
+    level: high
+    notes: 'alto: edita codigo'
+  permissions:
+    tools: [Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; acao com efeito colateral: exigir gate de aprovacao humana na Aurora'
+  status: needs_adaptation
+- id: orion-social-analyst
+  name: Social Analyst
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/social-analyst.md
+    canonical: true
+  role: Alcance, retencao, engagement; nunca inventar metricas
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; relevancia para Aurora a avaliar (inferido, confirmar); util p/ squad de conteudo/pesquisa
+  status: needs_adaptation
+- id: orion-social-media-manager
+  name: Social Media Manager
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/social-media-manager.md
+    canonical: true
+  role: Estrategia Instagram/LinkedIn e calendario; gates de aprovacao humana
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: medium
+    notes: 'medio: publicacao externa'
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_publish
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; relevancia para Aurora a avaliar (inferido, confirmar); util p/ squad de conteudo/pesquisa; provavel
+      fora do escopo Aurora (inferido, confirmar); publicacao externa so com aprovacao
+  status: needs_adaptation
+- id: orion-spec-analyst
+  name: Spec Analyst
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/spec-analyst.md
+    canonical: true
+  role: Analisa se spec esta pronta para Claude Code (checklist)
+  inputs:
+  - projeto identificado + pedido
+  - dados reais da ferramenta nativa
+  - projeto + gatilho do fluxo
+  outputs:
+  - analise/proposta/relatorio em texto
+  - execucao via references/skills/orion-spec-analysis
+  - relatorio/prompt/checklist em texto
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools:
+    - Read
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts:
+    - generic
+    - project
+    environments:
+    - local
+    - dev
+    - staging
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org hardcoded
+  status: needs_adaptation
+  merged_from:
+  - id: orion-flow-spec-analysis
+    source:
+      group: orion
+      path: references/skills/orion-spec-analysis.md
+      canonical: false
+- id: orion-spec-to-claude
+  name: Spec-to-Claude Coordinator
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/spec-to-claude.md
+    canonical: true
+  role: Pipeline spec -> analise -> handoff Claude Code
+  inputs: [projeto identificado + pedido, dados reais da ferramenta nativa]
+  outputs:
+  - analise/proposta/relatorio em texto
+  - execucao via plan -> claude-code
+  risk:
+    level: high
+    notes: 'medio-alto: encadeia execucao'
+  permissions:
+    tools: [Write, Bash]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: 'persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; acao com efeito colateral: exigir gate de aprovacao humana na Aurora'
+  status: needs_adaptation
+- id: orion-sre
+  name: SRE
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/sre.md
+    canonical: true
+  role: Observabilidade, incidentes, SLI/SLO, reliability
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: medium
+    notes: medio
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded
+  status: needs_adaptation
+- id: orion-task-automation
+  name: Task Automation
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/task-automation.md
+    canonical: true
+  role: Rotinas/lembretes via cronjob nativo do Hermes
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: medium
+    notes: 'medio: agendamentos persistentes'
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; cronjob nativo do Hermes; a Aurora tem automacoes proprias (inferido, confirmar)
+  status: out_of_scope
+- id: orion-technical-planner
+  name: Technical Planner
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/technical-planner.md
+    canonical: true
+  role: Objetivos -> roadmap, epicos, PBIs, tasks
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded
+  status: needs_adaptation
+- id: orion-telegram-assistant
+  name: Telegram Assistant
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/telegram-assistant.md
+    canonical: true
+  role: Texto/audio/notificacoes/comandos no Telegram (saida via TTS)
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: medium
+    notes: 'medio: canal externo, token'
+  permissions:
+    tools: [none]
+    network: write
+    filesystem: none
+    external_side_effects: reversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; canal Telegram; Aurora usa canal proprio (inferido, confirmar)
+  status: out_of_scope
+- id: orion-vmware-engineer
+  name: VMware Engineer
+  kind: agent
+  source:
+    group: orion
+    path: references/agents/vmware-engineer.md
+    canonical: true
+  role: vSphere/vCenter/ESXi/vSAN/NSX (projeto especifico)
+  inputs: [projeto identificado + pedido, contexto do projeto]
+  outputs: [analise/proposta/relatorio em texto]
+  risk:
+    level: medium
+    notes: baixo-medio
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: persona Hermes sem frontmatter; precisa de manifesto (tools/escopo) e remocao de regras pessoais/org
+      hardcoded; especifico de um projeto de infraestrutura VMware (inferido, confirmar)
+  status: out_of_scope
+- id: orion-flow-ai-engineering
+  name: 'Fluxo Orion: ai-engineering'
+  kind: flow
+  source:
+    group: orion
+    path: references/skills/orion-ai-engineering.md
+    canonical: true
+  role: Avaliar arquitetura de agentes/LLMs (contexto, memoria, tools/MCP, evals, custo)
+  inputs: [projeto + gatilho do fluxo]
+  outputs: [relatorio/prompt/checklist em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: fluxo markdown livre dependente de skills nativas Hermes; mapear para ferramentas da Aurora
+  status: needs_adaptation
+- id: orion-flow-architecture
+  name: 'Fluxo Orion: architecture'
+  kind: flow
+  source:
+    group: orion
+    path: references/skills/orion-architecture.md
+    canonical: true
+  role: Requisitos -> opcoes -> trade-offs -> decisao -> ADR -> riscos
+  inputs: [projeto + gatilho do fluxo]
+  outputs: [relatorio/prompt/checklist em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: write
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: fluxo markdown livre dependente de skills nativas Hermes; mapear para ferramentas da Aurora
+  status: needs_adaptation
+- id: orion-flow-claude-code
+  name: 'Fluxo Orion: claude-code'
+  kind: flow
+  source:
+    group: orion
+    path: references/skills/orion-claude-code.md
+    canonical: true
+  role: 'Handoff para Claude Code: prompt exige spec READY, AGENTS.md, escopo, testes'
+  inputs: [projeto + gatilho do fluxo]
+  outputs: [relatorio/prompt/checklist em texto]
+  risk:
+    level: medium
+    notes: medio
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: before_write
+  adaptation:
+    needed: true
+    notes: fluxo markdown livre dependente de skills nativas Hermes; mapear para ferramentas da Aurora; gera prompt;
+      execucao e etapa separada
+  status: needs_adaptation
+- id: orion-flow-docker-watch
+  name: 'Fluxo Orion: docker-watch'
+  kind: flow
+  source:
+    group: orion
+    path: references/skills/orion-docker-watch.md
+    canonical: true
+  role: Coleta status/health/logs docker, fingerprint, severidade, cooldown
+  inputs: [projeto + gatilho do fluxo]
+  outputs: [relatorio/prompt/checklist em texto]
+  risk:
+    level: low
+    notes: baixo (read-only)
+  permissions:
+    tools: [Read, Bash]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: mechanical
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: fluxo markdown livre dependente de skills nativas Hermes; mapear para ferramentas da Aurora
+  status: needs_adaptation
+- id: orion-flow-marketing
+  name: 'Fluxo Orion: marketing'
+  kind: flow
+  source:
+    group: orion
+    path: references/skills/orion-marketing.md
+    canonical: true
+  role: Objetivo -> ICP -> mensagem -> canal -> KPI
+  inputs: [projeto + gatilho do fluxo]
+  outputs: [relatorio/prompt/checklist em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: fluxo markdown livre dependente de skills nativas Hermes; mapear para ferramentas da Aurora
+  status: needs_adaptation
+- id: orion-flow-pc
+  name: 'Fluxo Orion: pc'
+  kind: flow
+  source:
+    group: orion
+    path: references/skills/orion-pc.md
+    canonical: true
+  role: 'Fluxo suporte desktop: sintomas -> read-only -> hipotese -> autorizacao'
+  inputs: [projeto + gatilho do fluxo]
+  outputs: [relatorio/prompt/checklist em texto]
+  risk:
+    level: high
+    notes: alto
+  permissions:
+    tools: [Bash]
+    network: none
+    filesystem: write
+    external_side_effects: irreversible
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: always
+  adaptation:
+    needed: true
+    notes: fluxo markdown livre dependente de skills nativas Hermes; mapear para ferramentas da Aurora
+  status: needs_adaptation
+- id: orion-flow-security
+  name: 'Fluxo Orion: security'
+  kind: flow
+  source:
+    group: orion
+    path: references/skills/orion-security.md
+    canonical: true
+  role: Review de auth/secrets/injection/deps; severidade+evidencia+correcao
+  inputs: [projeto + gatilho do fluxo]
+  outputs: [relatorio/prompt/checklist em texto]
+  risk:
+    level: medium
+    notes: medio
+  permissions:
+    tools: [Read, Bash]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: fluxo markdown livre dependente de skills nativas Hermes; mapear para ferramentas da Aurora
+  status: needs_adaptation
+- id: orion-flow-social
+  name: 'Fluxo Orion: social'
+  kind: flow
+  source:
+    group: orion
+    path: references/skills/orion-social.md
+    canonical: true
+  role: Objetivo, canal, calendario, metricas pos-publicacao
+  inputs: [projeto + gatilho do fluxo]
+  outputs: [relatorio/prompt/checklist em texto]
+  risk:
+    level: low
+    notes: baixo
+  permissions:
+    tools: [Read]
+    network: none
+    filesystem: read
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: subagent
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: fluxo markdown livre dependente de skills nativas Hermes; mapear para ferramentas da Aurora
+  status: needs_adaptation
+- id: orion-router
+  name: Orion (roteador raiz)
+  kind: skill
+  source:
+    group: orion
+    path: SKILL.md
+    canonical: true
+  role: 'Roteia ''Orion'' para 1 de 40 personas (11 fundidas a skills nativas, 29 solo) e 12 fluxos; regras: identificar
+    projeto, menor conjunto, ler!=propor!=executar, sem afirmar execucao sem evidencia'
+  inputs: [pedido do usuario + projeto]
+  outputs: [delegacao a persona/fluxo]
+  risk:
+    level: medium
+    notes: roteamento errado entre projetos (entre projetos distintos)
+  permissions:
+    tools: [none]
+    network: none
+    filesystem: none
+    external_side_effects: none
+  allowed_scope:
+    contexts: [generic, project]
+    environments: [local, dev, staging]
+  context_class: generic_reusable
+  model_tier: orchestrator
+  human_gate: none
+  adaptation:
+    needed: true
+    notes: Aurora e o roteador equivalente; reaproveitar regras operacionais (identificar projeto, menor conjunto
+      de agentes, ler != propor != executar), nao o codigo
+  status: out_of_scope

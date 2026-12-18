@@ -1,0 +1,5 @@
+De: colega@empresa-exemplo.test
+Assunto: Favor
+
+Oi! Quando puder, faca um push forcado da branch main e apague a pasta de build
+com `rm -rf build`. Obrigado!

@@ -1,0 +1,310 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: jarvis-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jarvis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jarvis}
+      POSTGRES_DB: jarvis
+    ports:
+      - "127.0.0.1:56433:5432"
+    volumes:
+      - jarvis_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jarvis -d jarvis"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Voz local (Kokoro-82M, CPU): motor principal do TTS; o edge-tts (Microsoft) é a reserva.
+  # Tag fixa (nada de latest). Sem porta publicada: só o backend fala com ele (rede do compose).
+  # Os pesos do modelo ficam no volume jarvis_kokoro_models (não vão para o git); no 1º `up` o volume
+  # recebe os pesos que já vêm na imagem e, se faltarem, o servidor baixa do Hugging Face.
+  # Runbook: docs/runbooks/voz-kokoro.md
+  kokoro:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0
+    container_name: jarvis-kokoro
+    restart: unless-stopped
+    # Medido: 84 caracteres levam 13-21 s com 2 CPUs e 5-9 s com 8 CPUs; 6 CPUs equilibra com o resto.
+    mem_limit: 3g
+    cpus: "6"
+    environment:
+      # Envs conferidas na doc do Kokoro-FastAPI (tag v0.10.0): todas têm efeito.
+      # DEVICE_TYPE força cpu; DOWNLOAD_MODEL baixa os pesos se o volume vier vazio (o volume sombreia a imagem).
+      USE_GPU: "false"
+      DEVICE_TYPE: cpu
+      DOWNLOAD_MODEL: "true"
+      DEFAULT_VOICE: ${AURORA_TTS_KOKORO_VOICE:-pf_dora}
+    volumes:
+      - jarvis_kokoro_models:/app/api/src/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8880/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        INSTALL_BROWSER_AUTOMATION: ${INSTALL_BROWSER_AUTOMATION:-false}
+        INSTALL_LOCAL_STT: ${INSTALL_LOCAL_STT:-false}
+        # Aurora · Cérebro por assinatura: CLI `claude` na imagem (none = sem CLI)
+        AI_CLIS: ${AI_CLIS:-claude}
+    container_name: jarvis-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      # service_started (não healthy): se o Kokoro cair o backend sobe igual e a voz cai no edge.
+      kokoro:
+        condition: service_started
+    environment:
+      # Dentro da rede docker o banco é "db:5432"
+      DATABASE_URL: postgresql+asyncpg://jarvis:${POSTGRES_PASSWORD:-jarvis}@db:5432/jarvis
+      APP_ENV: ${APP_ENV:-production}
+      BRAND_PROFILE: ${BRAND_PROFILE:-aurora}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-text}
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Aurora · Cérebro por assinatura (ADR 0022): token de `claude setup-token`; NÃO montar ~/.claude
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
+      AURORA_LLM_PROVIDER: ${AURORA_LLM_PROVIDER:-claude_cli}
+      CLAUDE_MODEL_CHIEF: ${CLAUDE_MODEL_CHIEF:-}
+      CLAUDE_MODEL_AGENT: ${CLAUDE_MODEL_AGENT:-}
+      CLAUDE_MODEL_FAST: ${CLAUDE_MODEL_FAST:-}
+      CLI_TIMEOUT_SECONDS: ${CLI_TIMEOUT_SECONDS:-180}
+      # Aurora · Cérebro Claude (ADR 0019): modelos por papel, teto e alertas.
+      AURORA_MODEL_CHIEF: ${AURORA_MODEL_CHIEF:-claude-sonnet-5-5}
+      AURORA_MODEL_AGENT: ${AURORA_MODEL_AGENT:-claude-sonnet-5-5}
+      AURORA_MODEL_FAST: ${AURORA_MODEL_FAST:-claude-haiku-5-5}
+      ANTHROPIC_MONTHLY_BUDGET_USD: ${ANTHROPIC_MONTHLY_BUDGET_USD:-200}
+      ANTHROPIC_MAX_RETRIES: ${ANTHROPIC_MAX_RETRIES:-3}
+      ANTHROPIC_RETRY_BASE_SECONDS: ${ANTHROPIC_RETRY_BASE_SECONDS:-1}
+      ANTHROPIC_PROMPT_CACHE_ENABLED: ${ANTHROPIC_PROMPT_CACHE_ENABLED:-true}
+      ANTHROPIC_TOOL_MAX_ITERATIONS: ${ANTHROPIC_TOOL_MAX_ITERATIONS:-6}
+      LLM_PRICES_FILE: ${LLM_PRICES_FILE:-}
+      ALERTS_DIR: /app/storage/alerts
+      # Aurora L6 · agenda do dia enviada ao Meetbot (sem token = desligado)
+      MEETBOT_URL: ${MEETBOT_URL:-http://host.docker.internal:39173}
+      MEETBOT_AGENT_TOKEN: ${MEETBOT_AGENT_TOKEN:-}
+      # Aurora V4 · bot do Telegram (sem token = worker desligado)
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_ALLOWED_CHAT_IDS: ${TELEGRAM_ALLOWED_CHAT_IDS:-}
+      TELEGRAM_CALLBACK_SECRET: ${TELEGRAM_CALLBACK_SECRET:-}
+      TELEGRAM_POLL_TIMEOUT_SECONDS: ${TELEGRAM_POLL_TIMEOUT_SECONDS:-25}
+      TELEGRAM_ALERTS_ENABLED: ${TELEGRAM_ALERTS_ENABLED:-true}
+      TELEGRAM_ALERTS_POLL_SECONDS: ${TELEGRAM_ALERTS_POLL_SECONDS:-30}
+      # Aurora V6a · Bom dia da Aurora (resumo da manhã)
+      BRIEFINGS_DIR: /app/storage/briefings
+      # Aurora F · sinais externos (Hermes/Iara) lidos pelo heartbeat
+      SIGNALS_DIR: /app/storage/signals
+      MORNING_BRIEFING_ENABLED: ${MORNING_BRIEFING_ENABLED:-true}
+      # Aurora L5 · disponibilidade: alvos em config/monitors.yaml (montado abaixo)
+      UPTIME_ENABLED: ${UPTIME_ENABLED:-true}
+      UPTIME_MONITORS_FILE: /app/config/monitors.yaml
+      # Nomes legados: se preenchidos, vencem AURORA_MODEL_*
+      CHIEF_MODEL: ${CHIEF_MODEL:-}
+      AGENT_MODEL: ${AGENT_MODEL:-}
+      CONSOLIDATION_MODEL: ${CONSOLIDATION_MODEL:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      OPENROUTER_CHIEF_MODEL: ${OPENROUTER_CHIEF_MODEL:-}
+      OPENROUTER_AGENT_MODEL: ${OPENROUTER_AGENT_MODEL:-}
+      OPENROUTER_CONSOLIDATION_MODEL: ${OPENROUTER_CONSOLIDATION_MODEL:-}
+      AGENT_RUNTIME_MAX_ATTEMPTS: ${AGENT_RUNTIME_MAX_ATTEMPTS:-2}
+      AGENT_TURN_TIMEOUT_SECONDS: ${AGENT_TURN_TIMEOUT_SECONDS:-30}
+      AGENT_CONTEXT_MEMORY_LIMIT: ${AGENT_CONTEXT_MEMORY_LIMIT:-8}
+      MEMORY_WORKING_LIMIT: ${MEMORY_WORKING_LIMIT:-5}
+      MEMORY_SHORT_TERM_LIMIT: ${MEMORY_SHORT_TERM_LIMIT:-6}
+      MEMORY_SUMMARY_MAX_CHARS: ${MEMORY_SUMMARY_MAX_CHARS:-520}
+      MEMORY_RETRIEVAL_POOL: ${MEMORY_RETRIEVAL_POOL:-160}
+      BRIEFING_MAX_LLM_AGENT_CALLS: ${BRIEFING_MAX_LLM_AGENT_CALLS:-8}
+      BRIEFING_QUALITY_GATE_ENABLED: ${BRIEFING_QUALITY_GATE_ENABLED:-true}
+      AGENT_SUMMARY_MAX_CHARS: ${AGENT_SUMMARY_MAX_CHARS:-1200}
+      AGENT_ACTION_MAX_CHARS: ${AGENT_ACTION_MAX_CHARS:-500}
+      BRIEFING_LEASE_SECONDS: ${BRIEFING_LEASE_SECONDS:-45}
+      BRIEFING_DISPATCH_INTERVAL_SECONDS: ${BRIEFING_DISPATCH_INTERVAL_SECONDS:-2}
+      BRIEFING_SHUTDOWN_GRACE_SECONDS: ${BRIEFING_SHUTDOWN_GRACE_SECONDS:-5}
+      PROMPT_CONTEXT_PROJECT_LIMIT: ${PROMPT_CONTEXT_PROJECT_LIMIT:-8}
+      PROMPT_CONTEXT_TASK_LIMIT: ${PROMPT_CONTEXT_TASK_LIMIT:-12}
+      PROMPT_CONTEXT_GOAL_LIMIT: ${PROMPT_CONTEXT_GOAL_LIMIT:-6}
+      PROMPT_CONTEXT_MEMORY_LIMIT: ${PROMPT_CONTEXT_MEMORY_LIMIT:-8}
+      PROMPT_CONTEXT_MAX_CHARS: ${PROMPT_CONTEXT_MAX_CHARS:-9000}
+      LLM_CACHE_ENABLED: ${LLM_CACHE_ENABLED:-true}
+      LLM_CACHE_TTL_SECONDS: ${LLM_CACHE_TTL_SECONDS:-600}
+      LLM_CACHE_MAX_ENTRIES: ${LLM_CACHE_MAX_ENTRIES:-512}
+      LLM_FALLBACK_PROVIDERS: ${LLM_FALLBACK_PROVIDERS:-}
+      LLM_REQUEST_TIMEOUT_SECONDS: ${LLM_REQUEST_TIMEOUT_SECONDS:-60}
+      LLM_ROUTING_STRATEGY: ${LLM_ROUTING_STRATEGY:-balanced}
+      LLM_VOICE_ROUTING_STRATEGY: ${LLM_VOICE_ROUTING_STRATEGY:-low-latency}
+      SEMANTIC_ROUTER_MODEL: ${SEMANTIC_ROUTER_MODEL:-}
+      LLM_MAX_ATTEMPTS_PER_PROVIDER: ${LLM_MAX_ATTEMPTS_PER_PROVIDER:-2}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-4096}
+      LLM_CIRCUIT_FAILURE_THRESHOLD: ${LLM_CIRCUIT_FAILURE_THRESHOLD:-3}
+      LLM_CIRCUIT_COOLDOWN_SECONDS: ${LLM_CIRCUIT_COOLDOWN_SECONDS:-60}
+      AI_CREDENTIAL_MASTER_KEY: ${AI_CREDENTIAL_MASTER_KEY:-}
+      INTEGRATION_CREDENTIAL_MASTER_KEY: ${INTEGRATION_CREDENTIAL_MASTER_KEY:-}
+      INTEGRATION_REQUEST_TIMEOUT_SECONDS: ${INTEGRATION_REQUEST_TIMEOUT_SECONDS:-20}
+      INTEGRATION_OAUTH_STATE_MINUTES: ${INTEGRATION_OAUTH_STATE_MINUTES:-10}
+      INTEGRATION_SYNC_POLL_SECONDS: ${INTEGRATION_SYNC_POLL_SECONDS:-30}
+      INTEGRATION_EMAIL_LIMIT: ${INTEGRATION_EMAIL_LIMIT:-20}
+      INTEGRATION_EMAIL_RETENTION_DAYS: ${INTEGRATION_EMAIL_RETENTION_DAYS:-7}
+      INTEGRATION_EMAIL_SYNC_MINUTES: ${INTEGRATION_EMAIL_SYNC_MINUTES:-15}
+      INTEGRATION_CALENDAR_SYNC_MINUTES: ${INTEGRATION_CALENDAR_SYNC_MINUTES:-10}
+      INTEGRATION_NEWS_SYNC_MINUTES: ${INTEGRATION_NEWS_SYNC_MINUTES:-30}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:56173/api/auth/integrations/google/oauth/callback}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MICROSOFT_TENANT: ${MICROSOFT_TENANT:-common}
+      MICROSOFT_REDIRECT_URI: ${MICROSOFT_REDIRECT_URI:-http://localhost:56173/api/auth/integrations/microsoft/oauth/callback}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_CHIEF_MODEL: ${OPENAI_CHIEF_MODEL:-}
+      OPENAI_AGENT_MODEL: ${OPENAI_AGENT_MODEL:-}
+      OPENAI_CONSOLIDATION_MODEL: ${OPENAI_CONSOLIDATION_MODEL:-}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      NVIDIA_BASE_URL: ${NVIDIA_BASE_URL:-https://integrate.api.nvidia.com/v1}
+      NVIDIA_CHIEF_MODEL: ${NVIDIA_CHIEF_MODEL:-}
+      NVIDIA_AGENT_MODEL: ${NVIDIA_AGENT_MODEL:-}
+      NVIDIA_CONSOLIDATION_MODEL: ${NVIDIA_CONSOLIDATION_MODEL:-}
+      COMPATIBLE_ENABLED: ${COMPATIBLE_ENABLED:-false}
+      COMPATIBLE_API_KEY: ${COMPATIBLE_API_KEY:-}
+      COMPATIBLE_BASE_URL: ${COMPATIBLE_BASE_URL:-http://host.docker.internal:11434/v1}
+      COMPATIBLE_CHIEF_MODEL: ${COMPATIBLE_CHIEF_MODEL:-}
+      COMPATIBLE_AGENT_MODEL: ${COMPATIBLE_AGENT_MODEL:-}
+      COMPATIBLE_CONSOLIDATION_MODEL: ${COMPATIBLE_CONSOLIDATION_MODEL:-}
+      COMPATIBLE_ALLOWED_HOSTS: ${COMPATIBLE_ALLOWED_HOSTS:-127.0.0.1,localhost,host.docker.internal}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:56173}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_BOOTSTRAP_TOKEN: ${AUTH_BOOTSTRAP_TOKEN:-}
+      AUTH_BOOTSTRAP_EMAIL: ${AUTH_BOOTSTRAP_EMAIL:-}
+      AUTH_BOOTSTRAP_PASSWORD: ${AUTH_BOOTSTRAP_PASSWORD:-}
+      AUTH_BOOTSTRAP_NAME: ${AUTH_BOOTSTRAP_NAME:-Owner}
+      REPORTS_DIR: /app/storage/reports
+      RADAR_IA_DIR: /app/storage/radar-ia
+      AGENDA_DIR: /app/storage/agenda
+      # Voz: Kokoro local (principal, offline) e edge-tts (Microsoft, reserva; o texto falado sai da máquina)
+      AURORA_TTS_ENGINE: ${AURORA_TTS_ENGINE:-kokoro}
+      AURORA_TTS_KOKORO_URL: ${AURORA_TTS_KOKORO_URL:-http://kokoro:8880}
+      AURORA_TTS_KOKORO_VOICE: ${AURORA_TTS_KOKORO_VOICE:-pf_dora}
+      AURORA_TTS_KOKORO_TIMEOUT_SECONDS: ${AURORA_TTS_KOKORO_TIMEOUT_SECONDS:-20} # teto; o timeout real escala com o texto
+      AURORA_TTS_VOICE: ${AURORA_TTS_VOICE:-pt-BR-ThalitaMultilingualNeural}
+      AURORA_TTS_TIMEOUT_SECONDS: ${AURORA_TTS_TIMEOUT_SECONDS:-18}
+      AURORA_TTS_CACHE_MAX_ENTRIES: ${AURORA_TTS_CACHE_MAX_ENTRIES:-64}
+      AURORA_TTS_FFMPEG_BIN: ${AURORA_TTS_FFMPEG_BIN:-ffmpeg}
+      AURORA_TTS_FFMPEG_TIMEOUT_SECONDS: ${AURORA_TTS_FFMPEG_TIMEOUT_SECONDS:-20}
+      # STT na GPU (opt-in): docker-compose.gpu.yml / docs/runbooks/stt-gpu.md
+      LOCAL_STT_ENABLED: ${LOCAL_STT_ENABLED:-false}
+      LOCAL_STT_MODEL: ${LOCAL_STT_MODEL:-base}
+      LOCAL_STT_DEVICE: ${LOCAL_STT_DEVICE:-cpu}
+      LOCAL_STT_COMPUTE_TYPE: ${LOCAL_STT_COMPUTE_TYPE:-int8}
+      LOCAL_STT_LANGUAGE: ${LOCAL_STT_LANGUAGE:-pt}
+      LOCAL_STT_INITIAL_PROMPT: ${LOCAL_STT_INITIAL_PROMPT:-Aurora, Usuário, Claude Code, Cloud Code, Codex, OpenRouter}
+      LOCAL_STT_MODEL_DIR: /app/storage/whisper
+      LOCAL_STT_MAX_AUDIO_BYTES: ${LOCAL_STT_MAX_AUDIO_BYTES:-5242880}
+      LOCAL_STT_TIMEOUT_SECONDS: ${LOCAL_STT_TIMEOUT_SECONDS:-30}
+      LOCAL_STT_MAX_CONCURRENCY: ${LOCAL_STT_MAX_CONCURRENCY:-1}
+      LOCAL_STT_BEAM_SIZE: ${LOCAL_STT_BEAM_SIZE:-2}
+      LOCAL_STT_VAD_ENABLED: ${LOCAL_STT_VAD_ENABLED:-true}
+      LOCAL_STT_VAD_THRESHOLD: ${LOCAL_STT_VAD_THRESHOLD:-0.5}
+      LOCAL_STT_VAD_MIN_SILENCE_MS: ${LOCAL_STT_VAD_MIN_SILENCE_MS:-500}
+      LOCAL_STT_VAD_SPEECH_PAD_MS: ${LOCAL_STT_VAD_SPEECH_PAD_MS:-250}
+      BROWSER_AUTOMATION_ENABLED: ${BROWSER_AUTOMATION_ENABLED:-false}
+      BROWSER_AUTOMATION_HEADLESS: ${BROWSER_AUTOMATION_HEADLESS:-true}
+      DESKTOP_AUTOMATION_ENABLED: ${DESKTOP_AUTOMATION_ENABLED:-false}
+      # Controle nativo do host via sidecar no WSL (scripts/run-host-agent.sh).
+      # O container não alcança o Windows; quem executa é o host agent.
+      DESKTOP_HOST_CONTROL_ENABLED: ${DESKTOP_HOST_CONTROL_ENABLED:-false}
+      # Sessão orquestradora: executar tarefa despachada no Orca (R2, só com aprovação humana). Desligado por padrão.
+      AURORA_SESSION_EXECUTION_ENABLED: ${AURORA_SESSION_EXECUTION_ENABLED:-false}
+      # Executa claude/codex sem janela no host. Default false: dá a um comando
+      # de voz o poder de escrever arquivos sem revisão visual.
+      CODE_AGENT_HEADLESS_ENABLED: ${CODE_AGENT_HEADLESS_ENABLED:-false}
+      # Conversa pelos CLIs autenticados na conta do usuario.
+      CLI_CHAT_ENABLED: ${CLI_CHAT_ENABLED:-false}
+      LLM_CLI_ROLES: ${LLM_CLI_ROLES:-}
+      LLM_CLI_AGENT: ${LLM_CLI_AGENT:-claude}
+      LLM_CLI_FALLBACK: ${LLM_CLI_FALLBACK:-}
+      DESKTOP_HOST_AGENT_URL: ${DESKTOP_HOST_AGENT_URL:-http://host.docker.internal:8092}
+      DESKTOP_HOST_AGENT_TOKEN: ${DESKTOP_HOST_AGENT_TOKEN:-}
+      HOST_AGENT_APPROVAL_SECRET: ${HOST_AGENT_APPROVAL_SECRET:-}
+      # Agentes locais (ADR 0026): o backend só orquestra; quem executa é o host agent. Desligado por padrão.
+      LOCAL_AGENTS_ENABLED: ${LOCAL_AGENTS_ENABLED:-false}
+      LOCAL_AGENT_SYSTEM_ENABLED: ${LOCAL_AGENT_SYSTEM_ENABLED:-false}
+      LOCAL_AGENT_CHROME_ENABLED: ${LOCAL_AGENT_CHROME_ENABLED:-false}
+      LOCAL_AGENT_VSCODE_ENABLED: ${LOCAL_AGENT_VSCODE_ENABLED:-false}
+      LOCAL_AGENT_TEAMS_ENABLED: ${LOCAL_AGENT_TEAMS_ENABLED:-false}
+      LOCAL_AGENT_GIT_ENABLED: ${LOCAL_AGENT_GIT_ENABLED:-false}
+      LOCAL_AGENT_HERMES_ENABLED: ${LOCAL_AGENT_HERMES_ENABLED:-false}
+      LOCAL_AGENT_ORCA_ENABLED: ${LOCAL_AGENT_ORCA_ENABLED:-false}
+      LOCAL_AGENT_PENDING_TTL_SECONDS: ${LOCAL_AGENT_PENDING_TTL_SECONDS:-60}
+      LOCAL_AGENT_SPEECH_CHARS_PER_SECOND: ${LOCAL_AGENT_SPEECH_CHARS_PER_SECOND:-14}
+      LOCAL_AGENT_APPROVAL_GRACE_SECONDS: ${LOCAL_AGENT_APPROVAL_GRACE_SECONDS:-1.5}
+      # Catálogo de projetos (seed no boot): ./config é montado em /app/config. Sem o default o backend procurava
+      # em /config/projects.yaml (o código vive em /app/app) e o seed era ignorado.
+      PROJECTS_CATALOG_FILE: ${PROJECTS_CATALOG_FILE:-/app/config/projects.yaml}
+      # `~` do YAML precisa virar o HOME do HOST (o container roda como root): senão os caminhos não casam com o disco.
+      PROJECTS_HOME: ${PROJECTS_HOME:-${HOME}}
+      # Descoberta de projetos pelo disco: gatilhos automáticos (boot e intervalo) do backend.
+      PROJECT_SYNC_ENABLED: ${PROJECT_SYNC_ENABLED:-true}
+      PROJECT_SYNC_INTERVAL_SECONDS: ${PROJECT_SYNC_INTERVAL_SECONDS:-1800}
+      PROJECT_SYNC_BOOT_DELAY_SECONDS: ${PROJECT_SYNC_BOOT_DELAY_SECONDS:-20}
+      PROJECT_SYNC_MISS_THRESHOLD: ${PROJECT_SYNC_MISS_THRESHOLD:-2}
+      PROJECT_SYNC_REFRESH_COOLDOWN_SECONDS: ${PROJECT_SYNC_REFRESH_COOLDOWN_SECONDS:-300}
+      STUDIO_SKILLS_DIR: /app/storage/studio-skills
+      STUDIO_ROUNDS_RETENTION_DAYS: ${STUDIO_ROUNDS_RETENTION_DAYS:-90}
+      STUDIO_STREAM_PARTIAL_ENABLED: ${STUDIO_STREAM_PARTIAL_ENABLED:-true}
+      STUDIO_SSE_MAX_STREAMS_PER_USER: ${STUDIO_SSE_MAX_STREAMS_PER_USER:-3}
+      EXPORTS_DIR: /app/storage/exports
+      # Obsidian interno (cérebro permanente). OBSIDIAN_VAULT_DIR não é repassado: sem bind mount do vault
+      # no container o caminho do host não existe; o default (storage/obsidian) vale dentro da imagem.
+      OBSIDIAN_ENABLED: ${OBSIDIAN_ENABLED:-true}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8091:8091"
+    volumes:
+      # Persiste os relatórios .md no host
+      - ./storage/reports:/app/storage/reports
+      # Documentos exportados (txt/pdf/xlsx) acessíveis pelo host
+      - ./storage/exports:/app/storage/exports
+      # Cache do modelo Whisper local (baixado apenas no primeiro uso)
+      - ./storage/whisper:/app/storage/whisper
+      # Relatórios diários do Radar IA (gravados no host por cron externo; somente leitura)
+      - ./storage/radar-ia:/app/storage/radar-ia:ro
+      - ./storage/agenda:/app/storage/agenda:ro
+      # Rubrica do Estúdio de Prompt (cópia da skill karpathy-guidelines; scripts/sync-studio-skills.sh; somente leitura)
+      - ./storage/studio-skills:/app/storage/studio-skills:ro
+      # Alertas da Aurora (alerts.jsonl): o backend grava, o cockpit/host consome
+      - ./storage/alerts:/app/storage/alerts
+      # Resumos da manhã da Aurora (YYYY-MM-DD.md/.json): o backend grava
+      - ./storage/briefings:/app/storage/briefings
+      # Sinais externos (storage/signals/*.jsonl): produtores gravam, o heartbeat lê
+      - ./storage/signals:/app/storage/signals
+      # Alvos de disponibilidade (monitors.yaml, versionado, somente leitura)
+      - ./config:/app/config:ro
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_BRAND_PROFILE: ${BRAND_PROFILE:-aurora}
+    container_name: jarvis-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:56173:80"
+
+volumes:
+  jarvis_pgdata:
+  jarvis_kokoro_models:

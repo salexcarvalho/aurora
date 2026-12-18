@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZEUS</title>
+<style>
+  :root{
+    --gold:#f5b400;
+    --violet:#8b5cf6;
+    --cyan:#22d3ee;
+    --bg:#05060a;
+    --bg2:#0c0e16;
+    --text:#e8e8f0;
+    --muted:#8a90a6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:100%;height:100%;background:var(--bg);color:var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow-x:hidden;
+  }
+  #boot-screen,#activation-screen{
+    position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at center, #10121c 0%, #05060a 80%);
+    z-index:999;transition:opacity .6s ease;
+    text-align:center;padding:20px;
+  }
+  .brand{
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size:clamp(2.5rem,9vw,6rem);
+    font-weight:800;letter-spacing:.08em;
+    background:linear-gradient(90deg, var(--gold), var(--violet));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand-rule{
+    width:min(70vw,420px);height:2px;margin:18px 0;
+    background:linear-gradient(90deg, transparent, var(--gold), var(--violet), transparent);
+  }
+  .blink{animation:blink 1.2s infinite; letter-spacing:.2em; font-size:.85rem; color:var(--muted);}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+  .version-tag{margin-top:26px;font-size:.7rem;color:var(--muted);letter-spacing:.15em;}
+  #activate-btn{
+    margin-top:34px;padding:14px 38px;font-size:1rem;letter-spacing:.1em;
+    background:transparent;border:1px solid var(--gold);color:var(--gold);
+    border-radius:6px;cursor:pointer;transition:all .25s ease;
+    font-family:inherit;
+  }
+  #activate-btn:hover{background:var(--gold);color:#111;box-shadow:0 0 30px rgba(245,180,0,.5);}
+  .hint{margin-top:14px;font-size:.7rem;color:var(--muted);letter-spacing:.15em;}
+
+  #app{display:none;min-height:100vh;flex-direction:column;align-items:center;padding:18px 14px 40px;}
+  .topbar{
+    width:100%;max-width:960px;display:flex;gap:10px;align-items:center;
+    background:var(--bg2);border:1px solid #1c2030;border-radius:10px;padding:10px 14px;margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .topbar input{
+    flex:1;min-width:180px;background:#0a0c14;border:1px solid #232838;color:var(--text);
+    padding:9px 12px;border-radius:6px;font-size:.85rem;
+  }
+  .topbar button{
+    background:var(--gold);color:#111;border:none;padding:9px 16px;border-radius:6px;
+    font-weight:600;cursor:pointer;font-size:.8rem;
+  }
+  .topbar .status-dot{width:9px;height:9px;border-radius:50%;background:#444;}
+  .topbar .status-dot.ok{background:#22c55e;box-shadow:0 0 8px #22c55e;}
+
+  .assistant-name{
+    font-family: ui-monospace, monospace;font-weight:800;letter-spacing:.15em;
+    font-size:1.6rem;
+    background:linear-gradient(90deg, var(--gold), var(--violet));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:10px;
+  }
+
+  .orb-wrap{position:relative;width:220px;height:220px;display:flex;align-items:center;justify-content:center;margin:10px 0 16px;cursor:pointer;}
+  .orb{
+    width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff6d8, var(--gold) 40%, #7a4d00 100%);
+    box-shadow:0 0 40px rgba(245,180,0,.55), inset 0 0 30px rgba(255,255,255,.25);
+    animation:idlePulse 3.2s ease-in-out infinite;
+  }
+  .orb-wrap.listening .orb{animation:listenPulse 1s ease-in-out infinite;}
+  .orb-wrap.thinking .orb{animation:thinkPulse .45s ease-in-out infinite;}
+  .orb-wrap.speaking .orb{animation:speakPulse 1.4s ease-in-out infinite;}
+  @keyframes idlePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+  @keyframes listenPulse{0%,100%{transform:scale(1);box-shadow:0 0 40px rgba(245,180,0,.55);}50%{transform:scale(1.12);box-shadow:0 0 70px rgba(34,211,238,.7);}}
+  @keyframes thinkPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+  @keyframes speakPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+
+  .status-line{font-size:.75rem;color:var(--muted);letter-spacing:.1em;margin-bottom:14px;text-transform:uppercase;}
+  .convo{width:100%;max-width:640px;text-align:center;min-height:60px;margin-bottom:14px;}
+  .convo .you{color:var(--cyan);font-size:.95rem;margin-bottom:6px;}
+  .convo .him{color:var(--gold);font-size:1.02rem;font-weight:500;}
+
+  .controls{display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap;justify-content:center;}
+  .icon-btn{
+    width:46px;height:46px;border-radius:50%;border:1px solid #232838;background:var(--bg2);
+    color:var(--text);cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;
+  }
+  .icon-btn.active{border-color:var(--gold);color:var(--gold);}
+  .text-input-row{display:flex;gap:8px;width:100%;max-width:560px;}
+  .text-input-row input{
+    flex:1;background:var(--bg2);border:1px solid #232838;color:var(--text);
+    padding:11px 14px;border-radius:8px;font-size:.9rem;
+  }
+  .text-input-row button{
+    background:var(--violet);color:#fff;border:none;padding:0 18px;border-radius:8px;cursor:pointer;font-weight:600;
+  }
+
+  .brain-panel{width:100%;max-width:1020px;margin-top:34px;background:var(--bg2);border:1px solid #1c2030;border-radius:14px;padding:16px;}
+  .brain-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px;}
+  .brain-title{font-weight:700;letter-spacing:.05em;}
+  .brain-sub{font-size:.72rem;color:var(--muted);}
+  .brain-header .right{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--muted);}
+  .brain-header button{
+    background:transparent;border:1px solid #2a2f42;color:var(--text);border-radius:6px;
+    width:32px;height:32px;cursor:pointer;font-size:1rem;
+  }
+  .brain-svg-container{width:100%;overflow-x:auto;}
+  .brain-svg-container svg{width:100%;height:auto;display:block;min-width:600px;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px;font-size:.75rem;color:var(--muted);}
+  .legend .item{display:flex;align-items:center;gap:6px;}
+  .legend .dot{width:9px;height:9px;border-radius:50%;}
+  .legend .injected{color:#22c55e;margin-left:auto;}
+
+  .edge-line{stroke-dasharray:9 7;animation:dashmove 1.4s linear infinite;}
+  @keyframes dashmove{to{stroke-dashoffset:-160;}}
+  .core-ring{animation:breathe 2.4s ease-in-out infinite;}
+  .node-ring{animation:breathe 2.8s ease-in-out infinite;}
+  @keyframes breathe{0%,100%{opacity:.25;transform:scale(1);}50%{opacity:.7;transform:scale(1.12);}}
+  .node-label{fill:#c9cbdb;font-size:11px;font-family:inherit;}
+  .node-blink{animation:blinkNode .5s ease-in-out 3;}
+  @keyframes blinkNode{0%,100%{filter:brightness(1);}50%{filter:brightness(2.2);}}
+
+  .editor-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:1200;padding:16px;
+  }
+  .editor-box{
+    background:var(--bg2);border:1px solid #232838;border-radius:12px;padding:20px;width:100%;max-width:420px;
+  }
+  .editor-box h3{margin-bottom:12px;font-size:1rem;}
+  .editor-box label{display:block;font-size:.72rem;color:var(--muted);margin:10px 0 4px;}
+  .editor-box input,.editor-box select,.editor-box textarea{
+    width:100%;background:#0a0c14;border:1px solid #232838;color:var(--text);padding:8px 10px;border-radius:6px;font-size:.85rem;font-family:inherit;
+  }
+  .editor-box textarea{min-height:80px;resize:vertical;}
+  .editor-actions{display:flex;justify-content:space-between;margin-top:16px;gap:8px;}
+  .editor-actions button{padding:8px 14px;border-radius:6px;border:none;cursor:pointer;font-weight:600;font-size:.8rem;}
+  .btn-save{background:var(--gold);color:#111;}
+  .btn-del{background:#3a1420;color:#ff8a8a;}
+  .btn-cancel{background:#232838;color:var(--text);}
+
+  .error-banner{
+    width:100%;max-width:640px;background:#3a1420;border:1px solid #7a2a3a;color:#ffb3b3;
+    padding:10px 14px;border-radius:8px;font-size:.82rem;margin-bottom:12px;display:none;
+  }
+  @media (max-width:520px){
+    .orb-wrap{width:170px;height:170px;} .orb{width:120px;height:120px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="boot-screen">
+  <div class="brand">ZEUS</div>
+  <div class="brand-rule"></div>
+  <div class="blink">SINCRONIZANDO DADOS...</div>
+  <div class="version-tag">v5.0 · REBUILD</div>
+</div>
+
+<div id="activation-screen" style="display:none;">
+  <div class="brand">ZEUS</div>
+  <button id="activate-btn">► ATIVAR SISTEMA</button>
+  <div class="hint">CLIQUE PARA INICIAR</div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <span class="status-dot" id="key-dot"></span>
+    <input id="api-key-input" type="password" placeholder="Cole sua Anthropic API key (console.anthropic.com)">
+    <button id="save-key-btn">SALVAR</button>
+  </div>
+
+  <div class="error-banner" id="error-banner"></div>
+
+  <div class="assistant-name">ZEUS</div>
+  <div class="orb-wrap" id="orb-wrap"><div class="orb" id="orb"></div></div>
+  <div class="status-line" id="status-line">ocioso</div>
+
+  <div class="convo">
+    <div class="you" id="you-line"></div>
+    <div class="him" id="him-line"></div>
+  </div>
+
+  <div class="controls">
+    <button class="icon-btn" id="mic-btn" title="Microfone">🎙️</button>
+    <button class="icon-btn" id="stop-btn" title="Interromper fala">⏹️</button>
+  </div>
+
+  <div class="text-input-row">
+    <input id="text-input" type="text" placeholder="ou digite e tecle Enter">
+    <button id="send-btn">Enviar</button>
+  </div>
+
+  <div class="brain-panel">
+    <div class="brain-header">
+      <div>
+        <div class="brain-title">🧠 SECOND BRAIN</div>
+        <div class="brain-sub">contexto vivo injetado nas respostas de Zeus</div>
+      </div>
+      <div class="right">
+        <span id="brain-count">0 notas · 0 áreas</span>
+        <button id="add-note-btn" title="Nova nota">+</button>
+        <button id="reload-btn" title="Recarregar">⟳</button>
+      </div>
+    </div>
+    <div class="brain-svg-container" id="brain-svg-container"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</div>
+
+<div class="editor-overlay" id="editor-overlay">
+  <div class="editor-box">
+    <h3 id="editor-title">Editar nota</h3>
+    <label>Título</label>
+    <input id="edit-title">
+    <label>Área</label>
+    <select id="edit-area"></select>
+    <label>Conteúdo</label>
+    <textarea id="edit-body"></textarea>
+    <div class="editor-actions">
+      <button class="btn-del" id="edit-delete">Excluir</button>
+      <div>
+        <button class="btn-cancel" id="edit-cancel">Cancelar</button>
+        <button class="btn-save" id="edit-save">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ============ CONFIG ============
+  const CONFIG = {
+    name: "Zeus",
+    address: "Usuário",
+    themeColor: "#f5b400",
+    persona: "sarcastico",
+    wakeWords: ["ei zeus", "e zeus", "oi zeus", "ola zeus", "ei deus", "e deus", "oi deus", "zeus"],
+    voiceGender: "masculina",
+    model: "claude-sonnet-5"
+  };
+
+  const AREA = {
+    metas:       { label: "Metas",       color: "#fbbf24" },
+    trabalho:    { label: "Carreira",    color: "#ff5547" },
+    projetos:    { label: "Projetos",    color: "#8b7cff" },
+    financas:    { label: "Finanças",    color: "#f7931a" },
+    aprendizado: { label: "Aprendizado", color: "#2dd4ff" },
+    saude:       { label: "Saúde",       color: "#10b981" },
+    relacoes:    { label: "Relações",    color: "#ec4899" },
+    meta:        { label: "Perfil",      color: "#8a90a6" }
+  };
+
+  const DEFAULT_NOTES = [
+    { id:"perfil",        area:"meta",        title:"Perfil",        body:"O usuário (perfil de exemplo: edite este texto)." },
+    { id:"meta-curto",    area:"metas",       title:"Meta curto",     body:"Melhorar conhecimento em IA nos próximos 3 a 6 meses." },
+    { id:"carreira",      area:"trabalho",    title:"Carreira",       body:"Engenheiro de software com foco em IA, trabalha na Corp. Tem projetos paralelos para construir vários negócios no futuro." },
+    { id:"proj-dashboard",area:"projetos",    title:"Dashboard IA",   body:"Projeto de machine learning para um dashboard inteligente." },
+    { id:"proj-aws",      area:"projetos",    title:"Infra AWS",      body:"Projeto de infraestrutura de servidores na AWS." },
+    { id:"proj-lab",      area:"projetos",    title:"Lab/Exames",     body:"Projeto na área laboratorial, envolvendo exames." },
+    { id:"proj-agentes",  area:"projetos",    title:"Agentes IA",     body:"Desenvolvendo agentes de IA e prestando consultoria em IA." },
+    { id:"financas",      area:"financas",    title:"Financeiro",     body:"Objetivo de juntar dinheiro, aumentar renda e ter uma reserva garantida para o futuro." },
+    { id:"aprendizado",   area:"aprendizado", title:"Estudos",        body:"Estudando DSP e IA em geral, quer se aprofundar para criar ferramentas melhores e agilizar o trabalho no dia a dia." },
+    { id:"saude",         area:"saude",       title:"Saúde",          body:"Está sedentário e quer mudar: treino, alimentação e sono regulados. Comprou mesa para trabalhar em pé." },
+    { id:"familia",       area:"relacoes",    title:"Família",        body:"Esposa, filha de 7 anos e filho de 2 anos." },
+    { id:"rede-trabalho", area:"relacoes",    title:"Rede de trabalho", body:"Trabalho remoto; maioria dos amigos são do trabalho; tem parceiros e futuros sócios em projetos paralelos." }
+  ];
+
+  const DEFAULT_REL = [
+    ["perfil","meta-curto"], ["perfil","saude"], ["perfil","familia"],
+    ["meta-curto","carreira"], ["meta-curto","aprendizado"], ["meta-curto","proj-agentes"], ["meta-curto","financas"],
+    ["carreira","proj-dashboard"], ["carreira","proj-aws"], ["carreira","proj-lab"], ["carreira","proj-agentes"], ["carreira","rede-trabalho"],
+    ["proj-agentes","aprendizado"], ["proj-agentes","financas"],
+    ["proj-dashboard","proj-aws"],
+    ["familia","rede-trabalho"], ["rede-trabalho","proj-agentes"]
+  ];
+
+  // ============ STATE ============
+  let NOTES = loadNotes();
+  const REL = DEFAULT_REL;
+  let sessionMessages = [];
+  let busy = false;           // true enquanto pensando ou falando
+  let armed = false;          // true = próxima frase é comando (wake word já dita)
+  let recognition = null;
+  let recognitionRunning = false;
+  let voices = [];
+  let selectedVoice = null;
+  let currentLayout = null;
+  let pulses = [];
+  let rafId = null;
+
+  function loadNotes(){
+    try{
+      const raw = localStorage.getItem("aurora_notes");
+      if(raw){
+        const parsed = JSON.parse(raw);
+        if(Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    }catch(e){}
+    return DEFAULT_NOTES.slice();
+  }
+  function saveNotes(){
+    localStorage.setItem("aurora_notes", JSON.stringify(NOTES));
+  }
+
+  function normalize(s){
+    return (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+      .replace(/[.,!?;:]/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  // ============ BOOT SEQUENCE ============
+  window.addEventListener("DOMContentLoaded", function(){
+    setTimeout(function(){
+      const boot = document.getElementById("boot-screen");
+      boot.style.opacity = "0";
+      setTimeout(function(){
+        boot.style.display = "none";
+        document.getElementById("activation-screen").style.display = "flex";
+      }, 600);
+    }, 2200);
+
+    const savedKey = localStorage.getItem("anthropic_key");
+    if(savedKey){
+      document.getElementById("api-key-input").value = savedKey;
+      document.getElementById("key-dot").classList.add("ok");
+    }
+
+    renderGraph();
+    startSynapseLoop();
+    setupVoices();
+    bindUI();
+  });
+
+  document.getElementById("activate-btn").addEventListener("click", function(){
+    document.getElementById("activation-screen").style.display = "none";
+    document.getElementById("app").style.display = "flex";
+    setupRecognition();
+    speak("Sistemas online. Estou ouvindo, " + CONFIG.address + ".");
+    safeStartRecognition();
+  });
+
+  // ============ UI BINDINGS ============
+  function bindUI(){
+    document.getElementById("save-key-btn").addEventListener("click", function(){
+      const val = document.getElementById("api-key-input").value.trim();
+      if(val){
+        localStorage.setItem("anthropic_key", val);
+        document.getElementById("key-dot").classList.add("ok");
+      }
+    });
+
+    document.getElementById("orb-wrap").addEventListener("click", function(){
+      safeStartRecognition();
+    });
+
+    document.getElementById("mic-btn").addEventListener("click", function(){
+      safeStartRecognition();
+    });
+
+    document.getElementById("stop-btn").addEventListener("click", function(){
+      window.speechSynthesis.cancel();
+      setState("idle");
+      busy = false;
+    });
+
+    document.getElementById("send-btn").addEventListener("click", sendTypedMessage);
+    document.getElementById("text-input").addEventListener("keydown", function(e){
+      if(e.key === "Enter") sendTypedMessage();
+    });
+
+    document.getElementById("add-note-btn").addEventListener("click", function(){
+      openEditor(null);
+    });
+    document.getElementById("reload-btn").addEventListener("click", renderGraph);
+
+    document.getElementById("edit-cancel").addEventListener("click", closeEditor);
+    document.getElementById("edit-save").addEventListener("click", saveEditor);
+    document.getElementById("edit-delete").addEventListener("click", deleteEditor);
+  }
+
+  function sendTypedMessage(){
+    const input = document.getElementById("text-input");
+    const text = input.value.trim();
+    if(!text) return;
+    input.value = "";
+    handleUserUtterance(text);
+  }
+
+  // ============ SPEECH RECOGNITION ============
+  function setupRecognition(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){
+      showError("Reconhecimento de voz não suportado neste navegador.");
+      return;
+    }
+    recognition = new SR();
+    recognition.lang = "pt-BR";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onstart = function(){ recognitionRunning = true; };
+    recognition.onend = function(){
+      recognitionRunning = false;
+      if(!busy) safeStartRecognition();
+    };
+    recognition.onerror = function(e){
+      recognitionRunning = false;
+      if(e.error === "not-allowed"){
+        showError("Permissão de microfone negada. Libere o microfone para o Zeus funcionar.");
+      }
+    };
+    recognition.onresult = function(event){
+      if(busy) return;
+      const transcript = event.results[event.results.length - 1][0].transcript;
+      processHeardText(transcript);
+    };
+  }
+
+  function safeStartRecognition(){
+    if(!recognition || recognitionRunning || busy) return;
+    try{ recognition.start(); }
+    catch(e){ /* já iniciado, ignora */ }
+  }
+
+  function processHeardText(raw){
+    const norm = normalize(raw);
+    if(armed){
+      armed = false;
+      handleUserUtterance(raw.trim());
+      return;
+    }
+    const wakeWord = CONFIG.wakeWords.find(function(w){ return norm.includes(w); });
+    if(wakeWord){
+      const idx = norm.indexOf(wakeWord);
+      const rest = raw.slice(idx + wakeWord.length).trim();
+      if(rest.length > 2){
+        handleUserUtterance(rest);
+      } else {
+        armed = true;
+        setState("listening");
+      }
+    }
+  }
+
+  // ============ TTS ============
+  function setupVoices(){
+    function load(){ voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; pickVoice(); }
+    if(window.speechSynthesis){
+      window.speechSynthesis.onvoiceschanged = load;
+      load();
+    }
+  }
+  function pickVoice(){
+    const ptVoices = voices.filter(function(v){ return v.lang && v.lang.toLowerCase().startsWith("pt"); });
+    if(!ptVoices.length){ selectedVoice = null; return; }
+    const wantMale = CONFIG.voiceGender === "masculina";
+    const byGenderHint = ptVoices.find(function(v){
+      const n = v.name.toLowerCase();
+      return wantMale ? /(male|homem|ricardo|daniel|felipe)/.test(n) : /(female|mulher|luciana|maria|joana)/.test(n);
+    });
+    selectedVoice = byGenderHint || ptVoices[0];
+  }
+
+  function speak(text){
+    if(!window.speechSynthesis){ return; }
+    busy = true;
+    setState("speaking");
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "pt-BR";
+    if(selectedVoice) utter.voice = selectedVoice;
+    utter.onend = function(){
+      busy = false;
+      setState("idle");
+      safeStartRecognition();
+    };
+    utter.onerror = function(){
+      busy = false;
+      setState("idle");
+      safeStartRecognition();
+    };
+    document.getElementById("him-line").textContent = text;
+    window.speechSynthesis.speak(utter);
+  }
+
+  // ============ STATE / UI ============
+  function setState(state){
+    const wrap = document.getElementById("orb-wrap");
+    wrap.classList.remove("listening","thinking","speaking");
+    const labels = { idle:"ocioso", listening:"ouvindo", thinking:"pensando", speaking:"falando" };
+    if(state !== "idle") wrap.classList.add(state);
+    document.getElementById("status-line").textContent = labels[state] || state;
+  }
+
+  function showError(msg){
+    const el = document.getElementById("error-banner");
+    el.textContent = msg;
+    el.style.display = "block";
+    speak(msg);
+  }
+  function hideError(){
+    document.getElementById("error-banner").style.display = "none";
+  }
+
+  // ============ CLAUDE BRAIN ============
+  function buildSystemPrompt(){
+    const grouped = {};
+    NOTES.forEach(function(n){ (grouped[n.area] = grouped[n.area] || []).push(n); });
+    let brain = "";
+    Object.keys(grouped).forEach(function(area){
+      const label = (AREA[area] && AREA[area].label) || area;
+      brain += "\n### " + label + "\n";
+      grouped[area].forEach(function(n){ brain += "- " + n.title + ": " + n.body + "\n"; });
+    });
+
+    return [
+      "Você é " + CONFIG.name + ", assistente pessoal de inteligência artificial com personalidade SARCÁSTICA e debochada, mas sempre útil e afiado.",
+      "Trate o usuário como \"" + CONFIG.address + "\".",
+      "Responda SEMPRE em português do Brasil, em 2 a 4 frases curtas, no formato falado. NUNCA use emojis nem markdown.",
+      "Este é o SECOND BRAIN do usuário — use este contexto para personalizar toda resposta:",
+      brain,
+      "PROTOCOLO DE MEMÓRIA VIVA: se o usuário revelar algo novo e duradouro sobre a vida dele, TERMINE sua resposta com uma linha no formato EXATO [[SAVE:area|titulo|texto]], onde area é uma de: metas, trabalho, projetos, financas, aprendizado, saude, relacoes, meta. Se já existir nota com esse título, ela é atualizada; senão nasce uma nova. Inclua essa linha SOMENTE quando houver algo realmente novo."
+    ].join("\n");
+  }
+
+  function handleUserUtterance(text){
+    if(!text) return;
+    hideError();
+    document.getElementById("you-line").textContent = text;
+    sessionMessages.push({ role:"user", content:text });
+    busy = true;
+    setState("thinking");
+    callClaude();
+  }
+
+  function callClaude(){
+    const key = localStorage.getItem("anthropic_key");
+    if(!key){
+      busy = false;
+      setState("idle");
+      showError("Não encontrei sua API key. Cole ela ali em cima pra eu poder pensar.");
+      return;
+    }
+
+    fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        model: CONFIG.model,
+        max_tokens: 400,
+        system: buildSystemPrompt(),
+        messages: sessionMessages
+      })
+    }).then(function(res){
+      if(!res.ok){
+        busy = false;
+        setState("idle");
+        showError("Erro na chamada à API (" + res.status + "). Confere se a chave está certa.");
+        return null;
+      }
+      return res.json();
+    }).then(function(data){
+      if(!data) return;
+      let text = (data.content && data.content[0] && data.content[0].text) || "";
+      if(!text){
+        busy = false;
+        setState("idle");
+        showError("Recebi uma resposta vazia. Tenta de novo.");
+        return;
+      }
+      const saveMatch = text.match(/\[\[SAVE:([a-z_]+)\|([^|]+)\|([\s\S]+?)\]\]/);
+      if(saveMatch){
+        applySave(saveMatch[1].trim(), saveMatch[2].trim(), saveMatch[3].trim());
+        text = text.replace(saveMatch[0], "").trim();
+      }
+      sessionMessages.push({ role:"assistant", content:text });
+      busy = false;
+      speak(text);
+    }).catch(function(){
+      busy = false;
+      setState("idle");
+      showError("Não consegui conectar. Verifica sua internet.");
+    });
+  }
+
+  function applySave(area, title, body){
+    if(!AREA[area]) area = "meta";
+    let note = NOTES.find(function(n){ return normalize(n.title) === normalize(title); });
+    let id;
+    if(note){
+      note.area = area; note.body = body;
+      id = note.id;
+    } else {
+      id = "note-" + Date.now();
+      NOTES.push({ id:id, area:area, title:title, body:body });
+    }
+    saveNotes();
+    renderGraph(id);
+  }
+
+  // ============ GRAPH RENDER ============
+  function computeLayout(){
+    const cx = 500, cy = 280, rx = 380, ry = 190;
+    const connCount = {};
+    REL.forEach(function(pair){
+      connCount[pair[0]] = (connCount[pair[0]]||0) + 1;
+      connCount[pair[1]] = (connCount[pair[1]]||0) + 1;
+    });
+    const nodes = NOTES.map(function(n, i){
+      const angle = (i / NOTES.length) * Math.PI * 2 - Math.PI/2;
+      const r = 20 + Math.min(connCount[n.id]||0, 6) * 4;
+      return {
+        id: n.id, title: n.title, area: n.area,
+        color: (AREA[n.area]||AREA.meta).color,
+        x: cx + rx * Math.cos(angle),
+        y: cy + ry * Math.sin(angle),
+        r: r
+      };
+    });
+    const byId = {};
+    nodes.forEach(function(n){ byId[n.id] = n; });
+    const edges = [];
+    REL.forEach(function(pair){
+      const a = byId[pair[0]], b = byId[pair[1]];
+      if(!a || !b) return;
+      const mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
+      const ccx = mx + (cx - mx) * 0.35;
+      const ccy = my + (cy - my) * 0.35;
+      edges.push({ a:a, b:b, cx:ccx, cy:ccy });
+    });
+    return { core:{x:cx,y:cy}, nodes:nodes, edges:edges };
+  }
+
+  function renderGraph(blinkId){
+    currentLayout = computeLayout();
+    const layout = currentLayout;
+
+    let svg = '';
+    svg += '<defs>';
+    svg += '<linearGradient id="edgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">';
+    svg += '<stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#22d3ee"/>';
+    svg += '</linearGradient>';
+    svg += '<radialGradient id="coreGrad" cx="40%" cy="35%" r="65%">';
+    svg += '<stop offset="0%" stop-color="#e9d9ff"/><stop offset="55%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#3b1a6b"/>';
+    svg += '</radialGradient>';
+    svg += '<filter id="glow" x="-100%" y="-100%" width="300%" height="300%">';
+    svg += '<feGaussianBlur stdDeviation="6" result="blur"/>';
+    svg += '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>';
+    svg += '</filter>';
+    svg += '</defs>';
+
+    // rays core -> node
+    layout.nodes.forEach(function(n){
+      svg += '<line x1="'+layout.core.x+'" y1="'+layout.core.y+'" x2="'+n.x+'" y2="'+n.y+'" stroke="'+n.color+'" stroke-width="1" opacity="0.18"/>';
+    });
+
+    // edges (dense web)
+    layout.edges.forEach(function(e, i){
+      const d = 'M '+e.a.x+' '+e.a.y+' Q '+e.cx+' '+e.cy+' '+e.b.x+' '+e.b.y;
+      svg += '<path id="edge-'+i+'" class="edge-line" d="'+d+'" fill="none" stroke="url(#edgeGrad)" stroke-width="1.4" opacity="0.55"/>';
+    });
+
+    // core
+    svg += '<circle class="core-ring" cx="'+layout.core.x+'" cy="'+layout.core.y+'" r="46" fill="none" stroke="#8b5cf6" stroke-width="2"/>';
+    svg += '<circle cx="'+layout.core.x+'" cy="'+layout.core.y+'" r="34" fill="url(#coreGrad)" filter="url(#glow)"/>';
+    svg += '<text x="'+layout.core.x+'" y="'+(layout.core.y+8)+'" text-anchor="middle" font-size="26">\u{1F9E0}</text>';
+
+    // nodes
+    layout.nodes.forEach(function(n){
+      const blinkClass = (n.id === blinkId) ? ' node-blink' : '';
+      svg += '<g class="node-g'+blinkClass+'" data-id="'+n.id+'" style="cursor:pointer;">';
+      svg += '<circle class="node-ring" cx="'+n.x+'" cy="'+n.y+'" r="'+(n.r+7)+'" fill="none" stroke="'+n.color+'" stroke-width="1.5"/>';
+      svg += '<circle cx="'+n.x+'" cy="'+n.y+'" r="'+n.r+'" fill="'+n.color+'" filter="url(#glow)"/>';
+      svg += '<text class="node-label" x="'+n.x+'" y="'+(n.y+n.r+16)+'" text-anchor="middle">'+escapeXml(n.title)+'</text>';
+      svg += '</g>';
+    });
+
+    const container = document.getElementById("brain-svg-container");
+    container.innerHTML = '<svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg">' + svg + '</svg>';
+
+    container.querySelectorAll(".node-g").forEach(function(g){
+      g.addEventListener("click", function(){
+        const id = g.getAttribute("data-id");
+        const note = NOTES.find(function(n){ return n.id === id; });
+        openEditor(note);
+      });
+    });
+
+    const areasPresent = {};
+    NOTES.forEach(function(n){ areasPresent[n.area] = true; });
+    document.getElementById("brain-count").textContent = NOTES.length + " notas · " + Object.keys(areasPresent).length + " áreas";
+
+    const legend = document.getElementById("legend");
+    legend.innerHTML = "";
+    Object.keys(areasPresent).forEach(function(area){
+      const a = AREA[area] || AREA.meta;
+      const span = document.createElement("span");
+      span.className = "item";
+      span.innerHTML = '<span class="dot" style="background:'+a.color+'"></span>' + a.label;
+      legend.appendChild(span);
+    });
+    const injected = document.createElement("span");
+    injected.className = "injected";
+    injected.textContent = "✓ contexto injetado em todos os comandos do " + CONFIG.name;
+    legend.appendChild(injected);
+
+    setupPulses();
+  }
+
+  function escapeXml(s){
+    return String(s).replace(/[<>&'"]/g, function(c){
+      return { "<":"&lt;", ">":"&gt;", "&":"&amp;", "'":"&apos;", '"':"&quot;" }[c];
+    });
+  }
+
+  // ============ SYNAPSE PULSES ============
+  function setupPulses(){
+    pulses = [];
+    const n = Math.min(12, Math.max(4, currentLayout.edges.length));
+    for(let i=0;i<n;i++){
+      pulses.push(randomPulse());
+    }
+  }
+  function randomPulse(){
+    const idx = Math.floor(Math.random() * currentLayout.edges.length);
+    return { edgeIdx: idx, t: Math.random(), speed: 0.004 + Math.random()*0.006 };
+  }
+  function startSynapseLoop(){
+    function tick(){
+      if(currentLayout && currentLayout.edges.length){
+        const container = document.getElementById("brain-svg-container");
+        const svgEl = container.querySelector("svg");
+        if(svgEl){
+          pulses.forEach(function(p, i){
+            p.t += p.speed;
+            if(p.t >= 1){ Object.assign(p, randomPulse()); }
+            const e = currentLayout.edges[p.edgeIdx];
+            if(!e) return;
+            const t = p.t;
+            const x = (1-t)*(1-t)*e.a.x + 2*(1-t)*t*e.cx + t*t*e.b.x;
+            const y = (1-t)*(1-t)*e.a.y + 2*(1-t)*t*e.cy + t*t*e.b.y;
+            const opacity = Math.sin(t * Math.PI);
+            let dot = svgEl.querySelector("#pulse-"+i);
+            if(!dot){
+              dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+              dot.setAttribute("id", "pulse-"+i);
+              dot.setAttribute("r", "3");
+              dot.setAttribute("fill", "#ffffff");
+              svgEl.appendChild(dot);
+            }
+            dot.setAttribute("cx", x);
+            dot.setAttribute("cy", y);
+            dot.setAttribute("opacity", opacity.toFixed(2));
+          });
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // ============ NOTE EDITOR ============
+  let editingId = null;
+  function openEditor(note){
+    editingId = note ? note.id : null;
+    document.getElementById("editor-title").textContent = note ? "Editar nota" : "Nova nota";
+    document.getElementById("edit-title").value = note ? note.title : "";
+    document.getElementById("edit-body").value = note ? note.body : "";
+    const sel = document.getElementById("edit-area");
+    sel.innerHTML = "";
+    Object.keys(AREA).forEach(function(key){
+      const opt = document.createElement("option");
+      opt.value = key; opt.textContent = AREA[key].label;
+      if(note && note.area === key) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    document.getElementById("edit-delete").style.display = note ? "inline-block" : "none";
+    document.getElementById("editor-overlay").style.display = "flex";
+  }
+  function closeEditor(){
+    document.getElementById("editor-overlay").style.display = "none";
+    editingId = null;
+  }
+  function saveEditor(){
+    const title = document.getElementById("edit-title").value.trim();
+    const area = document.getElementById("edit-area").value;
+    const body = document.getElementById("edit-body").value.trim();
+    if(!title || !body){ closeEditor(); return; }
+    if(editingId){
+      const note = NOTES.find(function(n){ return n.id === editingId; });
+      if(note){ note.title = title; note.area = area; note.body = body; }
+    } else {
+      NOTES.push({ id:"note-"+Date.now(), area:area, title:title, body:body });
+    }
+    saveNotes();
+    closeEditor();
+    renderGraph();
+  }
+  function deleteEditor(){
+    if(editingId){
+      NOTES = NOTES.filter(function(n){ return n.id !== editingId; });
+      saveNotes();
+    }
+    closeEditor();
+    renderGraph();
+  }
+
+})();
+</script>
+</body>
+</html>

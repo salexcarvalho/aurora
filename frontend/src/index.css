@@ -1,0 +1,232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-slate-950 font-sans text-slate-100 antialiased;
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.08), transparent 40%),
+    radial-gradient(circle at 80% 100%, rgba(139, 92, 246, 0.08), transparent 40%);
+  min-height: 100vh;
+}
+
+/* Cockpit principal: azul profundo com reflexos frios e painéis técnicos. */
+.cockpit-bg {
+  background-color: #020617;
+}
+
+.boot-mesh {
+  background:
+    radial-gradient(circle at 50% 46%, rgba(14, 165, 233, 0.15), transparent 31%),
+    linear-gradient(135deg, rgba(8, 47, 73, 0.28), transparent 42%), #020617;
+}
+
+/* grade sutil de "sala de comando" */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.voice-grid {
+  background-image:
+    linear-gradient(rgba(125, 211, 252, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.13) 1px, transparent 1px),
+    radial-gradient(circle, rgba(103, 232, 249, 0.18) 1px, transparent 1px);
+  background-position: center;
+  background-size:
+    18px 18px,
+    18px 18px,
+    28px 28px;
+  mask-image: radial-gradient(circle, black 0 64%, transparent 74%);
+}
+
+.voice-core-ticks {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(103, 232, 249, 0.7) 0deg 0.65deg,
+    transparent 0.65deg 7.5deg
+  );
+  mask-image: radial-gradient(circle, transparent 0 83%, black 83.5% 86%, transparent 86.5%);
+  filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.45));
+}
+
+.command-stage {
+  background:
+    radial-gradient(circle at 50% 34%, rgba(14, 165, 233, 0.13), transparent 32%),
+    linear-gradient(180deg, rgba(6, 18, 40, 0.72), rgba(2, 6, 23, 0.48));
+  box-shadow:
+    inset 0 0 90px rgba(2, 132, 199, 0.06),
+    0 22px 80px -55px rgba(34, 211, 238, 0.65);
+}
+
+.command-stage::before,
+.command-stage::after {
+  display: none;
+}
+
+/* HUD: scanlines finas e vinheta para clima "tela de comando" */
+.hud-scanlines {
+  position: relative;
+}
+.hud-scanlines::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(34, 211, 238, 0.03) 0px,
+    rgba(34, 211, 238, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: screen;
+}
+.hud-vignette::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 29;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(2, 6, 23, 0.65) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulseGlow,
+  .command-stage::after {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* AURORA · fallback CSS do núcleo de voz (sem WebGL / contexto perdido) */
+/* ------------------------------------------------------------------ */
+.aurora-orb {
+  --orb-a: 46 230 197; /* teal  #2EE6C5 */
+  --orb-b: 59 130 246; /* azul  #3B82F6 */
+  --orb-c: 139 92 246; /* violeta #8B5CF6 */
+  --orb-speed: 7s;
+  --orb-pulse: 5.2s;
+}
+.aurora-orb[data-orb-state="listening"] {
+  --orb-a: 91 255 160; /* verde #5BFFA0 */
+  --orb-b: 46 230 197;
+  --orb-c: 59 130 246;
+  --orb-speed: 5s;
+  --orb-pulse: 1.6s;
+}
+.aurora-orb[data-orb-state="thinking"] {
+  --orb-a: 139 92 246;
+  --orb-b: 59 130 246;
+  --orb-c: 46 230 197;
+  --orb-speed: 2.4s;
+  --orb-pulse: 2.2s;
+}
+.aurora-orb[data-orb-state="speaking"] {
+  --orb-a: 46 230 197;
+  --orb-b: 139 92 246;
+  --orb-c: 91 255 160;
+  --orb-speed: 4s;
+  --orb-pulse: 0.55s;
+}
+.aurora-orb-fallback > span {
+  position: absolute;
+  border-radius: 9999px;
+  transition:
+    background 600ms ease,
+    box-shadow 600ms ease;
+}
+.aurora-orb-fallback__halo {
+  inset: 6%;
+  background: radial-gradient(
+    circle,
+    rgb(var(--orb-b) / 0.22) 0%,
+    rgb(var(--orb-b) / 0.08) 45%,
+    transparent 70%
+  );
+  animation: aurora-orb-breathe var(--orb-pulse) ease-in-out infinite;
+}
+.aurora-orb-fallback__ring {
+  inset: 12%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 10%,
+    rgb(var(--orb-a) / 0.7) 16%,
+    transparent 24% 46%,
+    rgb(var(--orb-c) / 0.55) 54%,
+    transparent 62% 80%,
+    rgb(var(--orb-a) / 0.45) 86%,
+    transparent 92%
+  );
+  mask: radial-gradient(circle, transparent 0 68%, #000 68.5% 70%, transparent 70.5%);
+  -webkit-mask: radial-gradient(circle, transparent 0 68%, #000 68.5% 70%, transparent 70.5%);
+  animation: aurora-orb-spin calc(var(--orb-speed) * 3) linear infinite;
+}
+.aurora-orb-fallback__sphere {
+  inset: 22%;
+  background:
+    radial-gradient(circle at 38% 34%, rgb(var(--orb-a) / 0.32), transparent 48%),
+    conic-gradient(
+      from 90deg,
+      rgb(var(--orb-a) / 0.26),
+      rgb(var(--orb-b) / 0.22),
+      rgb(var(--orb-c) / 0.28),
+      rgb(var(--orb-a) / 0.26)
+    );
+  mask: radial-gradient(circle, #000 0 58%, rgb(0 0 0 / 0.35) 70%, transparent 71%);
+  -webkit-mask: radial-gradient(circle, #000 0 58%, rgb(0 0 0 / 0.35) 70%, transparent 71%);
+  box-shadow:
+    inset 0 0 40px rgb(var(--orb-c) / 0.45),
+    0 0 60px rgb(var(--orb-a) / 0.25);
+  animation:
+    aurora-orb-spin var(--orb-speed) linear infinite,
+    aurora-orb-breathe var(--orb-pulse) ease-in-out infinite;
+}
+.aurora-orb-fallback__core {
+  inset: 40%;
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.95) 0%,
+    rgb(var(--orb-a) / 0.7) 30%,
+    transparent 70%
+  );
+  filter: blur(2px);
+  animation: aurora-orb-breathe var(--orb-pulse) ease-in-out infinite;
+}
+/* `rotate` (propriedade individual) não briga com o `transform` do breathe. */
+@keyframes aurora-orb-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes aurora-orb-breathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-orb-fallback > span {
+    animation: none !important;
+  }
+}
+
+/* Foco visível padrão para teclado; componentes com anel próprio o sobrescrevem. */
+@layer base {
+  :where(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid rgb(56 189 248 / 0.8);
+    outline-offset: 2px;
+  }
+}

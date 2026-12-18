@@ -1,0 +1,8 @@
+● Li o arquivo de exemplo e vou ajustar a função de soma.
+  Ran 2 shell commands
+
+✻ Pensando… (12s · ↓ 1.2k tokens)
+────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────
+  ⏵⏵ bypass permissions on (shift+tab to cycle)

@@ -1,0 +1,68 @@
+# Alvos de disponibilidade da Aurora (L5). Versionado: NÃO colocar segredos aqui
+# (sem tokens, sem credenciais em URL). O backend relê este arquivo a cada ciclo.
+#
+# Campos por alvo:
+#   id              slug único (usado nas rotas e no histórico)
+#   nome            nome exibido
+#   url             endereço checado
+#   metodo          GET (padrão) ou HEAD
+#   status_esperado código HTTP esperado (padrão 200)
+#   texto_esperado  opcional: trecho que precisa aparecer no corpo da resposta
+#   timeout_s       timeout total da requisição (padrão 10)
+#   intervalo_s     intervalo entre checagens (padrão 300, mínimo 30)
+#   criticidade     alta | media | baixa (alta gera alerta "urgente", demais "importante")
+#   verify_tls      validar o certificado em https (padrão true)
+#
+# Regras: 2 falhas seguidas abrem incidente (um alerta, sem repetição); 1 check ok fecha
+# e avisa a recuperação. Em https, certificado a menos de 14 dias de expirar gera 1 alerta.
+#
+# Rede: o backend roda no docker compose. Serviços do host são alcançados por
+# host.docker.internal (extra_hosts host-gateway no docker-compose.yml). O próprio backend
+# usa localhost: a porta 8091 é publicada só em 127.0.0.1 no host, então o caminho por
+# host.docker.internal não a alcança de dentro do container.
+monitors:
+  - id: aurora-api
+    nome: Aurora API
+    url: http://localhost:8091/api/health
+    metodo: GET
+    status_esperado: 200
+    timeout_s: 5
+    intervalo_s: 300
+    criticidade: alta
+    verify_tls: true
+
+  - id: postcraft
+    nome: PostCraft
+    url: http://host.docker.internal:3030/health/ready
+    metodo: GET
+    status_esperado: 200
+    timeout_s: 10
+    intervalo_s: 300
+    criticidade: media
+    verify_tls: true
+
+  - id: meetbot
+    nome: MeetBot
+    url: http://host.docker.internal:39173/
+    metodo: GET
+    status_esperado: 200
+    timeout_s: 10
+    intervalo_s: 300
+    criticidade: media
+    verify_tls: true
+
+  # PENDENTE(Usuário): InfraVision. Descomentar e ajustar url/porta quando estiver no ar.
+  # - id: infravision
+  #   nome: InfraVision
+  #   url: http://host.docker.internal:0000/health
+  #   criticidade: media
+
+  # PENDENTE(Usuário): 2 projetos que entram no ar na semana que vem.
+  # - id: projeto-a
+  #   nome: Projeto A
+  #   url: http://host.docker.internal:0000/health
+  #   criticidade: media
+  # - id: projeto-b
+  #   nome: Projeto B
+  #   url: http://host.docker.internal:0000/health
+  #   criticidade: media

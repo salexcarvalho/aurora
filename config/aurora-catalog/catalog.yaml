@@ -1,0 +1,15 @@
+# Manifesto do catalogo versionado da Aurora.
+# Contrato: schema/catalog.schema.json | validar: python3 scripts/validate_aurora_catalog.py
+version: 1
+schema_version: 1
+generated_by: manual
+description: Catalogo de capacidades, squads e politicas da Aurora (pt-BR; ids em ingles/kebab).
+includes:
+  - capabilities/orion.yaml
+  - capabilities/architecture.yaml
+  - capabilities/qa-squad.yaml
+  - capabilities/postcraft.yaml
+  - capabilities/squads100.yaml
+  - capabilities/corp.yaml
+squads_file: squads.yaml
+policies_file: policies.yaml

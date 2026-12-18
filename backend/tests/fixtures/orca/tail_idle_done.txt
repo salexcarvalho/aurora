@@ -1,0 +1,7 @@
+● Pronto: função ajustada e testes passando.
+  - alterei exemplo.py
+✻ Worked for 2m 10s
+────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────
+  ⏵⏵ bypass permissions on (shift+tab to cycle)
